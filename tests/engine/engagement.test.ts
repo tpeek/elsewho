@@ -56,6 +56,15 @@ describe('reactions and comments', () => {
     expect(parts).toEqual(whole);
     expect(commentsAt(ref, NOW + DAY, 0, 40).items.slice(0, 5).map((c) => c.text)).toEqual(whole.slice(0, 5).map((c) => c.text));
   });
+  // Regression: a thread of nine strangers said "Late but hello" twice, and
+  // some of them talked to the author like old friends.
+  it('strangers under a viral post do not echo each other', () => {
+    const ref = viralPost(ZONES.findIndex((z) => z.blocks > 300_000), sample[0].day, 0)!;
+    const lines = commentsAt(ref, NOW, 0, 60).items.filter((c) => c.tie === 'crowd').slice(0, 24).map((c) => c.text.toLowerCase().replace(/[^a-z ]/g, '').trim());
+    expect(lines.length).toBe(24);
+    expect(new Set(lines).size).toBeGreaterThanOrEqual(23);
+    expect(lines.filter((l) => /^(miss you|ring me|call me|come for dinner)/.test(l))).toEqual([]);
+  });
   it('average close to the configured targets', () => {
     let reactions = 0;
     let comments = 0;

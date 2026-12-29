@@ -1,5 +1,6 @@
 import { postWindow, type PostRef } from './activity';
 import { contentOf, plainText } from './content/compose';
+import { countsAt } from './engagement';
 import { hash3, namespace } from './hash';
 import { COUNTRIES } from './partition';
 
@@ -9,7 +10,8 @@ import { COUNTRIES } from './partition';
  * The world produces tens of thousands of posts a second; a person can read
  * perhaps one every few seconds. The feed walks back through a fixed grid of
  * time buckets that widen with age, draws a few posts uniformly from each
- * bucket and keeps the liveliest. Buckets are anchored to absolute time, so
+ * bucket and keeps the liveliest: the best-looking ones, and once posts are
+ * old enough to have been read, the ones people answered. Buckets are anchored to absolute time, so
  * every visitor who opens the site at the same moment sees the same feed.
  */
 const NS = namespace('feed');
@@ -29,21 +31,27 @@ export const skeleton = (ref: PostRef): string => {
   return plainText(c.text).toLowerCase().replace(/[^\p{L} ]/gu, '').split(' ').slice(0, 4).join(' ') + (c.image?.text?.[0] ?? '');
 };
 
-function pick(from: number, to: number, zones: number[] | undefined, tries: number, seen: Set<string>, salt: number): { ref: PostRef | null; total: number } {
+/** Up to about one extra point for a post that got people talking. */
+function answered(ref: PostRef, now: number): number {
+  if (now - ref.time < 240_000) return 0;
+  const n = countsAt(ref, now);
+  return 0.16 * Math.log2(1 + n.reactions + 3 * n.comments);
+}
+
+function pick(from: number, to: number, zones: number[] | undefined, tries: number, seen: Set<string>, salt: number, now = 0): { ref: PostRef | null; total: number } {
   const w = postWindow(from, to, zones);
   if (w.total === 0) return { ref: null, total: 0 };
-  let best: PostRef | null = null;
-  let bestScore = -1;
+  const drawn: { ref: PostRef; score: number }[] = [];
   for (let i = 0; i < tries; i++) {
     const ref = w.at(hash3(NS, Math.floor(from / 1000), i, salt) % w.total);
     const c = contentOf(ref);
     if (seen.has(skeleton(ref))) continue;
-    const score = c.quality + (c.image && c.image.scene !== 'meme' ? 0.12 : 0) + (c.text.length > 60 ? 0.12 : 0) + (c.category === 'hobby' || c.category === 'work' ? 0.05 : 0);
-    if (score > bestScore) {
-      best = ref;
-      bestScore = score;
-    }
+    drawn.push({ ref, score: c.quality + (c.image && c.image.scene !== 'meme' ? 0.12 : 0) + (c.text.length > 60 ? 0.12 : 0) + (c.category === 'hobby' || c.category === 'work' ? 0.05 : 0) });
   }
+  // Working out who answered a post means visiting its author's friends, so
+  // only the three best-looking candidates are asked.
+  drawn.sort((a, b) => b.score - a.score);
+  const best = drawn.slice(0, 3).map((d) => ({ ref: d.ref, score: d.score + answered(d.ref, now) })).sort((a, b) => b.score - a.score)[0]?.ref ?? null;
   if (best) seen.add(skeleton(best));
   return { ref: best, total: w.total };
 }
@@ -58,9 +66,9 @@ export function homeFeed(now: number, before: number, count: number, country: nu
   let covered = 0;
   for (let guard = 0; refs.length < count && guard < count * 4; guard++) {
     const age = now - t;
-    const span = BASE * 2 ** Math.max(0, Math.floor(Math.log2(Math.max(1, age / 90_000))));
+    const span = BASE * 2 ** Math.min(8, Math.max(0, Math.floor(Math.log2(Math.max(1, age / 9_000)))));
     const from = Math.floor((t - 1) / span) * span;
-    const { ref, total } = pick(from, Math.min(t, from + span), zones, 5, seen, 0);
+    const { ref, total } = pick(from, Math.min(t, from + span), zones, 5, seen, 0, now);
     covered += total;
     if (ref) refs.push(ref);
     t = from;

@@ -183,7 +183,9 @@ class Frame {
 
 /* -------------------------------------------------------------------- food */
 
+const FRUIT: Record<string, [string, string, number]> = { mango: ['#f0a03c', '#f7c765', 25], watermelon: ['#4f8a4a', '#e2574c', 40], peaches: ['#f0a26b', '#e8785a', 25], cherries: ['#a3243b', '#c93f4d', 13], papaya: ['#ee9440', '#f4b562', 36], figs: ['#5b3a5e', '#c9667a', 19], strawberries: ['#d23c3c', '#e86a5a', 16], plums: ['#5a3566', '#7d4c86', 21], melon: ['#cfd28a', '#eef0c0', 38], persimmon: ['#e4732b', '#f0913f', 25] };
 const DISH: [RegExp, string][] = [
+  [/^(mango|watermelon|peaches|cherries|papaya|figs|strawberries|plums|melon|persimmon)$/, 'fruit'],
   [/pizza|focaccia/, 'pizza'], [/soup|stew|ramen|pho|laksa|curry|chilli|borsch|borsh|żurek|solyanka|broth|dal |mole|pozole|goulash|cassoulet|feijoada|moqueca|egusi|callaloo|sambar|chole|gumbo|tagine|lentej|fasolada|caldo|rendang|sinigang|adobo|kheer/, 'bowl'],
   [/noodle|pasta|carbonara|ragù|spätzle|pad thai|spaghetti|lasagne|mac and|bún|mie|udon|soba|jajang/, 'noodles'], [/rice|biryani|risotto|paella|nasi|pilaf|pelau|plov|waakye|arroz|bibimbap/, 'rice'],
   [/taco|arepa|empanada|dumpling|pierogi|pelmeni|varenyky|gyoza|momo|patties|samosa|bitterballen|arancini|coxinha|suya|puff puff|croquet|kelewele|moi moi|vada|doubles|gnocchi|spring roll/, 'bites'],
@@ -200,6 +202,24 @@ function dishOn(f: Frame, name: string, x: number, y: number, R: number): void {
   const herbs = (n: number, spread: number, c = '#5d8a45') => { for (let i = 0; i < n; i++) { const a = r.f() * 6.28; const d = r.f() * spread; f.add(`<ellipse cx="${n1(x + Math.cos(a) * d)}" cy="${n1(y + Math.sin(a) * d)}" rx="4.6" ry="2" fill="${c}" transform="rotate(${r.int(180)} ${n1(x + Math.cos(a) * d)} ${n1(y + Math.sin(a) * d)})"/>`); } };
   const q = R * 0.76;
   switch (kind) {
+    case 'fruit': {
+      const [skin, flesh, size] = FRUIT[name];
+      const cut = size > 30 || name === 'figs' || name === 'mango';
+      const n = Math.max(3, Math.round(170 / size));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.28 + 0.4 * r.f();
+        const d = q * (i % 2 ? 0.62 : 0.4);
+        const [cx, cy] = [Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d)];
+        if (cut && i % 3 !== 2) {
+          f.add(circle(cx, cy, size, skin), circle(cx, cy, size * 0.84, flesh));
+          for (let k = 0; k < (name === 'mango' ? 0 : 7); k++) f.add(ellipse(cx + Math.cos(k * 0.9) * size * 0.38, cy + Math.sin(k * 0.9) * size * 0.38, 2.6, 1.9, name === 'melon' ? '#d9c98a' : '#33241f'));
+        } else {
+          f.add(circle(cx, cy, size, skin), circle(cx - size * 0.28, cy - size * 0.3, size * 0.3, light(skin, 0.35), fade(0.6)));
+          f.add(size < 20 ? line(`M${cx} ${n1(cy - size)}q5 -9 12 -11`, '#5d7a3c', 2.2) : path(`M${cx} ${n1(cy - size)}q9 -13 21 -7q-7 11 -21 7Z`, '#5d8a45'));
+        }
+      }
+      break;
+    }
     case 'pizza':
       f.add(circle(x, y, R * 0.92, '#d29a54'), circle(x, y, R * 0.8, '#c8462f'), circle(x, y, R * 0.76, '#f0cd7c'));
       for (let i = 0; i < 11; i++) { const a = i * 0.9; const d = R * (0.2 + 0.46 * r.f()); f.add(circle(x + Math.cos(a) * d, y + Math.sin(a) * d, R * 0.1, i % 3 ? '#b93b2b' : '#f8f0dd')); }
@@ -467,6 +487,17 @@ const SCENES: Record<string, Paint> = {
     f.add(line(`M0 150H${f.W}M${f.W / 2 - 70} 150v-46h140v46`, '#fff', 3.4), line(`M${f.W / 2 - 110} 150v50h220v-50`, '#fff', 2.4));
     for (let i = 0; i < 5; i++) f.add(f.person(f.x(0.06, 0.94), 190 + 80 * f.r.f(), 56 + 12 * f.r.f(), i % 2 ? '#c9572f' : '#f0e6d2'));
     f.add(circle(f.W * 0.46, 262, 7, '#fff'), circle(f.W * 0.46, 262, 2.6, '#222')).weather();
+  },
+  wicket(f) {
+    f.sky(120).clouds(2, 40).ridge(122, 16, 80, '#5d7f5a');
+    for (let i = 0; i < f.W / 26; i++) f.add(circle(i * 26 + 8, 116, 13 + 7 * f.r.f(), f.t(f.r.pick(['#4d7a4c', '#5b8a52', '#456f49']))));
+    f.add(rect(0, 124, f.W, 176, f.t('#6cab59')), ellipse(f.W / 2, 226, f.W * 0.62, 88, f.t('#7bb865')));
+    const x = f.W / 2;
+    f.add(path(`M${x - 34} 146h68l58 154h-184Z`, f.t('#dcc592')), line(`M${x - 64} 262h128`, '#fff', 3));
+    for (const k of [-1, 0, 1]) f.add(rect(x + k * 13 - 2.5, 178, 5, 74, f.t('#e9d9b0'), ' rx="2"'));
+    f.add(rect(x - 16, 174, 15, 4, f.t('#c9572f')), rect(x + 1, 174, 15, 4, f.t('#c9572f')));
+    f.add(f.person(x - 92, 262, 118, '#f3efe4'), f.person(x + 118, 196, 58, '#f3efe4'), f.person(x - 150, 178, 48, '#f3efe4'));
+    f.add(`<g transform="rotate(24 ${x - 62} 236)">${rect(x - 67, 204, 11, 56, f.t('#d9b071'), ' rx="4"')}${rect(x - 64, 184, 5, 24, '#2d2825')}</g>`, circle(x + 30, 280, 5.500, '#a3242f')).weather();
   },
   court(f) {
     f.add(rect(0, 0, f.W, 300, f.r.pick(['#c98f5f', '#4a7f95', '#c06a48'])), line(`M0 210H${f.W}M${f.W / 2 - 120} 210V300M${f.W / 2 + 120} 210V300`, '#f6efe2', 4));

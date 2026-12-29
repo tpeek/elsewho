@@ -173,13 +173,29 @@ function domain(layer: number, country: number): { start: number; size: number; 
   return { start, size, seats: cells * COMMUNITY_CELL, cells, key: hash2(NS_COMM, layer, isWorld(layer) ? -1 : country), cum: isWorld(layer) ? worldCum : countryCum };
 }
 
+/** Pastimes that belong to some countries far more than to others. */
+const REGIONAL: Record<string, string[]> = {
+  cricket: 'GB IE IN PK BD LK NP AF AU NZ ZA ZW KE UG JM TT AE'.split(' '),
+  surfing: 'US AU NZ BR PT ES FR ZA ID CR PE MX CL EC MA SN PH LK JP GB IE PA DO SV NI GH FJ PG'.split(' '),
+};
+const LOCAL = new Map(Object.entries(REGIONAL).map(([id, codes]) => [INTERESTS.findIndex((t) => t.id === id), new Set(codes)]));
+/** A topic at random; regional ones are nearly always redrawn elsewhere. */
+function pickTopic(r: Rng, country: number): number {
+  const topic = r.int(INTERESTS.length);
+  const places = LOCAL.get(topic);
+  if (!places || (country >= 0 && places.has(COUNTRIES[country].code)) || r.chance(0.04)) return topic;
+  let other = topic;
+  while (LOCAL.has(other)) other = r.int(INTERESTS.length);
+  return other;
+}
+
 export function community(layer: number, country: number, index: number): Community {
   const d = domain(layer, country);
   const c = isWorld(layer) ? -1 : country;
   const from = index === 0 ? 0 : Math.floor(d.cells * d.cum[index - 1]);
   const to = Math.floor(d.cells * d.cum[index]);
   const r = new Rng(hash3(NS_COMM, layer, c + 1, index));
-  const topic = r.int(INTERESTS.length);
+  const topic = pickTopic(r, c);
   const t = INTERESTS[topic];
   const places = c < 0 ? ['the World', 'Everywhere', 'Planet Elsewho'] : [COUNTRIES[c].name];
   const city = c < 0 ? null : r.pick(COUNTRIES[c].cities);
@@ -261,9 +277,10 @@ export interface Hobby {
 export function hobbiesOf(slot: number, communities: Community[]): Hobby[] {
   const r = new Rng(hash2(NS_INT, slot, 0));
   const out: Hobby[] = communities.map((c) => ({ topic: c.topic, from: 8 + 14 * r.f(), until: Infinity }));
+  const country = countryOf(slot).idx;
   const extra = 2 + Math.floor(unit2(NS_INT, slot, 1) * 4);
   for (let i = 0; i < extra; i++) {
-    const topic = r.int(INTERESTS.length);
+    const topic = pickTopic(r, country);
     const from = 8 + 40 * r.f() ** 1.8;
     out.push({ topic, from, until: r.chance(0.35) ? from + 2 + 14 * r.f() : Infinity });
   }

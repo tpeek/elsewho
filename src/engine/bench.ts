@@ -28,7 +28,7 @@ export function bench(kind: BenchKind, budgetMs: number, time: number, salt: num
   const w = postWindow(time - 86_400_000, time);
   const day = Math.floor(time / 86_400_000);
   let sink = 0;
-  const post = (i: number) => w.at((hash2(NS, i, salt) * 1.37e4) % w.total | 0);
+  const post = (i: number) => w.at(Math.floor((hash2(NS, i, salt) * 1.37e4) % w.total));
   const who = (i: number) => hash2(NS, i, salt + 1) % POPULATION_SLOTS;
   const work: Record<BenchKind, (i: number) => void> = {
     events: (i) => { sink += post(i).time; },

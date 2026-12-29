@@ -187,7 +187,7 @@ class Context implements Resolver {
       case 'age': return String(this.age);
       case 'temp': return String(this.weather.temp);
       case 'city': return this.city.name;
-      case 'country': return country.name;
+      case 'country': return withArticle(country.name);
       case 'weekday': return WEEKDAYS[this.dow];
       case 'season': return this.weather.season === 'wet' || this.weather.season === 'dry' ? 'January' : ['spring', 'summer', 'autumn', 'winter'][r.int(4)];
       case 'year': return String(civil(day).y);
@@ -525,6 +525,7 @@ function compose(ref: PostRef): PostContent {
     }
   }
   if (category === 'photo' && !c.subject) c.subject = 'photo';
+  if (category === 'photo' && image?.scene === 'sunset') emojiKey = 'dusk';
 
   text = style(text, c, r, emojiKey || category, mood ?? MOODS[category] ?? 'neutral', languageOf(ref.slot));
 
@@ -587,6 +588,8 @@ function style(text: string, c: Context, r: Rng, emojiKey: string, mood: Mood, l
   if (c.age < 45 && r.chance(0.035) && c.subject && c.subject.length < 22) s += ` #${c.subject.replace(/[^\p{L}\p{N}]/gu, '')}`;
   return s;
 }
+
+const withArticle = (name: string): string => (/^(United|Netherlands|Philippines|Dominican|Gambia|Bahamas|Maldives|DR )/.test(name) ? `the ${name}` : name);
 
 const lead = (s: string): string => (/^(I|I’\w+|[A-Z]{2,}|⟦)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 

@@ -3,7 +3,7 @@ import { Lru } from './cache';
 import { LAUNCH_DAY } from './config';
 import { AUTHOR_REPLIES, COMMENTS } from './content/replies';
 import { applyVoice, contentOf, voiceOf, type Mood, type PostContent } from './content/compose';
-import { choose, expand, templates, type Resolver } from './content/grammar';
+import { choose, expand, fits, templates, type Resolver, type Template } from './content/grammar';
 import { EMOJI } from './content/library';
 import { kinOf, getMember, type KinKind } from './family';
 import { friendsOn, type Tie } from './graph';
@@ -245,8 +245,9 @@ export function commentsAt(ref: PostRef, now: number, offset: number, limit: num
   }
   for (let i = Math.max(0, offset - friends.length); i < crowd && items.length < limit; i++) {
     const slot = crowdMember(ref, i, 2);
-    // Strangers repeat each other, and must read the same however the thread is paged.
-    items.push({ slot, time: ref.time + inverseGrowth((i + 0.5) / e.crowd!.comments, e.crowd!.tau), text: commentText(ref, content, slot, 'crowd', 0), tie: 'crowd', reply: null });
+    // Strangers go round the whole phrasebook before repeating a line, and
+    // must read the same however the thread is paged.
+    items.push({ slot, time: ref.time + inverseGrowth((i + 0.5) / e.crowd!.comments, e.crowd!.tau), text: commentText(ref, content, slot, 'crowd', i), tie: 'crowd', reply: null });
   }
   return { items, threads: friends.length + crowd };
 }
@@ -270,6 +271,8 @@ class ReplyContext implements Resolver {
   constructor(readonly tie: Tie | 'crowd', readonly kin: KinKind | null, readonly author: string, readonly parentWord: string, readonly subject: string, readonly r: Rng) {}
   has(c: string): boolean {
     switch (c) {
+      case 'subject': return this.subject !== '';
+      case 'known': return this.tie !== 'crowd';
       case 'kin': return this.kin !== null;
       case 'parentof': return this.kin === 'parent' || this.kin === 'grandparent';
       case 'childof': return this.kin === 'child';
@@ -282,7 +285,7 @@ class ReplyContext implements Resolver {
   }
   slot(name: string): string {
     if (name === 'a') return this.author;
-    if (name === 's') return this.subject || 'this';
+    if (name === 's') return this.subject;
     if (name === 'parentword') return this.parentWord;
     if (name === 'friend') return this.r.pick(['your neighbour', 'your sister', 'my mum']);
     return name;
@@ -300,11 +303,15 @@ function commentText(ref: PostRef, content: PostContent, slot: number, tie: Tie 
   const words = PARENT_WORD[COUNTRIES[homeZone(slot).country].language] ?? ['dad', 'mum'];
   const ctx = new ReplyContext(tie, kin, author.first, words[author.gender === 1 ? 1 : 0], content.subject, r);
   let bank = bankFor(content);
-  // Birthday wishes about someone else are not addressed to the author.
-  const u = r.f();
-  if (tie === 'crowd' && u < 0.45) bank = 'crowd';
-  else if (u < (kin ? 0.3 : 0.12) && bank !== 'sad') bank = 'any';
-  const t = choose(templates(COMMENTS[bank]), r, ctx) ?? choose(templates(COMMENTS.any), r, ctx)!;
+  let t: Template;
+  if (tie === 'crowd') {
+    const all = [...templates(COMMENTS.crowd), ...templates(COMMENTS[bank])].filter((x) => fits(x, ctx) && !x.source.includes('[a]'));
+    const round = Math.floor(attempt / all.length);
+    t = all[permute(hash3(NS_CROWD, postSeed(ref), round, 6), all.length, attempt % all.length)];
+  } else {
+    if (r.f() < (kin ? 0.3 : 0.12) && bank !== 'sad') bank = 'any';
+    t = choose(templates(COMMENTS[bank]), r, ctx) ?? choose(templates(COMMENTS.any), r, ctx)!;
+  }
   let text = expand(t.nodes, r, ctx).replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').trim();
   const m = getMember(slot);
   const p = personalityOf(slot, m.seat, (LAUNCH_DAY + ref.day - m.birth) / 365.25);

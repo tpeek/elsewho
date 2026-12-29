@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { joinedOn, seatOf } from '../../src/engine/activity';
 import { api } from '../../src/engine/api';
 import { civil } from '../../src/engine/calendar';
 import { LAUNCH_DAY, POPULATION } from '../../src/engine/config';
@@ -58,11 +59,21 @@ describe('statistics', () => {
     expect(p.members).toBeLessThanOrEqual(POPULATION);
   });
   it('estimate the online population from the rule that decides each person', () => {
-    const all = people(30_000, 16).map((s) => ({ s, m: getMember(s) })).filter((x) => x.m.joined < NOW / DAY - 1);
-    const share = all.filter((x) => isOnline(x.s, x.m.seat, NOW)).length / all.length;
+    const all = people(30_000, 16).map((s) => ({ s, seat: seatOf(s) })).filter((x) => joinedOn(x.seat) < NOW / DAY - 1);
+    const share = all.filter((x) => isOnline(x.s, x.seat, NOW)).length / all.length;
     const p = api.pulse(NOW);
     expect(share / (p.online / p.members)).toBeGreaterThan(0.85);
     expect(share / (p.online / p.members)).toBeLessThan(1.15);
+  });
+  // Regression: the People page listed members "posting this minute" as away,
+  // and a profile said "active 4 h ago" above a post from 3 h ago.
+  it('never show someone as away since before their latest post', () => {
+    for (const { author, time } of api.live(NOW - 200_000, NOW, 10_000, null)) {
+      expect(api.person(author.id, NOW).card.online).toBe(true);
+      const later = api.person(author.id, NOW + 40 * 60_000);
+      expect(later.lastSeen).not.toBeNull();
+      expect(later.lastSeen!).toBeGreaterThanOrEqual(time);
+    }
   });
   it('start from nothing at launch', () => {
     const p = api.pulse((LAUNCH_DAY - 2) * DAY);
@@ -73,5 +84,17 @@ describe('statistics', () => {
     const s = slotOf(star.id);
     expect(star.followers).toBeGreaterThan(1_000_000);
     expect(followersOn(notableOf(s, getMember(s).seat)!, Math.floor(NOW / DAY))).toBeGreaterThan(star.followers * 0.99);
+  });
+});
+
+describe('home feed', () => {
+  it('runs backwards in time and soon reaches posts people have answered', () => {
+    const page = api.feed(NOW, NOW, 14, null);
+    const times = page.posts.map((p) => p.time);
+    expect(times.every((t, i) => t <= NOW && (i === 0 || t <= times[i - 1]))).toBe(true);
+    expect(page.posts.slice(7).some((p) => p.moments.reactions.length > 0)).toBe(true);
+    const next = api.feed(NOW, page.cursor, 14, null);
+    expect(next.posts[0].time).toBeLessThanOrEqual(times[times.length - 1]);
+    expect(api.feed(NOW, NOW, 14, null).posts.map((p) => p.key)).toEqual(page.posts.map((p) => p.key));
   });
 });

@@ -228,18 +228,20 @@ const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036fâ€
 export interface NameResult {
   slots: number[];
   scanned: number;
-  /** Extrapolated number of people with a matching name. */
-  estimate: number;
+  hits: number;
+  /** How many people the sample stands for. */
+  pool: number;
   countries: number;
 }
+const BLOCKS_PER_ROUND = 40;
 
 /**
  * Look for people by name in a random sample of family blocks, restricted to
  * countries whose naming cultures contain the words searched for.
  */
-export function findByName(query: string, time: number, limit: number, budgetMs: number): NameResult {
+export function findByName(query: string, time: number, limit: number, round = 0): NameResult {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return { slots: [], scanned: 0, estimate: 0, countries: 0 };
+  if (!words.length) return { slots: [], scanned: 0, hits: 0, pool: 0, countries: 0 };
   const known = CULTURE_KEYS.filter((k) => {
     const c = culture(k);
     return words.every((w) => [...c.given[0], ...c.given[1], ...c.last].some((n) => fold(n).startsWith(w)) || (c.compound && w.length > 5));
@@ -248,33 +250,27 @@ export function findByName(query: string, time: number, limit: number, budgetMs:
   const pool = where.length ? where : COUNTRIES;
   const cum = cumulative(pool.map((c) => c.blocks));
   const total = cum[cum.length - 1];
-  const r = new Rng(hash2(NS, query.length, words.join().split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7)));
-  const until = performance.now() + budgetMs;
+  const r = new Rng(hash2(NS, query.length, words.join().split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7) + round * 7919));
   const found: { slot: number; whole: number }[] = [];
   let scanned = 0;
   let hits = 0;
   const today = Math.floor(localDay(time, 0));
-  while (performance.now() < until && hits < 400) {
-    for (let i = 0; i < 12; i++) {
-      const x = Math.floor(r.f() * total);
-      const j = bucket(cum, x);
-      const block = getBlock(pool[j].start + x - (j ? cum[j - 1] : 0));
-      for (const m of block.members) {
-        scanned++;
-        if (m.joined > today) continue;
-        const parts = fold(`${m.first} ${lastNameOn(m, today)}`).split(' ');
-        const whole = words.filter((w) => parts.includes(w)).length;
-        if (whole >= words.length - 1 && words.every((w) => parts.some((p) => p.startsWith(w)))) {
-          hits++;
-          found.push({ slot: m.slot, whole });
-        }
-      }
+  for (let i = 0; i < BLOCKS_PER_ROUND; i++) {
+    const x = Math.floor(r.f() * total);
+    const j = bucket(cum, x);
+    for (const m of getBlock(pool[j].start + x - (j ? cum[j - 1] : 0)).members) {
+      scanned++;
+      if (m.joined > today) continue;
+      const parts = fold(`${m.first} ${lastNameOn(m, today)}`).split(' ');
+      const whole = words.filter((w) => parts.includes(w)).length;
+      if (whole < words.length - 1 || !words.every((w) => parts.some((p) => p.startsWith(w)))) continue;
+      hits++;
+      found.push({ slot: m.slot, whole });
     }
-    if (hits >= limit && scanned > 60_000) break;
   }
   // Exact names first, then names that merely begin the same way.
   const slots = found.sort((a, b) => b.whole - a.whole).slice(0, limit).map((x) => x.slot);
-  return { slots, scanned, estimate: Math.round((hits / Math.max(1, scanned)) * total * BLOCK), countries: pool.length };
+  return { slots, scanned, hits, pool: total * BLOCK, countries: pool.length };
 }
 
 /** Members whose birthday is today, from a daily sample of blocks. */

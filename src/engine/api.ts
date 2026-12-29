@@ -253,11 +253,11 @@ export const api = {
     const list = all.filter((f) => !tie || f.tie === (tie as Tie)).sort((a, b) => b.closeness - a.closeness || a.since - b.since);
     return { total: all.length, ties, items: list.slice(offset, offset + limit).map((f) => ({ card: cardOf(f.slot, time), since: f.since, tie: f.tie, label: tieLabel(slot, f) })) };
   },
-  mutual(a: number, b: number, time: number): { friends: boolean; since: number; label: string; people: PersonCard[] } {
+  mutual(a: number, b: number, time: number): { friends: boolean; since: number; tie: Tie | null; label: string; people: PersonCard[] } {
     const [x, y] = [need(a), need(b)];
     const day = today(time, x);
     const tie = friendsOn(x, day).find((f) => f.slot === y);
-    return { friends: !!tie, since: tie?.since ?? 0, label: tie ? tieLabel(x, tie) : '', people: mutualFriends(x, y, day).map((s) => cardOf(s, time)) };
+    return { friends: !!tie, since: tie?.since ?? 0, tie: tie?.tie ?? null, label: tie ? tieLabel(x, tie) : '', people: mutualFriends(x, y, day).map((s) => cardOf(s, time)) };
   },
   suggested(id: number, time: number, limit: number): { card: PersonCard; mutual: number }[] {
     const slot = need(id);
@@ -334,7 +334,7 @@ export const api = {
     const known = trending(time, e.scope === 'world' ? null : ZONES[z].country, 400).find((t) => t.event.id === id);
     const level = intensity(e, day, z);
     const topic = topicView(known ?? { event: e, perHour: 0, phase: 'fading', curve: Array.from({ length: 24 }, (_, i) => intensity(e, day - 7 + (7 * i) / 23, z) / e.reach) });
-    const found = level > 0.0004 && day >= e.start ? postsAbout(e, time, limit, 2400) : { refs: [], sampled: 0 };
+    const found = limit > 0 && level > 0.0004 && day >= e.start ? postsAbout(e, time, limit, 2400) : { refs: [], sampled: 0 };
     return { topic, posts: found.refs.map((r) => postView(r, time)), sampled: found.sampled, who: e.who === undefined ? null : cardOf(e.who, time) };
   },
   top: (time: number, country: number | null, limit: number): { post: PostView; rising: boolean }[] => topPosts(time, country, limit).map((t) => ({ post: postView(t.ref, time), rising: t.rising })),
@@ -344,8 +344,9 @@ export const api = {
     const { slots, ...rest } = explore(f, time, cursor, limit);
     return { ...rest, people: slots.map((s) => cardOf(s, time)), ms: performance.now() - t0 };
   },
-  names(query: string, time: number, limit: number): { people: PersonCard[]; scanned: number; estimate: number; countries: number } {
-    const { slots, ...rest } = findByName(query, time, limit, 260);
+  /** One round of a name search. Ask for the next round to keep looking. */
+  names(query: string, time: number, limit: number, round = 0): { people: PersonCard[]; scanned: number; hits: number; pool: number; countries: number } {
+    const { slots, ...rest } = findByName(query, time, limit, round);
     return { ...rest, people: slots.map((s) => cardOf(s, time)) };
   },
   random: (n: number, time: number): number => idOf(randomMember(n, time)),

@@ -12,7 +12,7 @@ Nothing quite like getting home from work and realizing you forgot to buy grocer
 {Did|Finally did} {a load of|all the} laundry and {I’m|now I’m} choosing to believe it will fold itself.
 The [appliance] is making {a|that} noise again. {We’re all pretending it isn’t.|I’ve turned the radio up.|I hit it. It stopped. I’m basically an engineer.|It knows it’s {payday|the end of the month}.}
 Somebody {two floors up|across the road|next door} is learning the {trumpet|violin|drums|accordion}. {Day [n].|God give me strength.|They’re getting better, actually.|I now know one song very well.}
-{Bought|Just bought} [veg]. {Will eat some of it. Will watch the rest of it die.|We all know how this ends.|New me.}
+{Bought|Just bought} [veg]. {I’ll eat some. I’ll watch the rest wilt.|We all know how this ends.|New me.}
 <morning>{Woke up|Up} before the alarm. {Lay there|Just lay there} {feeling smug|waiting for it like an enemy}.
 <morning>{The|This} {light|quiet} at this hour. {Worth it every time.|Shame about the hour.|Nobody about but me and one {cat|jogger|very serious pigeon}.}
 <morning,cold>{Three|Two} layers and a hat and I’m still {losing|in the kitchen}.
@@ -263,7 +263,7 @@ Nobody {talks|warns you} about how much of being an adult is {deciding what to h
 {My whole|The entire} {week|personality|family} in one picture.
 `),
   local: b(`
-{The new|They’ve finally opened the new} {bike lane|playground|bridge|library branch} {in|over in} [city] {is open|today}. {Only [n] {months|years} late.|Went to look. It’s nice! I came ready to complain and it’s nice.}
+{The new {bike lane|playground|bridge|library branch} in [city] is open.|They’ve finally opened the new {bike lane|playground|bridge|library branch} in [city].} {Only [n] {months|years} late.|Went to look. It’s nice! I came ready to complain and it’s nice.}
 {Heads up|Heads up [city]}: {water’s off|power’s out|road’s closed} {by the {station|market|stadium}|on our side} {till {six|tomorrow}|for “an hour,” so, all day}.
 {They want to|The council wants to} {knock down|close} the {old cinema|market hall|swimming pool}. {Meeting’s on [weekday2]. Come and shout politely.|Over my dead body.|I learned to swim there.}
 {Lost|Found:} {a tortoise. Yes, a tortoise.|a child’s shoe by the {fountain|bus stop}.|a very calm chicken.} {[city], do your thing.|Message me if it’s yours.}
@@ -645,7 +645,7 @@ export const TAILS: Record<string, string[]> = {
 };
 
 export const LEX: Record<string, string[]> = {
-  thing: 'keys,glasses,phone,wallet,headphones,left shoe,umbrella,charger,tape measure,good scissors,screwdriver,bus pass'.split(','),
+  thing: 'phone,wallet,house key,left shoe,phone charger,tape measure,screwdriver,bus pass,water bottle,bike lock,lunch box,torch'.split(','),
   appliance: 'washing machine,fridge,boiler,dishwasher,kettle,car,fan,microwave,laptop'.split(','),
   homething: 'fence,back door,leaky tap,shelf,gate,garden light,bathroom tile,doorbell,wobbly chair,letterbox'.split(','),
   oldthing: 'dial-up internet,rewinding tapes with a pencil,phone boxes,the smell of a photocopied worksheet,burning CDs,the ice cream van with the broken tune,those sweets in the paper bags,knocking on a friend’s door to see if they’re in,the big TV that took two people to lift,pencil cases with secret buttons'.split(','),
@@ -725,7 +725,7 @@ The {village|street|island} where {nobody locks their doors|everybody has the sa
 Scientists {still can’t explain|have finally worked out} {why toast lands that way|how pigeons get home|yawning|where the socks go}
 {Is this|This might be} the {quietest|friendliest|windiest|oldest} {café|bench|bus route|post office} in {the world|[country]}?
 The case for {doing less|slower trains|longer lunches|boring holidays|writing things down}
-[country]’s {last|first} {typewriter repairman|night baker|female lighthouse keeper|travelling cinema} {tells all|on forty years in the job}
+{Meet the last|Forty years as the only} {typewriter repairer|night baker|lighthouse keeper|travelling projectionist} in [city]
 What we {lose|gain} when we {stop knocking on doors|walk everywhere|eat lunch alone|share a kitchen}
 Inside the {world championship|secret world} of {competitive ploughing|stone skimming|egg decorating|bus spotting|very small gardens}
 `);
@@ -743,6 +743,6 @@ export const MEME_IMAGES: [string, string, string][] = [
 export const EMOJI: Record<string, string[]> = {
   everyday: ['😅', '🙃', '☕', '🫠', '😌', '🤷'], complaint: ['😤', '🙄', '😩', '🤦', '😡'], joke: ['😂', '🤣', '😏', '🥁', '😅'], question: ['🤔', '👀', '🙏', '❓'], food: ['😋', '🍲', '🔥', '🤤', '🍽️', '❤️'],
   pets: ['🐾', '❤️', '😂', '🥹', '🐶', '🐱'], family: ['❤️', '🥹', '😂', '🥰', '👨‍👩‍👧'], work: ['😮‍💨', '☕', '💪', '🫡', '😴'], exercise: ['💪', '🏃', '🥵', '😮‍💨'], travel: ['✈️', '🌍', '😍', '☀️', '🧳'], recommendation: ['👌', '⭐', '🙌'], nostalgia: ['🥲', '❤️', '😌', '📼'],
-  reflection: ['🌙', '❤️', '😌', '🕯️'], random: ['🤨', '🙃', '👁️', '🐌'], article: ['👇', '👀', '📰'], meme: ['😂', '💀', '😭', '🤣'], local: ['📍', '❤️', '🚧', '👀'], project: ['💪', '🤞', '😅', '🔨'], photo: ['📷', '😍', '✨', '🌅'], hobby: ['❤️', '🙌', '🤓', '😅'],
+  reflection: ['🌙', '❤️', '😌', '🕯️'], random: ['🤨', '🙃', '👁️', '🐌'], article: ['👇', '👀', '📰'], meme: ['😂', '💀', '😭', '🤣'], local: ['📍', '❤️', '🚧', '👀'], project: ['💪', '🤞', '😅', '🔨'], photo: ['📷', '😍', '✨'], dusk: ['🌅', '😍', '✨', '🧡'], hobby: ['❤️', '🙌', '🤓', '😅'],
   news: ['🎉', '🥹', '❤️', '🙏', '🥳'], sad: ['💔', '🕯️', '❤️'], birthday: ['🎂', '🥳', '🎉', '❤️', '🎈'], holiday: ['❤️', '✨', '🎉', '🙏'], event: ['👀', '🔥', '😮', '😂'],
 };

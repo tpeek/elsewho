@@ -1,4 +1,4 @@
-import { CELLS, CHRONOTYPES, CLASS_COUNT, joinShare, localDay, localMs, sizeOfStream, streamChrono, streamTier, streamZone, TIERS, wakefulness, type Seat } from './activity';
+import { CELLS, CHRONOTYPES, CLASS_COUNT, joinShare, localDay, localDayIndex, localMs, postsOnDay, postsPerDay, postsUpTo, sizeOfStream, streamChrono, streamTier, streamZone, TIERS, wakefulness, type Seat } from './activity';
 import { dayType } from './calendar';
 import { DAY_MS } from './config';
 import { hash2, namespace } from './hash';
@@ -6,11 +6,13 @@ import { COUNTRIES, ZONES } from './partition';
 
 /**
  * Who is online. One rule answers both questions: is this person here right
- * now, and how many people are. The world total is the sum of the same
- * probabilities that decide each individual.
+ * now, and how many people are. Someone is here if their habits say so, or if
+ * they posted in the last five minutes; the world total is the sum of the same
+ * probabilities and the exact count of those posts.
  */
 const NS = namespace('presence');
 const BUCKET = 600_000;
+const LINGER = 300_000;
 /** Average share of the day online, by posting tier. */
 const HABIT = [0.012, 0.02, 0.028, 0.04, 0.06, 0.09, 0.14];
 
@@ -20,20 +22,33 @@ function chance(tier: number, chrono: number, zone: number, time: number): numbe
   return Math.min(0.95, HABIT[tier] * wakefulness(chrono, hour, dayType(COUNTRIES[ZONES[zone].country].calendar, day)));
 }
 
-export function isOnline(slot: number, seat: Seat, time: number): boolean {
+/** Time of the latest post in (from, to], or null. */
+function lastPost(slot: number, seat: Seat, from: number, to: number): number | null {
+  const zone = streamZone(seat.stream);
+  const first = Math.max(0, localDayIndex(from, zone));
+  for (let e = localDayIndex(to, zone); e >= first; e--) {
+    const list = postsOnDay(slot, seat, e);
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].time <= to) return list[i].time > from ? list[i].time : null;
+  }
+  return null;
+}
+
+export const isOnline = (slot: number, seat: Seat, time: number): boolean => habit(slot, seat, time) || lastPost(slot, seat, time - LINGER, time) !== null;
+
+function habit(slot: number, seat: Seat, time: number): boolean {
   const s = seat.stream;
   const b = Math.floor(time / BUCKET);
   return hash2(NS, slot, b) / 4294967296 < chance(streamTier(s), streamChrono(s), streamZone(s), b * BUCKET);
 }
 
-/** Start of the last ten-minute spell online, looking back at most two weeks. */
+/** When someone was last here, looking back at most two weeks. Never earlier than their latest post. */
 export function lastSeen(slot: number, seat: Seat, time: number, joined: number): number | null {
-  for (let k = 0; k < 2016; k++) {
-    const t = time - k * BUCKET;
-    if (t < joined) return null;
-    if (isOnline(slot, seat, t)) return k === 0 ? time : (Math.floor(t / BUCKET) + 1) * BUCKET;
+  let seen: number | null = null;
+  let t = time;
+  for (let k = 0; k < 2016 && seen === null && t >= joined; k++, t -= BUCKET) {
+    if (habit(slot, seat, t)) seen = k === 0 ? time : (Math.floor(t / BUCKET) + 1) * BUCKET;
   }
-  return null;
+  return lastPost(slot, seat, seen ?? Math.max(joined, t), time) ?? seen;
 }
 
 /** Expected number of people online, per zone. */
@@ -41,13 +56,22 @@ export function onlineByZone(time: number): Float64Array {
   const t = Math.floor(time / BUCKET) * BUCKET;
   return Float64Array.from(ZONES, (z) => {
     let sum = 0;
+    let weight = 0;
+    let here = 0;
     const p = new Float64Array(CELLS);
     for (let c = 0; c < CELLS; c++) p[c] = chance(streamTier(c), streamChrono(c), z.idx, t);
     for (let k = 0; k < CLASS_COUNT; k++) {
       const share = joinShare(k, localDay(t, z.idx));
-      if (share) for (let c = 0; c < CELLS; c++) sum += sizeOfStream((z.idx * CLASS_COUNT + k) * CELLS + c) * share * p[c];
+      if (share) for (let c = 0; c < CELLS; c++) {
+        const members = sizeOfStream((z.idx * CLASS_COUNT + k) * CELLS + c) * share;
+        const posts = members * postsPerDay(streamTier(c));
+        sum += members * p[c];
+        weight += posts;
+        here += posts * p[c];
+      }
     }
-    return sum;
+    // Recent posters whose habits alone would not have put them here.
+    return sum + (postsUpTo(time, z.idx) - postsUpTo(time - LINGER, z.idx)) * (1 - (weight ? here / weight : 0));
   });
 }
 

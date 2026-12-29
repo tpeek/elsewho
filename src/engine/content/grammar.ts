@@ -29,6 +29,7 @@ export function parseTemplate(line: string): Template {
     for (const c of src.slice(1, end).split(',')) (c.startsWith('!') ? not : need).push(c.replace('!', '').trim());
     src = src.slice(end + 1).trim();
   }
+  if (src.includes('[s]')) need.push('subject');
   let i = 0;
   const seq = (stop: string): Node[] => {
     const nodes: Node[] = [];
@@ -90,16 +91,15 @@ export function expand(nodes: readonly Node[], r: Rng, ctx: Resolver): string {
   return out;
 }
 
+export const fits = (t: Template, ctx: Resolver): boolean => t.need.every((c) => ctx.has(c)) && !t.not.some((c) => ctx.has(c));
+
 /** Pick a template whose conditions hold; more specific ones are favoured. */
 export function choose(list: readonly Template[], r: Rng, ctx: Resolver): Template | null {
   let total = 0;
   let pick: Template | null = null;
   for (const t of list) {
-    let ok = true;
-    for (const c of t.need) if (!ctx.has(c)) { ok = false; break; }
-    if (ok) for (const c of t.not) if (ctx.has(c)) { ok = false; break; }
-    if (!ok) continue;
-    const w = 1 + 1.4 * t.need.length;
+    if (!fits(t, ctx)) continue;
+    const w = 1 + 1.4 * t.need.reduce((n, c) => n + (c === 'subject' || c === 'known' ? 0.1 : 1), 0);
     total += w;
     if (r.f() * total < w) pick = t; // weighted reservoir sampling
   }
