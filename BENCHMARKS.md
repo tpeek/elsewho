@@ -68,6 +68,23 @@ thousand full posts a second. The site never needs to: it writes the few you are
 looking at. The Statistics page keeps the three figures apart: simulated, built,
 and on screen.
 
+## Larger worlds
+
+On 29 December 2026 the engine stopped assuming that people fit in 32 bits. To see
+what that cost, one process alternated between the engine before the change, the
+same world after it, and a world of 8 billion. Medians, on a busy machine:
+
+| | Before | After | At 8 billion |
+| --- | --- | --- | --- |
+| Shuffle one person | 417 ns | 426 ns | 934 ns |
+| Count every post since 2009 | 0.33 ms | 0.32 ms | 0.33 ms |
+| Open a person | 16.2 ms | 13.6 ms | 16.5 ms |
+| Friend list | 9.1 ms | 8.1 ms | 9.6 ms |
+| Open a post | 4.6 ms | 4.1 ms | 4.8 ms |
+| Page of the feed | 95 ms | 87 ms | 103 ms |
+
+Differences of around 10% are noise here. The download grew by about 0.5 kB.
+
 ## Against the targets
 
 `npm run calibrate`, 2,500 random posts from 2026.

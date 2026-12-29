@@ -1,7 +1,7 @@
 import { pow } from './exact';
 import { CALIBRATION_YEAR, DAY_MS, HORIZON_DAYS, LAUNCH_DAY, POPULATION, TARGETS } from './config';
 import { CALENDARS, dayNumber, dayType, liftTable } from './calendar';
-import { bucket, cumulative, hash1, hash2, namespace, permute, unit1, unpermute } from './hash';
+import { bucket, cumulative, hash1, hash2, namespace, permute, unit1, unpermute, hash3 } from './hash';
 import { BLOCK, COUNTRIES, ZONES, blockOf, zoneOfBlock } from './partition';
 
 /**
@@ -132,8 +132,8 @@ const joinedBefore = (u: number, k: number, day: number): number => {
 
 /* ------------------------------------------------------------ stream layout */
 
-const streamSize = new Int32Array(STREAMS);
-const streamStart = new Int32Array(STREAMS);
+const streamSize = new Float64Array(STREAMS);
+const streamStart = new Float64Array(STREAMS);
 const streamPhase = new Float64Array(STREAMS);
 const cellShares = CLASSES.map((c) => cumulative(c.tiers.flatMap((t) => c.chrono.map((x) => t * x))));
 
@@ -628,8 +628,11 @@ export function newAccounts(from: number, to: number, limit: number): { slot: nu
 
 /** Stable 32-bit seed for a post, independent of how it was reached. */
 const NS_POST = namespace('post');
-export const postSeed = (r: { slot: number; day: number; ticket: number }): number =>
-  hash2(NS_POST ^ hash1(NS_POST, r.slot), r.day, r.ticket);
+export const postSeed = (r: { slot: number; day: number; ticket: number }): number => {
+  const own = NS_POST ^ hash1(NS_POST, r.slot);
+  // Up to 2^32 people hash1 is one-to-one. Past that two may share it, so the slot goes in again.
+  return POPULATION <= 4294967296 ? hash2(own, r.day, r.ticket) : hash3(own, r.day, r.ticket, r.slot);
+};
 
 /** Expected count of members who posted at least once in a 24 h window. */
 export function dailyPosters(time: number): number {

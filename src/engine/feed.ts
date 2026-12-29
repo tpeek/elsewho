@@ -2,7 +2,7 @@ import { log, magnitude } from './exact';
 import { postWindow, type PostRef } from './activity';
 import { contentOf, plainText } from './content/compose';
 import { countsAt } from './engagement';
-import { hash3, namespace } from './hash';
+import { hash3, namespace, within } from './hash';
 import { COUNTRIES } from './partition';
 
 /**
@@ -44,7 +44,7 @@ function pick(from: number, to: number, zones: number[] | undefined, tries: numb
   if (w.total === 0) return { ref: null, total: 0 };
   const drawn: { ref: PostRef; score: number }[] = [];
   for (let i = 0; i < tries; i++) {
-    const ref = w.at(hash3(NS, Math.floor(from / 1000), i, salt) % w.total);
+    const ref = w.at(within(hash3(NS, Math.floor(from / 1000), i, salt), w.total));
     const c = contentOf(ref);
     if (seen.has(skeleton(ref))) continue;
     drawn.push({ ref, score: c.quality + (c.image && c.image.scene !== 'meme' ? 0.12 : 0) + (c.text.length > 60 ? 0.12 : 0) + (c.category === 'hobby' || c.category === 'work' ? 0.05 : 0) });

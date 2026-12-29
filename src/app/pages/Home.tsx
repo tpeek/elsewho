@@ -3,7 +3,7 @@ import type { PostView } from '../../engine/views';
 import { call } from '../client';
 import { clock, now, useClock, useNow } from '../clock';
 import { useFacets, useQuery } from '../data';
-import { ago, compact, full, plural } from '../format';
+import { ago, capital, compact, full, PEOPLE, plural } from '../format';
 import { useSaved } from '../saved';
 import { Icon } from '../ui/icons';
 import { Card, Note, PersonRow, SaveButton, Skeleton } from '../ui/people';
@@ -120,7 +120,7 @@ function Welcome() {
   return (
     <section className="card welcome">
       <button className="close" aria-label="Dismiss" onClick={() => { setShown(false); try { localStorage.setItem('elsewho.hello', '1'); } catch { /* fine */ } }}><Icon name="close" size={18} /></button>
-      <h1>Two billion strangers, none of them real</h1>
+      <h1>{capital(PEOPLE)} strangers, none of them real</h1>
       <p>Everyone on Elsewho is made up. Your browser works them out as you look: their families, friends, jobs and every post since 2009. Follow anyone, anywhere. They’ll be the same when you come back.</p>
     </section>
   );

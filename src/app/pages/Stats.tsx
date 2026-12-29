@@ -4,6 +4,7 @@ import { call, calls, timings } from '../client';
 import { now, useClock, useNow } from '../clock';
 import { useFacets, useQuery } from '../data';
 import { bytes, compact, full } from '../format';
+import { POPULATION } from '../../engine/config';
 import { Bars, LineChart, Stat } from '../ui/charts';
 import { Card, Note, Skeleton } from '../ui/people';
 import { Digits } from '../ui/digits';
@@ -38,7 +39,7 @@ export function Statistics() {
         <p>Every one has a number, an author and a page. <button className="text-button" onClick={async () => { if (totals) location.hash = `#/post/${await call('bySerial', 1 + Math.floor(Math.random() * totals.posts))}`; }}>Open one at random</button></p>
       </Card>
       <div className="stats">
-        <Stat label="People" value="2,000,000,000" kind="exact" note={totals ? `${full(totals.members)} have joined so far` : ''} />
+        <Stat label="People" value={full(POPULATION)} kind="exact" note={totals ? `${full(totals.members)} have joined so far` : ''} />
         <Stat label="Online now" value={p ? compact(p.online) : '…'} kind="estimate" note="from each person’s own daily rhythm" />
         <Stat label="Posts a second" value={p ? full(p.postRate) : '…'} kind="exact" note="average over the last minute" />
         <Stat label="Comments a second" value={p ? full(p.engagedRate.comments) : '…'} kind="estimate" note="posts × a measured average" />

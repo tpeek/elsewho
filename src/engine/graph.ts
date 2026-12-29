@@ -220,7 +220,8 @@ function chancePartner(slot: number, i: number): number {
   const start = world ? 0 : c.start * BLOCK;
   const size = world ? POPULATION_SLOTS : c.blocks * BLOCK;
   const key = hash3(NS.chance, world ? -1 : c.idx, i, 0);
-  const x = permute(key, size, slot - start) ^ 1;
+  const seat = permute(key, size, slot - start);
+  const x = seat % 2 ? seat - 1 : seat + 1;
   return x < size ? start + unpermute(key, size, x) : -1;
 }
 

@@ -1,14 +1,38 @@
+import { readFileSync } from 'node:fs';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { api } from '../../src/engine/api';
 import { clearCaches } from '../../src/engine/cache';
+import { inWords, PEOPLE } from '../../src/app/format';
 import { POPULATION } from '../../src/engine/config';
 import { getBlock, getMember, kinOf } from '../../src/engine/family';
-import { permute, unpermute } from '../../src/engine/hash';
+import { hash2, permute, unpermute, within } from '../../src/engine/hash';
 import { BLOCK, BLOCKS, CITIES, COUNTRIES, homeZone, idOf, slotOf, ZONES } from '../../src/engine/partition';
 import { NOW, people } from './helpers';
 
 const slot = fc.integer({ min: 0, max: POPULATION - 1 });
+
+describe('choosing from a range', () => {
+  /* Regression: long topic searches cover over 2^32 posts, and the rest could never be drawn. */
+  it('reaches every part of ranges larger than 32 bits, and leaves smaller ones as they were', () => {
+    const n = 8_800_000_000;
+    const parts = Array.from({ length: 10 }, () => 0);
+    for (let i = 0; i < 20_000; i++) {
+      const h = hash2(1, i, 2);
+      parts[Math.floor((within(h, n) / n) * 10)]++;
+      expect(within(h, 1_000_003)).toBe(h % 1_000_003);
+    }
+    for (const p of parts) expect(Math.abs(p - 2000)).toBeLessThan(200);
+  });
+});
+
+describe('the front door', () => {
+  it('states the right number of people before any code has loaded', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(html.match(/(\S+ \S+) people who don’t exist/g)).toEqual(Array(2).fill(`${PEOPLE} people who don’t exist`));
+    expect([2e9, 8e9, 2.5e9, 4e11, 1e12].map(inWords)).toEqual(['two billion', 'eight billion', '2.5 billion', '400 billion', 'one trillion']);
+  });
+});
 
 describe('addresses', () => {
   it('has exactly two billion slots split between countries, zones and cities with no gaps', () => {

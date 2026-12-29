@@ -1,6 +1,17 @@
+import { POPULATION } from '../engine/config';
+
 const EN = 'en-GB';
 const int = new Intl.NumberFormat('en');
 export const full = (n: number): string => int.format(Math.round(n));
+
+/** 2,000,000,000 as "two billion"; 2,500,000,000 as "2.5 billion". */
+export function inWords(n: number): string {
+  const [size, name] = n >= 1e12 ? [1e12, 'trillion'] : n >= 1e9 ? [1e9, 'billion'] : n >= 1e6 ? [1e6, 'million'] : [1, ''];
+  const x = Math.round((n / size) * 10) / 10;
+  return `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][x] ?? x} ${name}`.trim();
+}
+export const PEOPLE = inWords(POPULATION);
+export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** 1,284 · 12.9K · 4.2M · 15.0T */
 export function compact(n: number): string {

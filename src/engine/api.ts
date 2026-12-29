@@ -15,7 +15,7 @@ import { getMember, kinLabel, kinOf, lastNameOn, type Member } from './family';
 import { homeFeed, livePosts } from './feed';
 import { friendsOn, mutualFriends, suggestions, tieLabel, type Tie } from './graph';
 import { community, communityByKey, communityCount, communityMember } from './groups';
-import { hash2, namespace } from './hash';
+import { hash2, namespace, within } from './hash';
 import { childrenOn, cityOn, getLife, hobbiesOn, homeOf, jobOn, milestonesOf, occupationOn, partner, petsOn, relationOn, titleOn } from './life';
 import { followersOn, followerAt, followingOf, notableOf, notablesOf, worldNotables } from './notables';
 import { CITIES, COUNTRIES, countryOf, homeZone, idOf, isValidId, LANGUAGES, slotOf, ZONES } from './partition';
@@ -218,7 +218,7 @@ export const api = {
     const w = postWindow(from, to);
     if (!w.total) return [];
     return Array.from({ length: Math.min(count, w.total) }, (_, i) => {
-      const ref = w.at(hash2(NS, Math.floor(from / 250), i) % w.total);
+      const ref = w.at(within(hash2(NS, Math.floor(from / 250), i), w.total));
       return { city: cityOn(getLife(ref.slot), LAUNCH_DAY + ref.day).idx, key: keyOf(ref), time: ref.time };
     });
   },
@@ -352,11 +352,11 @@ export const api = {
   random: (n: number, time: number): number => idOf(randomMember(n, time)),
   randomPost(n: number, time: number): string {
     const w = postWindow(time - DAY_MS, time);
-    return keyOf(w.at(hash2(NS, n, 77) % w.total));
+    return keyOf(w.at(within(hash2(NS, n, 77), w.total)));
   },
   people(time: number): { active: PersonCard[]; fresh: { card: PersonCard; time: number }[]; birthdays: { card: PersonCard; age: number }[]; stars: PersonCard[] } {
     const w = postWindow(time - 60_000, time);
-    const active = [...new Set(Array.from({ length: 8 }, (_, i) => w.at(hash2(NS, Math.floor(time / 60_000), i) % w.total).slot))];
+    const active = [...new Set(Array.from({ length: 8 }, (_, i) => w.at(within(hash2(NS, Math.floor(time / 60_000), i), w.total)).slot))];
     return {
       active: active.map((s) => cardOf(s, time)),
       fresh: newAccounts(time - 6 * 3_600_000, time, 8).map((x) => ({ card: cardOf(x.slot, time), time: x.time })),

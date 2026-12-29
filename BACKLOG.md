@@ -33,6 +33,7 @@ In priority order: consistency, then believability, then everything else.
 
 ## Fixed, each with a test that would catch it again
 
+- Long topic searches could never pick posts past the first 4.3 billion of a window.
 - Trend figures differed in the last digit between browser engines.
 - 25 million people joined on opening day; arrivals are now spread over weeks.
 - "Can't sleep" was posted at noon and "rate my lunch" at five in the morning.

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { call } from './client';
 import { clock, isPast, now, SPEEDS, useClock, useNow } from './clock';
-import { compact, full, stamp } from './format';
+import { capital, compact, full, PEOPLE, stamp } from './format';
+import { POPULATION } from '../engine/config';
 import { go, useRoute } from './router';
 import { Digits } from './ui/digits';
 import { Icon, Logo } from './ui/icons';
@@ -12,7 +13,7 @@ export const NAV: [path: string, label: string, icon: string][] = [
 ];
 
 export async function randomPerson(): Promise<void> {
-  go(`person/${await call('random', Math.floor(Math.random() * 2 ** 31), now())}`);
+  go(`person/${await call('random', Math.floor(Math.random() * 2 ** 52), now())}`);
 }
 
 export function Search({ big = false }: { big?: boolean }) {
@@ -26,7 +27,7 @@ export function Search({ big = false }: { big?: boolean }) {
     if (/^\d+-\d+-\d+$/.test(digits)) go(`post/${digits}`);
     else if (/^\d+$/.test(digits)) {
       // Small numbers are people; anything past the population can only be a post.
-      if (Number(digits) <= 2_000_000_000) go(`person/${Number(digits)}`);
+      if (Number(digits) <= POPULATION) go(`person/${Number(digits)}`);
       else {
         const key = await call('bySerial', Number(digits));
         go(key ? `post/${key}` : `search/${encodeURIComponent(s)}`);
@@ -36,7 +37,7 @@ export function Search({ big = false }: { big?: boolean }) {
   return (
     <form className={big ? 'search big' : 'search'} role="search" onSubmit={submit}>
       <Icon name="search" size={18} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, or any ID from 1 to 2,000,000,000" aria-label="Search by name or ID" enterKeyHint="search" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Name, or any ID from 1 to ${full(POPULATION)}`} aria-label="Search by name or ID" enterKeyHint="search" />
     </form>
   );
 }
@@ -97,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {NAV.map(item)}
           <button onClick={() => void randomPerson()}><Icon name="random" size={22} /><span>Random person</span></button>
           <a href="#/about" aria-current={here === 'about' ? 'page' : undefined}><Icon name="info" size={22} /><span>About this world</span></a>
-          <p>Two billion people who don’t exist. Every name, face and post is invented by your browser.</p>
+          <p>{capital(PEOPLE)} people who don’t exist. Every name, face and post is invented by your browser.</p>
         </nav>
         <main id="main" tabIndex={-1}>{children}</main>
       </div>

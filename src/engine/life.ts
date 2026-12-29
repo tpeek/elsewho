@@ -6,7 +6,7 @@ import { PET_NAMES } from './data/names';
 import { notableOf, type Notable } from './notables';
 import { getBlock, getMember, type Member, type OffNetwork, type Union } from './family';
 import { adoptedWorkplace, communitiesOf, hobbiesOf, schoolOf, universityOf, workCellOf, WORK_STAGES, type Community, type Hobby, type School, type University, type Workplace } from './groups';
-import { bucket, cumulative, hash2, hash3, namespace, Rng, unit2 } from './hash';
+import { bucket, cumulative, hash2, hash3, namespace, Rng, unit2, under } from './hash';
 import { blockOf, CITIES, COUNTRIES, countryOf, homeCity, ZONES, type City } from './partition';
 
 /**
@@ -354,7 +354,7 @@ export function tripIn(m: Member, year: number): Trip | null {
   const mid = dayNumber(year, 7, 1);
   const rel = relationOn(m, mid);
   const together = rel.union && rel.union.b >= 0 && rel.status !== 'Single' && rel.status !== 'Separated';
-  const r = new Rng(together ? hash3(NS_TRIP ^ blockOf(m.slot), rel.union!.a, rel.union!.b, year) : hash3(NS_TRIP, m.slot, year, 0));
+  const r = new Rng(together ? hash3(under(NS_TRIP, blockOf(m.slot)), rel.union!.a, rel.union!.b, year) : hash3(NS_TRIP, m.slot, year, 0));
   if (yearsBetween(m.birth, mid) < 19 || !r.chance(0.42)) return null;
   const from = dayNumber(year, 1, 1) + Math.floor(20 + 320 * (r.chance(0.6) ? 0.42 + 0.24 * r.f() : r.f()));
   const home = homeCity(m.slot);

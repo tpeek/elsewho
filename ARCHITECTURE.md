@@ -99,6 +99,32 @@ punctuation, capitals, emoji, typing errors, laughter by country. Faces and
 scenes are SVG drawn from the same facts: relatives look alike, people age, and a
 photo of a rainy street comes from a day it rained there.
 
+## Changing the number of people
+
+The population is one line in `config.ts`: any multiple of 64 up to 400 billion.
+Posting targets grow with it, so people keep their habits, and the interface
+takes its wording from the same number. The first text in `index.html` is the one
+exception, and a test fails if it is out of date.
+
+People and posts are ordinary JavaScript numbers, which are exact up to 2^53.
+Bitwise operators would cut them to 32 bits, so slots, blocks and post numbers
+must never meet `|`, `^`, `>>` or `Math.imul`. Three functions in `hash.ts` take
+care of this:
+
+- `hash1` to `hash4` absorb the high part of a large number separately, so people
+  2^32 apart are not each other's doubles.
+- `permute` switches from 32-bit integers to ordinary numbers for ranges above
+  2.1 billion.
+- `within` picks from ranges of any size.
+
+Everything in today's world is below those thresholds and takes the same path as
+before. The ceiling of 400 billion is where the posts made by 2045 would no
+longer fit in 2^53.
+
+The country shares are the practical limit. Above about 3.5 billion, some
+countries would have more members than real inhabitants, so `data/geo.ts` would
+need rebalancing.
+
 ## Layers
 
 ```
@@ -107,7 +133,7 @@ src/worker     runs the engine off the page's thread; a second worker for benchm
 src/app        the interface: router, clock, queries, virtual list, pages
 ```
 
-The page knows only the types in `engine/views.ts` and calls `api.ts` through a
+The page knows the types in `engine/views.ts` and a few constants, and calls `api.ts` through a
 typed message channel. If workers are unavailable the same engine loads on the
 page's thread.
 
@@ -115,7 +141,7 @@ page's thread.
 
 | Decision | Why | Cost |
 | --- | --- | --- |
-| Fixed population, fixed slots | IDs are unique with no bookkeeping | Growth means a new generator version |
+| Fixed population, fixed slots | IDs are unique with no bookkeeping | A different population is a different world: every ID leads to someone else |
 | Permutations, not random draws | Both directions agree by construction | Ranges must be planned in advance |
 | Shared timeline by stream | The world and its people cannot disagree | People in a stream share a posting rate; their variety comes from which stream they are in |
 | Families inside a block of 64 | Any member rebuilds the family alone | Relatives start out in the same city |

@@ -5,7 +5,7 @@ import { anniversary, civil, dayNumber, yearsBetween } from './calendar';
 import { INTERESTS } from './data/interests';
 import { getBlock, getMember, lastNameOn } from './family';
 import { community, communityCount, communityMember, COMMUNITY_LAYERS, type Community } from './groups';
-import { bucket, cumulative, hash2, hash3, namespace, permute, Rng, unpermute } from './hash';
+import { bucket, cumulative, hash2, hash3, namespace, permute, Rng, unpermute, within } from './hash';
 import { cityOn, getLife, hobbiesOn, occupationOn, relationOn } from './life';
 import { culture, CULTURE_KEYS } from './names';
 import { BLOCK, BLOCKS, CITIES, COUNTRIES, ZONES } from './partition';
@@ -162,7 +162,7 @@ function candidates(f: Filters, country: number | undefined, zones: readonly { i
     }
     if (groups.length) {
       const cum = cumulative(groups.map((g) => g.members));
-      const size = Math.min(2_000_000_000, cum[cum.length - 1]);
+      const size = cum[cum.length - 1];
       return {
         name: `communities about ${INTERESTS[f.interest].label.toLowerCase()}`,
         size,
@@ -256,7 +256,7 @@ export function findByName(query: string, time: number, limit: number, round = 0
   let hits = 0;
   const today = Math.floor(localDay(time, 0));
   for (let i = 0; i < BLOCKS_PER_ROUND; i++) {
-    const x = Math.floor(r.f() * total);
+    const x = r.int(total);
     const j = bucket(cum, x);
     for (const m of getBlock(pool[j].start + x - (j ? cum[j - 1] : 0)).members) {
       scanned++;
@@ -278,7 +278,7 @@ export function birthdaysToday(time: number, limit: number): number[] {
   const out: number[] = [];
   const base = Math.floor(time / 86_400_000);
   for (let i = 0; out.length < limit && i < 220; i++) {
-    const block = getBlock(hash3(NS, base, i, 5) % BLOCKS);
+    const block = getBlock(within(hash3(NS, base, i, 5), BLOCKS));
     const today = Math.floor(localDay(time, block.city.zone));
     const y = civil(today).y;
     for (const m of block.members) {
@@ -291,7 +291,7 @@ export function birthdaysToday(time: number, limit: number): number[] {
 /** A uniformly random member who has joined. `n` selects which one. */
 export function randomMember(n: number, time: number): number {
   for (let k = 0; ; k++) {
-    const slot = hash2(NS, n, k) % (BLOCKS * BLOCK);
+    const slot = within(hash2(NS, n, k), BLOCKS * BLOCK, hash2(NS, n, -1 - k));
     if (k > 40 || seatJoined(slot, time)) return slot;
   }
 }

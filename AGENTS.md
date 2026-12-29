@@ -12,12 +12,15 @@ believability, explorability, speed, looks, variety.
 3. **Relations are read in both directions from one function.** Never generate a
    fact about two people from one person's point of view. If you add a group, use
    `permute`, and write a test that goes there and back.
-4. **Every number on screen must be true of something you can open**, or be
+4. **People and posts can exceed 32 bits.** Never use `|`, `^`, `>>` or
+   `Math.imul` on a slot, block, ID or post number, or `hash % n` on a range of
+   them; use `within`. `tests/engine/larger.ts` checks worlds of 8 and 400 billion.
+5. **Every number on screen must be true of something you can open**, or be
    labelled an estimate.
-5. **Nothing may loop over the population.** Bound the work and report the bound.
-6. **Nothing from the future.** Anything dated after the visitor's clock must not
+6. **Nothing may loop over the population.** Bound the work and report the bound.
+7. **Nothing from the future.** Anything dated after the visitor's clock must not
    show, including in counts.
-7. **Everything is invented.** No real people, brands or news.
+8. **Everything is invented.** No real people, brands or news.
 
 ## Changing what the world contains
 

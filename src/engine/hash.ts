@@ -20,15 +20,34 @@ function fin(h: number): number {
   return h >>> 0;
 }
 
-/** Murmur3-style hashes of one to four integers under a namespace key. */
-export const hash1 = (ns: number, a: number): number => fin(step(ns, a | 0));
-export const hash2 = (ns: number, a: number, b: number): number => fin(step(step(ns, a | 0), b | 0));
-export const hash3 = (ns: number, a: number, b: number, c: number): number =>
-  fin(step(step(step(ns, a | 0), b | 0), c | 0));
-export const hash4 = (ns: number, a: number, b: number, c: number, d: number): number =>
-  fin(step(step(step(step(ns, a | 0), b | 0), c | 0), d | 0));
+const WORD = 4294967296;
 
-const INV32 = 1 / 4294967296;
+/**
+ * Absorb one integer. Numbers that fit in 32 bits cost one step. Larger ones
+ * add their high word in a second step, after a full mix in between: folding
+ * the two words together instead would give people 2^32 apart the same face,
+ * name and life, because they would match under every namespace at once.
+ */
+const take = (h: number, a: number): number =>
+  a < WORD && a >= -2147483648 ? step(h, a | 0) : step(fin(step(h, a | 0)), Math.floor(a / WORD));
+
+/** Murmur3-style hashes of one to four integers (up to 2^53) under a namespace key. */
+export const hash1 = (ns: number, a: number): number => fin(take(ns, a));
+export const hash2 = (ns: number, a: number, b: number): number => fin(take(take(ns, a), b));
+export const hash3 = (ns: number, a: number, b: number, c: number): number => fin(take(take(take(ns, a), b), c));
+export const hash4 = (ns: number, a: number, b: number, c: number, d: number): number =>
+  fin(take(take(take(take(ns, a), b), c), d));
+
+/** The namespace of one address within another namespace. */
+export const under = (ns: number, a: number): number => (a < WORD ? ns ^ a : hash1(ns, a) | 0);
+
+/**
+ * Turn a hash into a choice from [0, n). A plain remainder could never reach
+ * past 2^32. Give a second, independent hash where every outcome must be possible.
+ */
+export const within = (h: number, n: number, more = h ^ 0x5bd1e995): number => (n <= WORD ? h % n : ((fin(more) >>> 11) * WORD + h) % n);
+
+const INV32 = 1 / WORD;
 export const unit1 = (ns: number, a: number): number => hash1(ns, a) * INV32;
 export const unit2 = (ns: number, a: number, b: number): number => hash2(ns, a, b) * INV32;
 export const unit3 = (ns: number, a: number, b: number, c: number): number => hash3(ns, a, b, c) * INV32;
@@ -64,7 +83,7 @@ export class Rng {
     return this.u32() * INV32;
   }
   int(n: number): number {
-    return Math.floor(this.f() * n);
+    return n <= WORD ? Math.floor(this.f() * n) : within(this.u32(), n);
   }
   range(a: number, b: number): number {
     return a + this.f() * (b - a);
@@ -93,10 +112,49 @@ function round(key: number, i: number, x: number): number {
 /**
  * A keyed bijection on [0, domain): a generalised Feistel network over
  * Z_a x Z_b with a*b just above the domain, plus cycle walking. Costs O(1) in
- * both directions for any domain below 2^31. This one primitive is what lets
- * every index in the engine be read forwards and backwards without storage.
+ * both directions. This one primitive is what lets every index in the engine be
+ * read forwards and backwards without storage.
+ *
+ * Domains up to NARROW use 32-bit integers. Larger ones run the same network
+ * in ordinary numbers, exact to 2^53. The two give different shuffles, so
+ * moving NARROW would change the world.
  */
+const NARROW = 2_100_000_000; // a*b must stay below 2^31
+
+function permuteWide(key: number, domain: number, x: number): number {
+  const a = Math.ceil(Math.sqrt(domain));
+  const b = Math.ceil(domain / a);
+  let v = x;
+  do {
+    let r = Math.floor(v / a);
+    let l = v - r * a;
+    for (let i = 0; i < ROUNDS; i++) {
+      l = (l + round(key, 2 * i, r)) % a;
+      r = (r + round(key, 2 * i + 1, l)) % b;
+    }
+    v = l + r * a;
+  } while (v >= domain);
+  return v;
+}
+
+function unpermuteWide(key: number, domain: number, y: number): number {
+  const a = Math.ceil(Math.sqrt(domain));
+  const b = Math.ceil(domain / a);
+  let v = y;
+  do {
+    let r = Math.floor(v / a);
+    let l = v - r * a;
+    for (let i = ROUNDS - 1; i >= 0; i--) {
+      r = (r - (round(key, 2 * i + 1, l) % b) + b) % b;
+      l = (l - (round(key, 2 * i, r) % a) + a) % a;
+    }
+    v = l + r * a;
+  } while (v >= domain);
+  return v;
+}
+
 export function permute(key: number, domain: number, x: number): number {
+  if (domain > NARROW) return permuteWide(key, domain, x);
   const a = Math.ceil(Math.sqrt(domain)) | 0;
   const b = Math.ceil(domain / a) | 0;
   let v = x | 0;
@@ -115,6 +173,7 @@ export function permute(key: number, domain: number, x: number): number {
 }
 
 export function unpermute(key: number, domain: number, y: number): number {
+  if (domain > NARROW) return unpermuteWide(key, domain, y);
   const a = Math.ceil(Math.sqrt(domain)) | 0;
   const b = Math.ceil(domain / a) | 0;
   let v = y | 0;

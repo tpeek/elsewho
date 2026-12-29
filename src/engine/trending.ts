@@ -5,7 +5,7 @@ import { growth, viralPost, viralReach, viralSlots } from './engagement';
 import { postSeed, localDay } from './activity';
 import { eventsIn, intensity, type WorldEvent } from './events';
 import { skeleton } from './feed';
-import { hash3, namespace } from './hash';
+import { hash3, namespace, within } from './hash';
 import { CITIES, COUNTRIES, ZONES } from './partition';
 
 export interface Topic {
@@ -64,7 +64,7 @@ export function postsAbout(event: WorldEvent, time: number, limit: number, budge
     const w = postWindow(time - hours * 3_600_000, time - ((hours - 1) / 3) * 3_600_000, zones);
     if (!w.total) continue;
     for (let i = 0; i < budget / 3 && refs.length < limit && sampled < budget; i++, sampled++) {
-      const ref = w.at(hash3(NS, Math.floor(time / 60_000), i, hours) % w.total);
+      const ref = w.at(within(hash3(NS, Math.floor(time / 60_000), i, hours), w.total));
       if (contentOf(ref).event?.id !== event.id || seen.has(skeleton(ref))) continue;
       seen.add(skeleton(ref));
       refs.push(ref);

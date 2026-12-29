@@ -5,7 +5,7 @@ import type { PersonCard } from '../../engine/views';
 import { call } from '../client';
 import { now, useClock, useNow } from '../clock';
 import { useFacets, useQuery } from '../data';
-import { compact, full } from '../format';
+import { compact, full, PEOPLE } from '../format';
 import { go, useRoute } from '../router';
 import { randomPerson, Search } from '../shell';
 import { Icon } from '../ui/icons';
@@ -54,7 +54,7 @@ export function Explore() {
           <a className="button" href="#/second"><Icon name="time" size={18} />One second of the world</a>
         </div>
       </section>
-      <Card title="Filter two billion people" more={used > 0 && <a href="#/explore">Clear</a>}>
+      <Card title={`Filter ${PEOPLE} people`} more={used > 0 && <a href="#/explore">Clear</a>}>
         {f && (
           <div className="filters">
             <Pick label="Country" value={get('country')} on={(v) => set('country', v)} options={[...f.countries].sort((a, b) => a.name.localeCompare(b.name)).map((x) => [String(x.idx), x.name])} any="Anywhere" />

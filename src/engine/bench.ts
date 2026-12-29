@@ -4,7 +4,7 @@ import { contentOf } from './content/compose';
 import { engagementOf } from './engagement';
 import { getMember } from './family';
 import { friendsOn } from './graph';
-import { hash2, namespace } from './hash';
+import { hash2, namespace, within } from './hash';
 import { getLife } from './life';
 import { POPULATION_SLOTS } from './partition';
 import { avatarSvg } from './visuals/avatar';
@@ -29,7 +29,7 @@ export function bench(kind: BenchKind, budgetMs: number, time: number, salt: num
   const day = Math.floor(time / 86_400_000);
   let sink = 0;
   const post = (i: number) => w.at(Math.floor((hash2(NS, i, salt) * 1.37e4) % w.total));
-  const who = (i: number) => hash2(NS, i, salt + 1) % POPULATION_SLOTS;
+  const who = (i: number) => within(hash2(NS, i, salt + 1), POPULATION_SLOTS);
   const work: Record<BenchKind, (i: number) => void> = {
     events: (i) => { sink += post(i).time; },
     posts: (i) => { sink += contentOf(post(i)).text.length; },

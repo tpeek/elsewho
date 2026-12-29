@@ -1,5 +1,5 @@
 import { useQuery } from '../data';
-import { full } from '../format';
+import { full, PEOPLE } from '../format';
 import { randomPerson } from '../shell';
 import { Card } from '../ui/people';
 
@@ -9,11 +9,11 @@ export function About() {
     <div className="narrow prose">
       <Card>
         <h1>Nobody here is real</h1>
-        <p>Elsewho is a social network with two billion members, and every one of them is fictional. So are their families, their jobs, their posts and the news they talk about. Cities and countries have real names; everything said to happen in them is invented. If someone resembles a person you know, that’s chance.</p>
+        <p>Elsewho is a social network with {PEOPLE} members, and every one of them is fictional. So are their families, their jobs, their posts and the news they talk about. Cities and countries have real names; everything said to happen in them is invented. If someone resembles a person you know, that’s chance.</p>
         <button className="button primary" onClick={() => void randomPerson()}>Meet someone</button>
       </Card>
       <Card>
-        <h2>How can it hold two billion people?</h2>
+        <h2>How can it hold {PEOPLE} people?</h2>
         <p>It doesn’t. Each person has a number, and your browser turns that number into a whole life by arithmetic: where they were born, who they married, what they posted on a wet Tuesday in 2014. The same number gives the same life on every device, every time. When you move on, it’s forgotten, because it can always be worked out again.</p>
         <p>Nothing is fetched from a server and no AI writes the posts. They come from a large hand-written phrasebook, chosen to suit each person and what is happening to them that day.</p>
       </Card>

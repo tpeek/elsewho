@@ -14,7 +14,7 @@ import { namespace, permute, unpermute } from './hash';
  * random while staying invertible in constant time.
  */
 export const BLOCK = 64;
-export const BLOCKS = POPULATION / BLOCK; // 31,250,000 exactly
+export const BLOCKS = POPULATION / BLOCK; // 31,250,000 for two billion
 export const POPULATION_SLOTS = POPULATION;
 
 const MIN_ZONE_BLOCKS = 12_000;
@@ -121,7 +121,7 @@ export const CITIES: City[] = [];
 }
 
 function rangeFinder(items: { start: number }[]): (block: number) => number {
-  const starts = Int32Array.from(items, (i) => i.start);
+  const starts = Float64Array.from(items, (i) => i.start);
   return (block) => {
     let lo = 0;
     let hi = starts.length - 1;
