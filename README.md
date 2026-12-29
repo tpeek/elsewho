@@ -57,9 +57,11 @@ Browser tests need Chromium once: `npx playwright install chromium`.
 
 ## Publish it
 
-`.github/workflows/pages.yml` tests, builds and publishes to GitHub Pages on
-every push to `main`. Turn it on under Settings → Pages → Source → GitHub
-Actions. Nothing has been published from here yet.
+Not published yet. Pushing doesn't publish either: the workflow in
+`.github/workflows/pages.yml` runs only when started by hand. When the time comes,
+choose Settings → Pages → Source → GitHub Actions, then run **Publish** from the
+Actions tab. It tests, builds and puts the site on GitHub Pages. Check first that
+the world is final, because later changes to people or posts break links.
 
 ## Read more
 
