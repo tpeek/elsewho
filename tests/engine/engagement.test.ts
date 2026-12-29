@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { postWindow } from '../../src/engine/activity';
+import { api, keyOf } from '../../src/engine/api';
+import { LAUNCH_DAY, TARGETS } from '../../src/engine/config';
+import { countsAt, commentsAt, engagementOf, momentsOf, reactorsAt, viralPost, viralRank } from '../../src/engine/engagement';
+import { friendsOn } from '../../src/engine/graph';
+import { countsOf } from '../../src/engine/live';
+import { ZONES } from '../../src/engine/partition';
+import { DAY, NOW } from './helpers';
+
+const day = postWindow(NOW - 4 * DAY, NOW - 3 * DAY);
+const sample = Array.from({ length: 60 }, (_, i) => day.at((i * 48_271_973) % day.total));
+
+describe('reactions and comments', () => {
+  it('come from people who were friends of the author on the day', () => {
+    for (const ref of sample) {
+      const friends = new Set(friendsOn(ref.slot, LAUNCH_DAY + ref.day).map((f) => f.slot));
+      const e = engagementOf(ref);
+      for (const x of [...e.reactions, ...e.comments, ...e.shares]) {
+        expect(friends.has(x.slot)).toBe(true);
+        expect(x.time).toBeGreaterThan(ref.time);
+      }
+    }
+  });
+  it('are counted by listing them: the numbers on a post match what opens', () => {
+    for (const ref of sample.slice(0, 40)) {
+      const c = countsAt(ref, NOW);
+      if (c.reactions < 200) {
+        const people = reactorsAt(ref, NOW, 0, 500);
+        expect(people).toHaveLength(c.reactions);
+        expect(c.types).toEqual([0, 1, 2, 3, 4, 5].map((t) => people.filter((p) => p.type === t).length));
+      }
+      if (c.comments < 100) {
+        const thread = commentsAt(ref, NOW, 0, 500).items;
+        expect(thread.length + thread.filter((x) => x.reply).length).toBe(c.comments);
+      }
+    }
+  });
+  it('only ever grow', () => {
+    for (const ref of [...sample.slice(0, 20), viralPost(40, ref0().day, 0)!]) {
+      const m = momentsOf(ref);
+      let last = 0;
+      for (let h = 0; h < 200; h += 7) {
+        const c = countsOf(m, ref.time + h * 3_600_000);
+        const n = c.reactions + c.comments + c.shares;
+        expect(n).toBeGreaterThanOrEqual(last);
+        last = n;
+      }
+      expect(countsOf(m, ref.time).reactions).toBe(0);
+    }
+  });
+  it('read the same however a thread is paged', () => {
+    const ref = viralPost(ZONES.findIndex((z) => z.blocks > 300_000), sample[0].day, 0)!;
+    const whole = commentsAt(ref, NOW, 0, 40).items;
+    const parts = [0, 10, 20, 30].flatMap((o) => commentsAt(ref, NOW, o, 10).items);
+    expect(parts).toEqual(whole);
+    expect(commentsAt(ref, NOW + DAY, 0, 40).items.slice(0, 5).map((c) => c.text)).toEqual(whole.slice(0, 5).map((c) => c.text));
+  });
+  it('average close to the configured targets', () => {
+    let reactions = 0;
+    let comments = 0;
+    const n = 420;
+    for (let i = 0; i < n; i++) {
+      const c = countsOf({ ...momentsOf(day.at((i * 7_919_001_337) % day.total)), crowd: null }, Infinity);
+      reactions += c.reactions;
+      comments += c.comments;
+    }
+    expect(Math.abs(reactions / n - TARGETS.reactionsPerSecond / TARGETS.postsPerSecond)).toBeLessThan(0.65);
+    expect(Math.abs(comments / n - TARGETS.commentsPerSecond / TARGETS.postsPerSecond)).toBeLessThan(0.11);
+  }, 60_000);
+});
+
+function ref0() {
+  return sample[0];
+}
+
+describe('viral posts', () => {
+  it('are ranked the same from the post and from the ranking', () => {
+    for (const z of [0, 20, 60, 100]) for (const rank of [0, 3, 17]) {
+      const ref = viralPost(z, ref0().day, rank)!;
+      expect(viralRank(ref)).toBe(rank);
+    }
+  });
+  it('appear in the world top list with the count their page shows', () => {
+    const top = api.top(NOW, null, 5);
+    for (const t of top) {
+      const page = api.post(t.post.key, NOW)!.post;
+      expect(countsOf(page.moments, NOW).reactions).toBe(countsOf(t.post.moments, NOW).reactions);
+      expect(countsOf(page.moments, NOW).reactions).toBeGreaterThan(50_000);
+    }
+  });
+});
+
+describe('text', () => {
+  it('never leaves a template hole or a dangling person', () => {
+    for (let i = 0; i < 500; i++) {
+      const v = api.post(keyOf(day.at((i * 1_234_567_891) % day.total)), NOW)!.post;
+      const bare = v.text.replace(/⟦\d+\|[^⟧|]+⟧/g, 'X');
+      expect(bare).not.toMatch(/[[\]{}<>⟦⟧|]|undefined|NaN/);
+      expect(bare.trim().length).toBeGreaterThan(1);
+    }
+  }, 60_000);
+});
