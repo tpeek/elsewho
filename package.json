@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "A procedurally generated social network of two billion fictional people.",
   "type": "module",
-  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -16,6 +15,8 @@
     "test:e2e": "playwright test",
     "calibrate": "vite-node scripts/calibrate.ts",
     "bench": "vite-node scripts/bench.ts",
+    "golden": "vite-node scripts/golden.ts",
+    "perf": "node scripts/perf.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
