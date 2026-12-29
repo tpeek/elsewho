@@ -63,7 +63,10 @@ async function poll(): Promise<void> {
   try {
     const posts = await call('live', last, to, span, feed.country);
     if (feed.key !== key) return;
-    update({ last: to, fresh: [...posts, ...feed.fresh].slice(0, 40) });
+    // At high speeds a batch can reach back past posts already shown; the feed stays in order.
+    const top = Math.max(feed.fresh[0]?.time ?? 0, feed.posts[0]?.time ?? 0);
+    const newer = posts.filter((p) => p.time > top).sort((a, b) => b.time - a.time);
+    update({ last: to, fresh: [...newer, ...feed.fresh].slice(0, 40) });
     if (live && scrollY < 140) merge();
   } finally {
     polling = false;

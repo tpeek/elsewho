@@ -20,6 +20,22 @@ export interface Template {
   source: string;
 }
 
+/**
+ * Words that only make sense at some hours. A line containing one gets the
+ * condition whether or not its author remembered to write it.
+ */
+export const CLOCK: Record<string, [RegExp, (hour: number) => boolean]> = {
+  '~morning': [/\b[Tt]his morning\b/, (h) => h >= 6 && h < 22],
+  '~bed': [/[Cc]an’t sleep|[Ss]till awake|[Gg]ood ?night(?!, )|Going to bed|[Oo]ff to bed/, (h) => h >= 21 || h < 5],
+  '~tonight': [/\b[Tt]onight\b/, (h) => h >= 12 || h < 2],
+  '~dusk': [/did a thing tonight|[Ss]unset over/, (h) => h >= 16 || h < 1],
+  '~dawn': [/[Ss]unrise over/, (h) => h >= 4 && h < 12],
+  '~dinner': [/dinner’s ready/, (h) => h >= 16 && h < 23],
+  '~lunch': [/\b[Ll]unch\b/, (h) => h >= 11 && h < 20],
+};
+/** Could someone write this at this hour? */
+export const timely = (text: string, hour: number): boolean => Object.values(CLOCK).every(([re, ok]) => !re.test(text) || ok(hour));
+
 export function parseTemplate(line: string): Template {
   let src = line.trim();
   const need: string[] = [];
@@ -30,6 +46,7 @@ export function parseTemplate(line: string): Template {
     src = src.slice(end + 1).trim();
   }
   if (src.includes('[s]')) need.push('subject');
+  for (const [name, [re]] of Object.entries(CLOCK)) if (re.test(src)) need.push(name);
   let i = 0;
   const seq = (stop: string): Node[] => {
     const nodes: Node[] = [];
@@ -99,7 +116,7 @@ export function choose(list: readonly Template[], r: Rng, ctx: Resolver): Templa
   let pick: Template | null = null;
   for (const t of list) {
     if (!fits(t, ctx)) continue;
-    const w = 1 + 1.4 * t.need.reduce((n, c) => n + (c === 'subject' || c === 'known' ? 0.1 : 1), 0);
+    const w = 1 + 1.4 * t.need.reduce((n, c) => n + (c === 'subject' || c === 'known' || c.startsWith('~') ? 0.1 : 1), 0);
     total += w;
     if (r.f() * total < w) pick = t; // weighted reservoir sampling
   }

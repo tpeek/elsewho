@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { joinedOn, sizeOfStream, slotAt, streamChrono, streamClass, streamIndex, streamTier, streamZone, type Seat } from './activity';
 import { Lru } from './cache';
 import { hash1, hash2, namespace, permute, unit2, unpermute } from './hash';
@@ -56,7 +57,7 @@ export const notablesOf = (country: number): Notable[] =>
     const people = c.blocks * BLOCK;
     return seats.map(({ slot, joined }, rank) => {
       const worldwide = rank < 2 && c.blocks > 250_000;
-      const reach = worldwide ? (0.055 * POPULATION_SLOTS) / (1.5 + (hash1(NS, slot) % 60)) ** 0.75 : (0.3 * people) / (rank + 1.6) ** 0.95;
+      const reach = worldwide ? (0.055 * POPULATION_SLOTS) / pow(1.5 + (hash1(NS, slot) % 60), 0.75) : (0.3 * people) / pow(rank + 1.6, 0.95);
       return {
         slot, country, rank, worldwide, reach: Math.floor(reach),
         kind: FAME[hash2(NS, slot, 1) % FAME.length],

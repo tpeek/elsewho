@@ -79,7 +79,7 @@ export function Explore() {
 }
 
 function Pick({ label, value, on, options, any, off = false }: { label: string; value: string; on(v: string): void; options: [string, string][]; any: string; off?: boolean }) {
-  return <label className="pick"><span>{label}</span><select value={value} disabled={off} onChange={(e) => on(e.target.value)}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+  return <label className="pick"><span>{label}</span><select aria-label={label} value={value} disabled={off} onChange={(e) => on(e.target.value)}><option value="">{any}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
 }
 
 export function Communities({ country }: { country: number | null }) {

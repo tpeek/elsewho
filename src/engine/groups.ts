@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { INTERESTS } from './data/interests';
 import { COMPANY_WORDS, INDUSTRIES, type Industry } from './data/work';
 import { bucket, cumulative, hash2, hash3, namespace, permute, Rng, unit2, unpermute } from './hash';
@@ -160,7 +161,7 @@ export interface Community {
 
 const isWorld = (layer: number): boolean => layer >= 2;
 const zipf = (n: number): number[] => {
-  const cum = cumulative(Array.from({ length: n }, (_, i) => 1 / (i + 3) ** 1.02));
+  const cum = cumulative(Array.from({ length: n }, (_, i) => 1 / pow(i + 3, 1.02)));
   return cum.map((x) => x / cum[n - 1]);
 };
 const countryCum = zipf(PER_COUNTRY);
@@ -281,7 +282,7 @@ export function hobbiesOf(slot: number, communities: Community[]): Hobby[] {
   const extra = 2 + Math.floor(unit2(NS_INT, slot, 1) * 4);
   for (let i = 0; i < extra; i++) {
     const topic = pickTopic(r, country);
-    const from = 8 + 40 * r.f() ** 1.8;
+    const from = 8 + 40 * pow(r.f(), 1.8);
     out.push({ topic, from, until: r.chance(0.35) ? from + 2 + 14 * r.f() : Infinity });
   }
   const seen = new Set<number>();

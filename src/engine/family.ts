@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { CLASSES, classOfRole, firstRoleOfClass, joinedOn, seatOf, type Seat } from './activity';
 import { Lru } from './cache';
 import { dayNumber, yearOf } from './calendar';
@@ -141,7 +142,7 @@ function buildBlock(index: number): Block {
 
   const addUnion = (a: Member, b: Member | null, r: Rng): Union => {
     const youngest = Math.max(a.birth, b ? b.birth : a.birth + (r.f() - 0.5) * 6 * YEAR);
-    const start = youngest + (18.6 + 13 * r.f() ** 1.7) * YEAR;
+    const start = youngest + (18.6 + 13 * pow(r.f(), 1.7)) * YEAR;
     const engaged = start + (0.7 + 3.6 * r.f()) * YEAR;
     const marries = r.chance(0.76);
     const married = marries ? engaged + (0.3 + 1.3 * r.f()) * YEAR : Infinity;
@@ -152,7 +153,7 @@ function buildBlock(index: number): Block {
       start: Math.floor(start), engaged: marries && engaged < ended ? Math.floor(engaged) : Infinity,
       married: Math.floor(married), ended: Math.floor(ended),
       children: [], offspring: [], last: '', culture: '',
-      maxChildren: r.f() < 0.13 ? 0 : 1 + Math.floor((a.birth < 5500 ? 4.6 : 3.4) * r.f() ** 1.35),
+      maxChildren: r.f() < 0.13 ? 0 : 1 + Math.floor((a.birth < 5500 ? 4.6 : 3.4) * pow(r.f(), 1.35)),
     };
     // Children take the father's culture and surname (else the elder parent's).
     const father = b && b.gender === 0 && a.gender !== 0 ? b : a;
@@ -280,7 +281,7 @@ function buildBlock(index: number): Block {
     const other = u.b >= 0 ? members[u.b] : u.partner!;
     const last = Math.min(u.ended, Math.max(a.birth, other.birth) + 40 * YEAR);
     for (let i = 0; i < want; i++) {
-      const birth = Math.floor(u.start + 1.2 * YEAR + r.f() ** 1.3 * 13 * YEAR);
+      const birth = Math.floor(u.start + 1.2 * YEAR + pow(r.f(), 1.3) * 13 * YEAR);
       if (birth > last) continue;
       const near = (d: number) => Math.abs(d - birth) < 1.3 * YEAR;
       if (u.children.some((c) => near(members[c].birth)) || u.offspring.some((o) => near(o.birth))) continue;

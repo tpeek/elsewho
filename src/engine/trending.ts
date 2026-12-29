@@ -17,7 +17,7 @@ export interface Topic {
   curve: number[];
 }
 
-/** Average fraction of the audience that cares; measured in tests/engine/trending.test.ts. */
+/** Average fraction of the audience that cares; checked in tests/engine/content.test.ts. */
 const CARE = 0.95;
 
 const zonesOf = (e: WorldEvent): number[] =>

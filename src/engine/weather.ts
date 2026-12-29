@@ -1,3 +1,4 @@
+import { cos } from './exact';
 import { civil, dayNumber } from './calendar';
 import { hash3, namespace, unit2, unit3 } from './hash';
 import type { City } from './partition';
@@ -23,7 +24,7 @@ export function weatherOn(city: City, day: number): Weather {
   const cell = Math.round(city.lat / 5) * 100 + Math.round(city.lon / 5);
   const abs = Math.abs(city.lat);
   const doy = d - dayNumber(y, 1, 1);
-  const wave = Math.cos((2 * Math.PI * (doy - 201)) / 365.25) * (city.lat < 0 ? -1 : 1);
+  const wave = cos((2 * Math.PI * (doy - 201)) / 365.25) * (city.lat < 0 ? -1 : 1);
   const mild = unit2(NS, cell, -1);
   const mean = 27.5 - 0.0062 * abs * abs + (arid(city) ? 2.5 : 0);
   const swing = abs * 0.17 + mild * abs * 0.11;

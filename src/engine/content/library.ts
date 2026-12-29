@@ -562,7 +562,7 @@ Whoever wrote [detail] in “[title]”: {who hurt you?|come to my house, I’ll
 {Someone|Somebody} has {painted|made a cake of} [meme] and it’s {in the window of the bakery|on the wall by the station}.
 Scale of one to [meme], how’s everyone’s {week|[weekday]}?
 <old>{The grandchildren showed me|I’ve been shown} [meme]. {I laughed. I don’t know what at.|I had to sit down.}
-{Can’t|I can’t} sleep. {Keep thinking about|It’s} [meme].
+{Can’t sleep.|I can’t sleep.} {Keep thinking about|It’s} [meme].
 {I can’t stop thinking about|Still laughing at} [meme].
 {Showed|I showed} my {mum|dad|boss|class} [meme]. {[n] minutes of explaining. Not a flicker.|Biggest mistake of my life. It’s in the group chat now.|“Is that a real one?”}
 {Okay|Okay,} [meme] {got me|is the only good thing on here}. {Weeping.|I’m [age], this shouldn’t be this funny.|I had to leave the room.|Send help.|My stomach hurts.}

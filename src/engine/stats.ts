@@ -173,7 +173,7 @@ export function storageAvoided(p: Pulse): { rows: { label: string; count: number
     { label: 'Posts', count: p.posts, bytes: 180 },
     { label: 'Reactions', count: p.engaged.reactions, bytes: 24 },
     { label: 'Comments', count: p.engaged.comments, bytes: 120 },
-    { label: 'Friendships', count: (p.members * 145) / 2, bytes: 24 },
+    { label: 'Friendships', count: (p.members * 160) / 2, bytes: 24 },
     { label: 'Profiles', count: POPULATION, bytes: 2_000 },
   ];
   return { rows, total: rows.reduce((a, r) => a + r.count * r.bytes, 0) };

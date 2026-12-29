@@ -1,6 +1,6 @@
 import { hash1, namespace, Rng } from '../hash';
 import { INTERESTS } from '../data/interests';
-import { childrenOn, cityOn, hobbiesOn, homeOf, jobOn, occupationOn, petsOn, relationOn, titleOn, type Life } from '../life';
+import { childrenOn, cityOn, hobbiesOn, homeOf, jobOn, low, occupationOn, petsOn, relationOn, titleOn, type Life } from '../life';
 import { COUNTRIES } from '../partition';
 import type { Personality } from '../personality';
 import { yearsBetween } from '../calendar';
@@ -13,7 +13,7 @@ export function bioOn(l: Life, day: number, p: Personality): string {
   if (r.chance(0.16)) return '';
   const m = l.member;
   const age = yearsBetween(m.birth, day);
-  const hobbies = hobbiesOn(l, day).map((h) => INTERESTS[h.topic].label.toLowerCase());
+  const hobbies = hobbiesOn(l, day).map((h) => low(INTERESTS[h.topic].label));
   const city = cityOn(l, day);
   const occ = occupationOn(l, day);
   const job = jobOn(l, day);

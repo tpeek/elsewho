@@ -191,7 +191,7 @@ function CityPanel({ city, t, rate, label }: { city: City; t: number; rate: numb
       <Card className="topic-head">
         <p className="quiet">{label && `${label} · `}<a href={`#/country/${city.code}`}>{city.country}</a></p>
         <h1>{city.name}</h1>
-        <p>{full(city.people)} people will live here in all, posting about {compact(rate)} times a second now.{x && ` It’s ${localTime(t, x.offset)} and ${x.temp}°.`}</p>
+        <p>Home to {full(city.people)} people, counting those yet to join. They post about {compact(rate)} times a second right now.{x && ` It’s ${localTime(t, x.offset)} and ${x.temp}°.`}</p>
         <a className="button" href={`#/explore?country=${city.countryIdx}&city=${city.idx}`}>Browse people here</a>
       </Card>
       {people.data && <Card title="Some people here"><div className="mini-faces">{people.data.people.map((p) => <a key={p.id} href={`#/person/${p.id}`}><FaceName card={p} /></a>)}</div></Card>}

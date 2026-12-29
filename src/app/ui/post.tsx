@@ -44,7 +44,7 @@ export const PostCard = memo(function PostCard({ post, open = false, fresh = fal
         <div className="post-by">
           <a href={personHref(a.id)}><b>{a.name}</b>{a.followers > 0 && <Star />}</a>
           <small>
-            <a href={postHref(post.key)} title={`${localDate(post.time, post.offset)}, ${localTime(post.time, post.offset)} in ${post.place}`}>{ago(post.time, t)}</a>
+            <a href={postHref(post.key)} title={`${localDate(post.time, post.offset)}, ${localTime(post.time, post.offset)} in ${post.place}`}><time dateTime={new Date(post.time).toISOString()}>{ago(post.time, t)}</time></a>
             <span> · {post.away ? 'visiting ' : ''}{post.place}</span>
             {post.language !== 'English' && <span className="translated"> · Translated from {post.language}</span>}
           </small>

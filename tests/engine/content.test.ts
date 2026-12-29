@@ -10,6 +10,7 @@ import { sceneSvg, SCENE_NAMES } from '../../src/engine/visuals/scenes';
 import { avatarSvg } from '../../src/engine/visuals/avatar';
 import { portraitOn } from '../../src/engine/visuals/portrait';
 import { getMember } from '../../src/engine/family';
+import { ZONES } from '../../src/engine/partition';
 import { DAY, NOW, people } from './helpers';
 
 const slots = (nodes: Node[]): string[] => nodes.flatMap((n) => (typeof n === 'string' ? [] : 'slot' in n ? [n.slot] : n.alt.flatMap(slots)));
@@ -44,6 +45,18 @@ describe('posts', () => {
     const texts = posts.filter((p) => p.category !== 'photo' && p.category !== 'meme').map((p) => plainText(p.text));
     expect(new Set(texts).size / texts.length).toBeGreaterThan(0.95);
     expect(new Set(posts.map((p) => p.category)).size).toBeGreaterThan(18);
+  });
+  /* Regression: "Can't sleep" at noon, "Rate my lunch" at five in the morning, "a 8 km run". */
+  it('fit the hour they were written at', () => {
+    for (let i = 0; i < 2500; i++) {
+      const ref = w.at((i * 7_919_001_337) % w.total);
+      const c = contentOf(ref);
+      const hour = (((ref.time / 3_600_000 + ZONES[c.city.zone].offset) % 24) + 24) % 24;
+      const text = plainText(c.text);
+      if (/^(I )?[Cc]an’t sleep/.test(text)) expect(hour >= 21 || hour < 5, `${hour.toFixed(1)}h: ${text}`).toBe(true);
+      if (/rate my lunch/i.test(text)) expect(hour >= 11 && hour < 20, `${hour.toFixed(1)}h: ${text}`).toBe(true);
+      expect(text).not.toMatch(/\ba (8|8\d|11|18)\b/i);
+    }
   });
   it('talk about events about as often as the trend figures claim', () => {
     const measured = posts.filter((p) => p.event).length / posts.length;

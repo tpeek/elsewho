@@ -1,3 +1,4 @@
+import { cos, pow, sin } from '../exact';
 import { hash2, namespace, Rng } from '../hash';
 import { animalHead, avatarSvg, COATS, type AvatarSpec } from './avatar';
 import { circle, dark, ellipse, esc, fade, light, line, linear, mix, n1, path, radial, rect, ridge } from './paint';
@@ -119,7 +120,7 @@ class Frame {
     const lit = this.night || this.dusk;
     for (let x = -10; x < this.W + 10; ) {
       const w = (18 + 26 * p.f()) * scale;
-      const h = (30 + 105 * p.f() ** 1.7) * scale;
+      const h = (30 + 105 * pow(p.f(), 1.7)) * scale;
       const f = this.t(mix(c, p.pick(['#c98f6b', '#7f95a3', '#e0cfae', '#8a7a86']), 0.4 * p.f()));
       const kind = p.f();
       s += rect(x, y - h, w, h + 60, f);
@@ -137,7 +138,7 @@ class Frame {
     this.defs.push(linear('water', [this.t(light(c, 0.3)), this.t(c), this.t(dark(c, 0.25))]));
     this.add(rect(0, y, W, H - y, 'url(#water)'));
     let s = '';
-    for (let i = 0; i < W / 9; i++) { const yy = y + 5 + (H - y - 8) * r.f() ** 1.5; s += `M${n1(r.f() * W)} ${n1(yy)}h${n1(8 + ((yy - y) / 6) * (0.6 + r.f()))}`; }
+    for (let i = 0; i < W / 9; i++) { const yy = y + 5 + (H - y - 8) * pow(r.f(), 1.5); s += `M${n1(r.f() * W)} ${n1(yy)}h${n1(8 + ((yy - y) / 6) * (0.6 + r.f()))}`; }
     return this.add(line(s, this.dusk ? '#ffd9a0' : '#eaf6f5', 1.4, fade(0.42)));
   }
   room(wall: string, floor: string, y = 215): this {
@@ -199,7 +200,7 @@ function dishOn(f: Frame, name: string, x: number, y: number, R: number): void {
   const china = r.pick(['#f7f2e8', '#e9eef0', '#2f4a55', '#efe0c8', '#f4d9cd']);
   const deep = kind === 'bowl' || kind === 'noodles';
   f.add(f.shadow(x + 8, y + 12, R + 4, R + 2), circle(x, y, R, china), circle(x, y, R * 0.8, deep ? dark(china, 0.2) : dark(china, 0.05)));
-  const herbs = (n: number, spread: number, c = '#5d8a45') => { for (let i = 0; i < n; i++) { const a = r.f() * 6.28; const d = r.f() * spread; f.add(`<ellipse cx="${n1(x + Math.cos(a) * d)}" cy="${n1(y + Math.sin(a) * d)}" rx="4.6" ry="2" fill="${c}" transform="rotate(${r.int(180)} ${n1(x + Math.cos(a) * d)} ${n1(y + Math.sin(a) * d)})"/>`); } };
+  const herbs = (n: number, spread: number, c = '#5d8a45') => { for (let i = 0; i < n; i++) { const a = r.f() * 6.28; const d = r.f() * spread; f.add(`<ellipse cx="${n1(x + cos(a) * d)}" cy="${n1(y + sin(a) * d)}" rx="4.6" ry="2" fill="${c}" transform="rotate(${r.int(180)} ${n1(x + cos(a) * d)} ${n1(y + sin(a) * d)})"/>`); } };
   const q = R * 0.76;
   switch (kind) {
     case 'fruit': {
@@ -209,10 +210,10 @@ function dishOn(f: Frame, name: string, x: number, y: number, R: number): void {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.28 + 0.4 * r.f();
         const d = q * (i % 2 ? 0.62 : 0.4);
-        const [cx, cy] = [Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d)];
+        const [cx, cy] = [Math.round(x + cos(a) * d), Math.round(y + sin(a) * d)];
         if (cut && i % 3 !== 2) {
           f.add(circle(cx, cy, size, skin), circle(cx, cy, size * 0.84, flesh));
-          for (let k = 0; k < (name === 'mango' ? 0 : 7); k++) f.add(ellipse(cx + Math.cos(k * 0.9) * size * 0.38, cy + Math.sin(k * 0.9) * size * 0.38, 2.6, 1.9, name === 'melon' ? '#d9c98a' : '#33241f'));
+          for (let k = 0; k < (name === 'mango' ? 0 : 7); k++) f.add(ellipse(cx + cos(k * 0.9) * size * 0.38, cy + sin(k * 0.9) * size * 0.38, 2.6, 1.9, name === 'melon' ? '#d9c98a' : '#33241f'));
         } else {
           f.add(circle(cx, cy, size, skin), circle(cx - size * 0.28, cy - size * 0.3, size * 0.3, light(skin, 0.35), fade(0.6)));
           f.add(size < 20 ? line(`M${cx} ${n1(cy - size)}q5 -9 12 -11`, '#5d7a3c', 2.2) : path(`M${cx} ${n1(cy - size)}q9 -13 21 -7q-7 11 -21 7Z`, '#5d8a45'));
@@ -222,36 +223,36 @@ function dishOn(f: Frame, name: string, x: number, y: number, R: number): void {
     }
     case 'pizza':
       f.add(circle(x, y, R * 0.92, '#d29a54'), circle(x, y, R * 0.8, '#c8462f'), circle(x, y, R * 0.76, '#f0cd7c'));
-      for (let i = 0; i < 11; i++) { const a = i * 0.9; const d = R * (0.2 + 0.46 * r.f()); f.add(circle(x + Math.cos(a) * d, y + Math.sin(a) * d, R * 0.1, i % 3 ? '#b93b2b' : '#f8f0dd')); }
+      for (let i = 0; i < 11; i++) { const a = i * 0.9; const d = R * (0.2 + 0.46 * r.f()); f.add(circle(x + cos(a) * d, y + sin(a) * d, R * 0.1, i % 3 ? '#b93b2b' : '#f8f0dd')); }
       herbs(7, R * 0.6);
       f.add(line(`M${n1(x - R * 0.92)} ${n1(y)}H${n1(x + R * 0.92)}M${n1(x)} ${n1(y - R * 0.92)}V${n1(y + R * 0.92)}`, '#b9803f', 1.4, fade(0.6)));
       break;
     case 'bowl': {
       const c = /bors/.test(name) ? '#a32a3c' : r.pick(['#c96a2c', '#a8552a', '#d9a441', '#8a4a2a', '#cf7f39']);
       f.add(circle(x, y, q, c), circle(x - 6, y - 6, q * 0.8, light(c, 0.12)));
-      for (let i = 0; i < 9; i++) { const a = r.f() * 6.28; const d = q * 0.68 * r.f(); f.add(`<rect x="${n1(x + Math.cos(a) * d - 7)}" y="${n1(y + Math.sin(a) * d - 6)}" width="15" height="12" rx="4" fill="${r.pick(['#8a4b2b', '#e5b45a', '#e07b39', '#f0dcb0', '#6f8f4a'])}" transform="rotate(${r.int(90)} ${n1(x)} ${n1(y)})"/>`); }
+      for (let i = 0; i < 9; i++) { const a = r.f() * 6.28; const d = q * 0.68 * r.f(); f.add(`<rect x="${n1(x + cos(a) * d - 7)}" y="${n1(y + sin(a) * d - 6)}" width="15" height="12" rx="4" fill="${r.pick(['#8a4b2b', '#e5b45a', '#e07b39', '#f0dcb0', '#6f8f4a'])}" transform="rotate(${r.int(90)} ${n1(x)} ${n1(y)})"/>`); }
       f.add(line(`M${n1(x - 26)} ${n1(y - 14)}q24 -18 48 4`, '#fff3dc', 6, fade(0.8)));
       herbs(9, q * 0.7);
       break;
     }
     case 'noodles':
       f.add(circle(x, y, q, r.pick(['#b5482c', '#d9a95a', '#c98a3f'])));
-      for (let i = 0; i < 26; i++) { const a = r.f() * 6.28; const d = q * 0.62 * r.f(); f.add(line(`M${n1(x + Math.cos(a) * d - 22)} ${n1(y + Math.sin(a) * d)}q12 ${n1(-16 + 8 * r.f())} 22 0t22 ${n1(-4 + 8 * r.f())}`, i % 3 ? '#f1d389' : '#e3b965', 4)); }
+      for (let i = 0; i < 26; i++) { const a = r.f() * 6.28; const d = q * 0.62 * r.f(); f.add(line(`M${n1(x + cos(a) * d - 22)} ${n1(y + sin(a) * d)}q12 ${n1(-16 + 8 * r.f())} 22 0t22 ${n1(-4 + 8 * r.f())}`, i % 3 ? '#f1d389' : '#e3b965', 4)); }
       f.add(circle(x + 8, y - 6, 13, '#b5482c'), circle(x - 16, y + 12, 8, '#8c3a26'));
       herbs(6, q * 0.5);
       break;
     case 'rice':
       f.add(circle(x, y, q, r.pick(['#d97f3a', '#efe3c6', '#e0b04c', '#c9682f'])));
-      for (let i = 0; i < 70; i++) { const a = r.f() * 6.28; const d = q * 0.94 * Math.sqrt(r.f()); f.add(ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, 3, 1.5, r.pick(['#f6ecd2', '#eec27a', '#f9f3e2', '#d9823f']))); }
-      for (let i = 0; i < 5; i++) { const a = i * 1.3; f.add(ellipse(x + Math.cos(a) * q * 0.4, y + Math.sin(a) * q * 0.36, 13, 9, r.pick(['#8a4b2b', '#a55a2c', '#b5452f']))); }
+      for (let i = 0; i < 70; i++) { const a = r.f() * 6.28; const d = q * 0.94 * Math.sqrt(r.f()); f.add(ellipse(x + cos(a) * d, y + sin(a) * d, 3, 1.5, r.pick(['#f6ecd2', '#eec27a', '#f9f3e2', '#d9823f']))); }
+      for (let i = 0; i < 5; i++) { const a = i * 1.3; f.add(ellipse(x + cos(a) * q * 0.4, y + sin(a) * q * 0.36, 13, 9, r.pick(['#8a4b2b', '#a55a2c', '#b5452f']))); }
       herbs(8, q * 0.8);
       break;
     case 'bites':
-      for (let i = 0; i < 8; i++) { const a = (i / 7) * 6.28; const d = i === 7 ? 0 : q * 0.62; const px = x + Math.cos(a) * d; const py = y + Math.sin(a) * d; const c = r.pick(['#d9a05a', '#c98540', '#e6bd80']); f.add(`<g transform="rotate(${Math.round((a * 180) / Math.PI)} ${n1(px)} ${n1(py)})">${path(`M${n1(px - 19)} ${n1(py + 9)}a19 19 0 0 1 38 0Z`, c)}${line(`M${n1(px - 16)} ${n1(py + 7)}q3 -4 6 0t6 0t6 0t6 0t6 0`, dark(c, 0.25), 1.6)}</g>`); }
+      for (let i = 0; i < 8; i++) { const a = (i / 7) * 6.28; const d = i === 7 ? 0 : q * 0.62; const px = x + cos(a) * d; const py = y + sin(a) * d; const c = r.pick(['#d9a05a', '#c98540', '#e6bd80']); f.add(`<g transform="rotate(${Math.round((a * 180) / Math.PI)} ${n1(px)} ${n1(py)})">${path(`M${n1(px - 19)} ${n1(py + 9)}a19 19 0 0 1 38 0Z`, c)}${line(`M${n1(px - 16)} ${n1(py + 7)}q3 -4 6 0t6 0t6 0t6 0t6 0`, dark(c, 0.25), 1.6)}</g>`); }
       break;
     case 'salad':
-      for (let i = 0; i < 26; i++) { const a = r.f() * 6.28; const d = q * 0.75 * Math.sqrt(r.f()); f.add(`<ellipse cx="${n1(x + Math.cos(a) * d)}" cy="${n1(y + Math.sin(a) * d)}" rx="17" ry="9" fill="${r.pick(['#6f9a4a', '#8fb65a', '#4f7d3c', '#a9c56f'])}" transform="rotate(${r.int(180)} ${n1(x + Math.cos(a) * d)} ${n1(y + Math.sin(a) * d)})"/>`); }
-      for (let i = 0; i < 8; i++) { const a = r.f() * 6.28; const d = q * 0.65 * r.f(); f.add(circle(x + Math.cos(a) * d, y + Math.sin(a) * d, 7, r.pick(['#d0432f', '#f0e2c0', '#e9b13a', '#7a3550']))); }
+      for (let i = 0; i < 26; i++) { const a = r.f() * 6.28; const d = q * 0.75 * Math.sqrt(r.f()); f.add(`<ellipse cx="${n1(x + cos(a) * d)}" cy="${n1(y + sin(a) * d)}" rx="17" ry="9" fill="${r.pick(['#6f9a4a', '#8fb65a', '#4f7d3c', '#a9c56f'])}" transform="rotate(${r.int(180)} ${n1(x + cos(a) * d)} ${n1(y + sin(a) * d)})"/>`); }
+      for (let i = 0; i < 8; i++) { const a = r.f() * 6.28; const d = q * 0.65 * r.f(); f.add(circle(x + cos(a) * d, y + sin(a) * d, 7, r.pick(['#d0432f', '#f0e2c0', '#e9b13a', '#7a3550']))); }
       break;
     case 'fish':
       f.add(path(`M${n1(x - q * 0.85)} ${n1(y)}Q${n1(x - q * 0.2)} ${n1(y - q * 0.55)} ${n1(x + q * 0.5)} ${n1(y)}L${n1(x + q * 0.9)} ${n1(y - 17)}V${n1(y + 17)}L${n1(x + q * 0.5)} ${n1(y)}Q${n1(x - q * 0.2)} ${n1(y + q * 0.55)} ${n1(x - q * 0.85)} ${n1(y)}Z`, '#c99a63'), line(`M${n1(x - q * 0.3)} ${n1(y - 16)}l12 32M${n1(x - 2)} ${n1(y - 16)}l10 30M${n1(x + 20)} ${n1(y - 10)}l6 20`, '#8f5f33', 2.2), circle(x - q * 0.6, y - 5, 3, '#231a14'), circle(x + q * 0.1, y + q * 0.62, 13, '#f3d653'), circle(x + q * 0.1, y + q * 0.62, 10, '#fbeb96'));
@@ -322,7 +323,7 @@ const SCENES: Record<string, Paint> = {
     const bg = f.r.pick([['#2f5d63', '#7fb0a5'], ['#c9572f', '#f0b45c'], ['#4d4a63', '#a08fb8'], ['#8c3344', '#e0918a'], ['#cfd8d3', '#8fa8a2']]);
     f.defs.push(linear('bg', bg));
     f.add(rect(0, 0, W, 300, 'url(#bg)'));
-    for (let i = 0; i < 10; i++) f.add(path(`M${W / 2} 160L${n1(W / 2 + 500 * Math.cos(i * 0.628))} ${n1(160 + 500 * Math.sin(i * 0.628))}L${n1(W / 2 + 500 * Math.cos(i * 0.628 + 0.3))} ${n1(160 + 500 * Math.sin(i * 0.628 + 0.3))}Z`, '#fff', fade(0.07)));
+    for (let i = 0; i < 10; i++) f.add(path(`M${W / 2} 160L${n1(W / 2 + 500 * cos(i * 0.628))} ${n1(160 + 500 * sin(i * 0.628))}L${n1(W / 2 + 500 * cos(i * 0.628 + 0.3))} ${n1(160 + 500 * sin(i * 0.628 + 0.3))}Z`, '#fff', fade(0.07)));
     if (f.s.coat === 2) goose(f, W / 2, 168);
     else f.add(`<g transform="translate(${W / 2 - 88} 66) scale(1.76)">${animalHead(f.s.coat === 1 ? 'dog' : 'cat', f.s.seed % 8, f.s.seed)}</g>`);
     f.add(caption(top, W, 34), caption(bottom, W, 276, true));
@@ -420,7 +421,7 @@ const SCENES: Record<string, Paint> = {
   fireworks(f) {
     const g = new Frame({ ...f.s, hour: 22, sky: 'sunny' }, f.W);
     g.sky();
-    for (let i = 0; i < 5; i++) { const x = g.x(0.1, 0.9); const y = 46 + 100 * g.r.f(); const c = g.r.pick(['#ffd45e', '#ff7d6b', '#8fd9e0', '#f6a5d0', '#c7f08a']); const R = 26 + 40 * g.r.f(); let d = ''; for (let a = 0; a < 18; a++) { const t = (a / 18) * 6.283; d += `M${n1(x + Math.cos(t) * R * 0.3)} ${n1(y + Math.sin(t) * R * 0.3)}L${n1(x + Math.cos(t) * R)} ${n1(y + Math.sin(t) * R + 4)}`; g.add(circle(x + Math.cos(t) * (R + 6), y + Math.sin(t) * (R + 6) + 5, 1.8, c)); } g.add(line(d, c, 2.2)); }
+    for (let i = 0; i < 5; i++) { const x = g.x(0.1, 0.9); const y = 46 + 100 * g.r.f(); const c = g.r.pick(['#ffd45e', '#ff7d6b', '#8fd9e0', '#f6a5d0', '#c7f08a']); const R = 26 + 40 * g.r.f(); let d = ''; for (let a = 0; a < 18; a++) { const t = (a / 18) * 6.283; d += `M${n1(x + cos(t) * R * 0.3)} ${n1(y + sin(t) * R * 0.3)}L${n1(x + cos(t) * R)} ${n1(y + sin(t) * R + 4)}`; g.add(circle(x + cos(t) * (R + 6), y + sin(t) * (R + 6) + 5, 1.8, c)); } g.add(line(d, c, 2.2)); }
     g.add(g.skyline(276, 0.8, '#4a5270'));
     for (let i = 0; i < f.W / 26; i++) g.add(circle(i * 27 + 8 * g.r.f(), 296, 11, '#0d1126'), rect(i * 27 - 12, 302, 26, 20, '#0d1126'));
     f.defs.push(...g.defs);
@@ -487,6 +488,16 @@ const SCENES: Record<string, Paint> = {
     f.add(line(`M0 150H${f.W}M${f.W / 2 - 70} 150v-46h140v46`, '#fff', 3.4), line(`M${f.W / 2 - 110} 150v50h220v-50`, '#fff', 2.4));
     for (let i = 0; i < 5; i++) f.add(f.person(f.x(0.06, 0.94), 190 + 80 * f.r.f(), 56 + 12 * f.r.f(), i % 2 ? '#c9572f' : '#f0e6d2'));
     f.add(circle(f.W * 0.46, 262, 7, '#fff'), circle(f.W * 0.46, 262, 2.6, '#222')).weather();
+  },
+  tennis(f) {
+    const ground = f.r.pick(['#c4693f', '#4a7f95', '#5f9a4f']);
+    f.sky(96).add(rect(0, 92, f.W, 30, f.t('#3f5f52')), rect(0, 118, f.W, 182, f.t(ground)));
+    const x = f.W / 2;
+    f.add(line(`M${x - 112} 124L${x - 210} 300M${x + 112} 124L${x + 210} 300M${x - 130} 156H${x + 130}M${x} 156V232M${x - 172} 232H${x + 172}`, '#f6efe2', 3));
+    f.add(rect(x - 176, 178, 352, 34, '#1f2a2c', fade(0.35)), rect(x - 176, 175, 352, 5, '#f6efe2'), rect(x - 180, 172, 6, 48, '#4a4a48'), rect(x + 174, 172, 6, 48, '#4a4a48'));
+    let strings = '';
+    for (let i = -3; i <= 3; i++) strings += `M${x + 84 + i * 9} 214v76M${x + 54} ${252 + i * 10}h60`;
+    f.add(`<g transform="rotate(38 ${x + 84} 262)">${line(strings, '#f6efe2', 1.2)}<ellipse cx="${x + 84}" cy="252" rx="31" ry="39" fill="none" stroke="#8c3344" stroke-width="6"/>${rect(x + 79, 290, 10, 54, '#2d2825', ' rx="4"')}</g>`, circle(x - 66, 262, 13, '#d9e24a'), line(`M${x - 77} 256q11 7 22 0`, '#fff', 2)).weather();
   },
   wicket(f) {
     f.sky(120).clouds(2, 40).ridge(122, 16, 80, '#5d7f5a');

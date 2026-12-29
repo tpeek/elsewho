@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { joinedOn, postSeed, seatOf, streamDayCount, streamTier, streamZone, CELLS, CLASS_COUNT, postAt, type PostRef } from './activity';
 import { Lru } from './cache';
 import { LAUNCH_DAY } from './config';
@@ -88,7 +89,7 @@ export function viralPost(zone: number, e: number, rank: number): PostRef | null
 
 export const viralReach = (zone: number, rank: number, seed: number, day: number): number => {
   const people = ZONES[zone].blocks * BLOCK * Math.min(1, day / 2600);
-  return Math.floor((0.0105 * people * (0.55 + 0.9 * unit1(NS_VIRAL, seed))) / (rank + 1) ** 0.85);
+  return Math.floor((0.0105 * people * (0.55 + 0.9 * unit1(NS_VIRAL, seed))) / pow(rank + 1, 0.85));
 };
 
 /* -------------------------------------------------------------------- crowd */
@@ -131,7 +132,7 @@ const engagements = new Lru<string, Engagement>('engagement', 1500);
 export const engagementOf = (ref: PostRef): Engagement => engagements.get(`${ref.slot}.${ref.day}.${ref.ticket}`, () => build(ref));
 
 /** Hours until someone responds: most within the day, some much later. */
-const delay = (u: number): number => Math.min(9 * 24, 0.03 + 1.6 * (u / (1 - u + 0.004)) ** 1.15) * HOUR;
+const delay = (u: number): number => Math.min(9 * 24, 0.03 + 1.6 * pow(u / (1 - u + 0.004), 1.15)) * HOUR;
 
 function build(ref: PostRef): Engagement {
   const content = contentOf(ref);
@@ -139,7 +140,7 @@ function build(ref: PostRef): Engagement {
   const seat = seatOf(ref.slot);
   const day = LAUNCH_DAY + ref.day;
   const fatigue = FATIGUE[streamTier(seat.stream)];
-  const appeal = (0.35 + 1.9 * content.quality ** 1.5) * fatigue;
+  const appeal = (0.35 + 1.9 * pow(content.quality, 1.5)) * fatigue;
   const talk = TALKATIVE[content.category] ?? 1;
   const warm = 0.5 + unit1(NS_REPLY, ref.slot);
   const reactions: Engagement['reactions'] = [];
@@ -270,6 +271,7 @@ function bankFor(c: PostContent): string {
 class ReplyContext implements Resolver {
   constructor(readonly tie: Tie | 'crowd', readonly kin: KinKind | null, readonly author: string, readonly parentWord: string, readonly subject: string, readonly r: Rng) {}
   has(c: string): boolean {
+    if (c.startsWith('~')) return true;
     switch (c) {
       case 'subject': return this.subject !== '';
       case 'known': return this.tie !== 'crowd';

@@ -1,3 +1,4 @@
+import { pow } from '../exact';
 import { postsOnDay, postSeed, type PostRef } from '../activity';
 import { Lru } from '../cache';
 import { anniversary, civil, holidayOn, WEEKDAYS, yearsBetween } from '../calendar';
@@ -8,7 +9,7 @@ import { kinLabel, kinOf, type Kin, type Member } from '../family';
 import { hash2, namespace, Rng } from '../hash';
 import {
   childrenOn, cityOn, getLife, hobbiesOn, jobOn, milestonesOf, occupationOn, partner, petsOn, projectAt, relationOn, titleOn, tripOn,
-  type ChildInfo, type Life, type Milestone, type Pet, type Trip,
+  type ChildInfo, type Life, type Milestone, type Pet, type Trip, article, low,
 } from '../life';
 import { cityOfBlock, CITIES, COUNTRIES, ZONES, blockOf, type City } from '../partition';
 import { personalityOf, type Personality } from '../personality';
@@ -16,7 +17,7 @@ import { weatherOn, type Weather } from '../weather';
 import type { AvatarSpec } from '../visuals/avatar';
 import { portraitOn } from '../visuals/portrait';
 import type { SceneSpec } from '../visuals/scenes';
-import { choose, expand, templates, type Resolver, type Template } from './grammar';
+import { choose, expand, templates, type Resolver, type Template, CLOCK, timely } from './grammar';
 import {
   BIRTHDAY, EMOJI, EVENT, FOOD, FOOD_BY_COUNTRY, HEADLINES, HOLIDAY, KIN_NEWS, LAUGH, LEX, MEME_IMAGES, NEWS, POSTS, SOURCES, TAILS,
 } from './library';
@@ -110,6 +111,7 @@ class Context implements Resolver {
   has(c: string): boolean {
     const h = this.hour;
     const w = this.weather;
+    if (CLOCK[c]) return CLOCK[c][1](h);
     switch (c) {
       case 'morning': return h >= 5 && h < 11;
       case 'midday': return h >= 11 && h < 14;
@@ -238,8 +240,8 @@ class Context implements Resolver {
         return f;
       }
       case 'breakfast': return r.pick(['cold leftovers', 'eggs, the good way', 'toast and too much butter', 'last night’s rice', 'coffee and more coffee', 'cake', 'soup']);
-      case 'job': { const j = jobOn(this.life, day); return j ? titleOn(j, day).replace(/^(?!HR|IT|PE|QA|UX)./, (x) => x.toLowerCase()) : 'human being'; }
-      case 'ajob': { const j = jobOn(this.life, day); const t = j ? titleOn(j, day).toLowerCase() : 'person'; return `${/^[aeiou]/.test(t) ? 'an' : 'a'} ${t}`; }
+      case 'job': { const j = jobOn(this.life, day); return j ? low(titleOn(j, day)) : 'human being'; }
+      case 'ajob': { const j = jobOn(this.life, day); return article(j ? titleOn(j, day) : 'person'); }
       case 'company': return jobOn(this.life, day)?.place.name ?? 'work';
       case 'jobyears': { const j = jobOn(this.life, day); const a = j ? Math.floor((day - j.start) / YEAR) : 7; return upper(NUM[a] ?? String(a)); }
       case 'years': { const a = m.union ? Math.max(1, Math.floor((day - m.union.start) / YEAR)) : 1; return NUM[a] ?? String(a); }
@@ -468,12 +470,16 @@ function compose(ref: PostRef): PostContent {
     if (category === 'hobby' || (category === 'exercise' && sporty && r.chance(0.5))) {
       const t = INTERESTS[category === 'exercise' ? topics.find((x) => INTERESTS[x].group === 'sport')! : r.pick(topics)];
       text = r.pick(t.moments);
-      c.subject = t.label.toLowerCase();
+      for (let k = 0; k < 6 && !timely(text, hour); k++) text = r.pick(t.moments);
+      c.subject = low(t.label);
       scene = t.scene;
       category = 'hobby';
     } else if (category === 'work') {
       const j = jobOn(life, day)!;
-      if (r.chance(0.62)) text = r.pick(j.place.industry.moments);
+      if (r.chance(0.62)) {
+        text = r.pick(j.place.industry.moments);
+        for (let k = 0; k < 6 && !timely(text, hour); k++) text = r.pick(j.place.industry.moments);
+      }
       c.subject = 'work';
       pool = templates(POSTS.work);
     } else {
@@ -483,12 +489,12 @@ function compose(ref: PostRef): PostContent {
 
   if (!text) {
     const t = choose(pool, r, c) ?? choose(templates(POSTS.everyday), r, c)!;
-    text = expand(t.nodes, r, c).replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').trim();
+    text = expand(t.nodes, r, c).replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').replace(/\b([Aa]) (?=8\b|8\d\b|11\b|18\b)/g, '$1n ').trim();
   }
 
   /* Second beats: storytellers say more, the terse stop here. */
-  if (category !== 'meme' && category !== 'photo' && text.length < 150 && r.chance(0.02 + 0.2 * p.verbosity ** 2)) {
-    const tail = r.pick([...(TAILS[category] ?? []), ...(mood === 'sad' ? [] : TAILS['*'])].length ? [...(TAILS[category] ?? TAILS['*'])] : ['']);
+  if (category !== 'meme' && category !== 'photo' && text.length < 150 && r.chance(0.02 + 0.2 * p.verbosity * p.verbosity)) {
+    const tail = r.pick(['', ...(TAILS[category] ?? (mood === 'sad' ? [] : TAILS['*']))].filter((x, _, all) => (x === '' ? all.length === 1 : timely(x, hour))));
     if (mood !== 'sad' && tail) text = `${text} ${tail}`;
   }
 
@@ -531,7 +537,7 @@ function compose(ref: PostRef): PostContent {
 
   return {
     category, text, mood: mood ?? MOODS[category] ?? 'neutral', subject: c.subject, image, link, milestone, event, city: here, trip: c.trip,
-    quality: Math.min(1, 0.15 + 0.35 * r.f() + 0.25 * r.f() ** 3 + (image ? 0.12 : 0) + (category === 'news' ? 0.35 : category === 'birthday' ? 0.3 : 0) + 0.1 * p.humor),
+    quality: Math.min(1, 0.15 + 0.35 * r.f() + 0.25 * pow(r.f(), 3) + (image ? 0.12 : 0) + (category === 'news' ? 0.35 : category === 'birthday' ? 0.3 : 0) + 0.1 * p.humor),
   };
 }
 
@@ -554,7 +560,7 @@ export function voiceOf(slot: number, birth: number, p: Personality): Voice {
   return {
     lower: r.chance(0.02 + 0.3 * young * (1.2 - p.formality)),
     noStop: r.chance(0.12 + 0.45 * young),
-    typo: (0.02 + 0.16 * r.f() ** 3) * (1.25 - p.formality),
+    typo: (0.02 + 0.16 * pow(r.f(), 3)) * (1.25 - p.formality),
     dots: r.chance(year < 1968 ? 0.22 : 0.02),
     shout: r.chance(year < 1965 ? 0.05 : 0.006),
   };
@@ -579,7 +585,7 @@ function style(text: string, c: Context, r: Rng, emojiKey: string, mood: Mood, l
   let s = applyVoice(text, voiceOf(m.slot, m.birth, p), p, r);
   if (mood === 'funny' && r.chance(0.22 * p.expressiveness + 0.05)) s = `${s} ${r.pick(LAUGH[language] ?? ['haha', 'hahaha', 'lol'])}`;
   else if (c.age < 34 && mood !== 'sad' && r.chance(0.05)) s = r.pick([`ok but ${lead(s)}`, `not to be dramatic but ${lead(s)}`, `honestly ${lead(s)}`]);
-  if (r.chance(p.emoji ** 1.6 * 0.95)) {
+  if (r.chance(pow(p.emoji, 1.6) * 0.95)) {
     const set = EMOJI[emojiKey] ?? EMOJI.everyday;
     const n = p.emoji > 0.75 && r.chance(0.5) ? 2 + r.int(2) : 1;
     const e = r.pick(set);

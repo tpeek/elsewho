@@ -59,7 +59,7 @@ const RAW: [string, string][] = [
   ['cars|Cars|tech|Petrolheads|car', 'It’s not leaking, it’s marking its territory.~Washed the car. Rain in approximately four minutes.~Two years in the garage and today she turned over first time. I may have hugged the bonnet.~Three bolts left over. I’m sure it’s fine.'],
   ['trains|Trains|tech|Rail Fans|train', 'Stood on a freezing platform to watch a diesel go past. Worth it. My wife has questions.~The old line is reopening!! I’ve told everyone at work and got two “oh nice”s.~Window seat, long bridge, no headphones. That’s the whole hobby.'],
   ['fashion|Fashion|home|Style Lovers|abstract', 'Thrifted a coat today that has clearly seen things.~I own forty tops and nothing to wear. The maths is the maths.~Wore the bold trousers. Two compliments and one honk.'],
-  ['thrifting|Thrifting|home|Thrifters|yarn', 'Got a lamp shaped like a goose for almost nothing. My home is complete.~Went in for a mug, came out with a sideboard and no way to get it home.~Found a book with a pressed flower and a love note in it, dated 1974. It was signed only “R.”'],
+  ['thrifting|Thrifting|home|Thrifters|city', 'Got a lamp shaped like a goose for almost nothing. My home is complete.~Went in for a mug, came out with a sideboard and no way to get it home.~Found a book with a pressed flower and a love note in it, dated 1974. It was signed only “R.”'],
   ['diy|DIY|home|DIYers|workshop', 'It’s a five-minute job. It’s been two weekends.~Put the shelf up. Shelf came down. Put the shelf up somewhere else.~The previous owners painted over everything, including, I’ve just learned, a window.~I own a drill now. Everything looks like it needs a hole.'],
   ['dogs|Dogs|home|Dog People|dog', 'I know every dog on this street and none of the owners.~Went to the park without a dog and felt like a spy.~He heard the cheese from two rooms away.'],
   ['cats|Cats|home|Cat People|cat', 'She brought me a leaf. I have to act like it’s gold.~I bought a bed. She’s in the box.~3am: the cat has remembered something urgent about the hallway.'],
@@ -74,7 +74,7 @@ const RAW: [string, string][] = [
   ['film|Films|arts|Film Buffs|cinema', 'Cinema to myself on a Tuesday afternoon. Peak living.~Cried at an animated potato. Not ready to talk about it.~Everyone said the ending was a twist. It was on the poster.~Watched it for the tenth time and only just noticed the clock.'],
   ['tv|TV series|arts|Series Bingers|cinema', 'We agreed to watch it together. I’ve seen three ahead. This marriage hangs by a thread.~Season finale tonight. Nobody ring me.~They cancelled it on a cliffhanger. I’ll be writing the ending myself, for me.'],
   ['volleyball|Volleyball|sport|Volleyball Crew|beach', 'Took a serve to the face and said “good serve” like a professional.~Beach court, last game before dark, nobody keeping score. That.~We came fourth! Out of five! Progress!'],
-  ['tennis|Tennis|sport|Tennis Players|court', 'Double-faulted on match point. Going to live in the woods now.~My backhand has gone missing. If found, please return.~Beat my dad for the first time ever. He’s demanding a stewards’ enquiry.'],
+  ['tennis|Tennis|sport|Tennis Players|tennis', 'Double-faulted on match point. Going to live in the woods now.~My backhand has gone missing. If found, please return.~Beat my dad for the first time ever. He’s demanding a stewards’ enquiry.'],
 ];
 
 export const INTERESTS: Interest[] = RAW.map(([head, moments]) => {

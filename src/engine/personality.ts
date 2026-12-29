@@ -1,3 +1,4 @@
+import { exp } from './exact';
 import { streamChrono, streamClass, streamTier, type Seat } from './activity';
 import { hash1, namespace, normalQuantile, permute, Rng } from './hash';
 import { BLOCK, homeZone } from './partition';
@@ -19,7 +20,7 @@ export const SOC_MAX = 7;
 export function sociability(slot: number): number {
   const q = sociabilityQuantile(slot);
   if (q < 0.025) return 0.03;
-  return Math.min(SOC_MAX, Math.exp(0.8 * normalQuantile(q)) * 0.8);
+  return Math.min(SOC_MAX, exp(0.8 * normalQuantile(q)) * 0.8);
 }
 
 export interface Personality {

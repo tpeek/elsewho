@@ -1,3 +1,4 @@
+import { log, magnitude } from './exact';
 import { postWindow, type PostRef } from './activity';
 import { contentOf, plainText } from './content/compose';
 import { countsAt } from './engagement';
@@ -35,7 +36,7 @@ export const skeleton = (ref: PostRef): string => {
 function answered(ref: PostRef, now: number): number {
   if (now - ref.time < 240_000) return 0;
   const n = countsAt(ref, now);
-  return 0.16 * Math.log2(1 + n.reactions + 3 * n.comments);
+  return 0.16 * (log(1 + n.reactions + 3 * n.comments) / Math.LN2);
 }
 
 function pick(from: number, to: number, zones: number[] | undefined, tries: number, seen: Set<string>, salt: number, now = 0): { ref: PostRef | null; total: number } {
@@ -66,7 +67,7 @@ export function homeFeed(now: number, before: number, count: number, country: nu
   let covered = 0;
   for (let guard = 0; refs.length < count && guard < count * 4; guard++) {
     const age = now - t;
-    const span = BASE * 2 ** Math.min(8, Math.max(0, Math.floor(Math.log2(Math.max(1, age / 9_000)))));
+    const span = BASE * (1 << Math.min(8, magnitude(Math.max(1, age / 9_000))));
     const from = Math.floor((t - 1) / span) * span;
     const { ref, total } = pick(from, Math.min(t, from + span), zones, 5, seen, 0, now);
     covered += total;

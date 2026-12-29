@@ -1,3 +1,4 @@
+import { exp, pow } from './exact';
 import { civil, dayNumber, holidayOn, isWeekend } from './calendar';
 import { Lru } from './cache';
 import { INTERESTS, interestIndex } from './data/interests';
@@ -72,7 +73,7 @@ function make(kind: EventKind, r: Rng, id: string, start: number, scope: 'world'
   const country = where >= 0 ? COUNTRIES[where] : null;
   const base = { id, kind, start, scope, where, vars: {} as Record<string, string> };
   const size = scope === 'world' ? 1 : 1.35;
-  const loud = 0.35 + 1.5 * r.f() ** 2.2;
+  const loud = 0.35 + 1.5 * pow(r.f(), 2.2);
   switch (kind) {
     case 'show': {
       const t = title(r);
@@ -190,7 +191,7 @@ export function intensity(e: WorldEvent, day: number, zone: number): number {
   const delay = e.scope === 'world' && e.kind !== 'cup' && e.kind !== 'sky' ? unit2(NS, hash2(NS, zone, 3), e.id.length * 131 + Math.floor(e.start * 10)) * 2.2 : 0;
   const x = (day - e.start - delay) / e.rise;
   if (x <= 0 || x > 9) return 0;
-  const s = x * Math.exp(1 - x);
+  const s = x * exp(1 - x);
   return e.reach * s * Math.sqrt(s);
 }
 

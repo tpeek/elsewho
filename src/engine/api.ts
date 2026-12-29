@@ -189,7 +189,7 @@ export const api = {
   facets(): Facets {
     return {
       countries: COUNTRIES.map((c) => ({ idx: c.idx, code: c.code, name: c.name, language: c.language, people: c.blocks * 64, cities: c.cities.map((x) => ({ idx: x.idx, name: x.name, lat: x.lat, lon: x.lon, people: x.blocks * 64, zone: x.zone })) })),
-      interests: INTERESTS.map((i, id) => ({ id, label: i.label, group: i.group })).sort((a, b) => a.label.localeCompare(b.label)),
+      interests: INTERESTS.map((i, id) => ({ id, label: i.label, group: i.group })).sort((a, b) => (a.label < b.label ? -1 : 1)),
       occupations: [...new Set(INDUSTRIES.flatMap((i) => i.roles.map((r) => r.split('|')[0].split('>')[0])))].sort(),
       tiers: TIERS.map((t, id) => ({ id, name: t.name, about: t.about })), traits: TRAITS.map((t) => ({ ...t })), languages: LANGUAGES,
     };

@@ -22,7 +22,7 @@ export const Avatar = memo(function Avatar({ spec, size, online = false, ring = 
 
 const WORDS: Record<string, string> = {
   plate: 'a plate of food', cake: 'a birthday cake', meme: 'a meme', sunset: 'a sunset', snow: 'a snowy landscape', night: 'a night view', landscape: 'a landscape', city: 'a city street', sea: 'the sea', beach: 'a beach', garden: 'a garden', abstract: 'an abstract pattern',
-  mountain: 'a mountain', wicket: 'a cricket match', pitch: 'a football match', court: 'a court', window: 'a window', road: 'an open road', fireworks: 'fireworks', snowhouse: 'a house in the snow', storm: 'a storm over the city', house: 'a house', workshop: 'a workbench', bread: 'a loaf of bread', books: 'bookshelves', family: 'a group photo', community: 'a group of people',
+  mountain: 'a mountain', wicket: 'a cricket match', pitch: 'a football match', court: 'a basketball hoop', tennis: 'a tennis court', window: 'a window', road: 'an open road', fireworks: 'fireworks', snowhouse: 'a house in the snow', storm: 'a storm over the city', house: 'a house', workshop: 'a workbench', bread: 'a loaf of bread', books: 'bookshelves', family: 'a group photo', community: 'a group of people',
 };
 
 export const Picture = memo(function Picture({ spec, wide = false, className = '' }: { spec: ImageSpec; wide?: boolean; className?: string }) {

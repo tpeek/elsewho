@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { NAMES } from './data/names';
 import { Rng, unit2, namespace } from './hash';
 
@@ -60,7 +61,7 @@ export function surname(key: string, r: Rng): string {
     if (a.toLowerCase() !== b.toLowerCase() && !a.toLowerCase().endsWith(b)) return a + b;
   }
   // Skewed: names early in the list are the common ones.
-  return c.last[Math.floor(r.f() ** 1.45 * c.last.length)];
+  return c.last[Math.floor(pow(r.f(), 1.45) * c.last.length)];
 }
 
 /** Surnames are stored in their base form and inflected for display. */

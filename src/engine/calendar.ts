@@ -1,3 +1,4 @@
+import { sin } from './exact';
 import { HORIZON_DAYS, LAUNCH_DAY } from './config';
 import { hash1, namespace } from './hash';
 
@@ -93,7 +94,7 @@ function newMoon(k: number): number {
   const M = (2.5534 + 29.1053567 * k) * rad;
   const Mp = (201.5643 + 385.81693528 * k) * rad;
   const F = (160.7108 + 390.67050284 * k) * rad;
-  const jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.4072 * Math.sin(Mp) + 0.17241 * Math.sin(M) + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F);
+  const jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.4072 * sin(Mp) + 0.17241 * sin(M) + 0.01608 * sin(2 * Mp) + 0.01039 * sin(2 * F);
   return jde - 2440587.5;
 }
 

@@ -75,6 +75,12 @@ describe('statistics', () => {
       expect(later.lastSeen!).toBeGreaterThanOrEqual(time);
     }
   });
+  /* Regression: 25 million people used to arrive on the first day. */
+  it('grow gradually from the first day', () => {
+    const at = (days: number) => api.pulse(Date.UTC(2009, 2, 1) + days * DAY).members;
+    expect(at(1)).toBeLessThan(1_500_000);
+    for (let d = 1; d < 120; d += 7) expect(at(d + 7) - at(d)).toBeLessThan(6_000_000);
+  });
   it('start from nothing at launch', () => {
     const p = api.pulse((LAUNCH_DAY - 2) * DAY);
     expect([p.posts, p.members, p.engaged.reactions]).toEqual([0, 0, 0]);

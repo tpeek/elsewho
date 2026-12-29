@@ -1,3 +1,4 @@
+import { exp, log, pow } from './exact';
 import type { Mood } from './content/compose';
 
 /**
@@ -34,9 +35,9 @@ export interface Crowd {
 export function growth(age: number, tau: number): number {
   if (age <= 0) return 0;
   const x = age / HOUR / tau;
-  return 1 - Math.exp(-(x ** 1.35));
+  return 1 - exp(-pow(x, 1.35));
 }
-export const inverseGrowth = (p: number, tau: number): number => tau * HOUR * (-Math.log(1 - p)) ** (1 / 1.35);
+export const inverseGrowth = (p: number, tau: number): number => tau * HOUR * pow(-log(1 - p), 1 / 1.35);
 
 /** Every moment something happened to a post, in time order. */
 export interface Moments {

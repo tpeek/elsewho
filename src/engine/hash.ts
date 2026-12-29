@@ -1,3 +1,4 @@
+import { log } from './exact';
 import { GENERATOR_VERSION, WORLD_SEED } from './config';
 
 /* ------------------------------------------------------------------ hashing */
@@ -140,7 +141,7 @@ export function normalQuantile(p: number): number {
   const c = [-7.784894002430293e-3, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
   const d = [7.784695709041462e-3, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
   if (p < 0.02425 || p > 0.97575) {
-    const q = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
+    const q = Math.sqrt(-2 * log(p < 0.5 ? p : 1 - p));
     const x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
     return p < 0.5 ? x : -x;
   }

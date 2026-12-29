@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { Lru } from './cache';
 import { civil, dayNumber, yearOf, yearsBetween } from './calendar';
 import { INTERESTS } from './data/interests';
@@ -70,7 +71,7 @@ export interface CareerTiming {
 export function careerTiming(slot: number, birth: number): CareerTiming {
   const r = new Rng(hash2(NS_CAREER, slot, 0));
   const level = educationLevel(slot, birth);
-  const first = birth + ([18.6, 19.8, 22.9, 25][level] + 1.8 * r.f() ** 2) * YEAR;
+  const first = birth + ([18.6, 19.8, 22.9, 25][level] + 1.8 * pow(r.f(), 2)) * YEAR;
   const retires = Math.floor(birth + (58 + 10 * r.f()) * YEAR);
   const starts = [Math.floor(first)];
   const spans = [1.4 + 4.5 * r.f(), 2 + 8 * r.f(), 4 + 13 * r.f()];
@@ -199,7 +200,7 @@ function movesOf(m: Member): Move[] {
   }
   const r = new Rng(hash2(NS_MOVE, m.slot, 0));
   if (r.chance(0.8)) {
-    const day = Math.floor(m.birth + (19.2 + 14 * r.f() ** 1.4) * YEAR);
+    const day = Math.floor(m.birth + (19.2 + 14 * pow(r.f(), 1.4)) * YEAR);
     const city = pickDestination(home, r);
     if (city) {
       out.push({ day, city });
@@ -338,7 +339,7 @@ export function occupationOn(l: Life, day: number): { title: string; place: stri
   if (star) return { title: star.kind, place: 'Public figure', job: null };
   if (day >= l.retires) {
     const last = l.jobs[l.jobs.length - 1];
-    return { title: `Retired ${titleOn(last, l.retires - 1).toLowerCase()}`, place: '', job: null };
+    return { title: /carer|parent|Homemaker/i.test(last.title) ? last.title : `Retired ${low(titleOn(last, l.retires - 1))}`, place: '', job: null };
   }
   if (day < e.schoolEnd) return { title: 'Student', place: e.school.name, job: null };
   if (e.university && day >= e.uniStart && day < e.uniEnd) return { title: 'Student', place: e.university.name, job: null };
@@ -436,8 +437,8 @@ function buildMilestones(l: Life): Milestone[] {
   for (const j of l.jobs) {
     const home = j.place.industry.id === 'household';
     const self = j.place.industry.id === 'home';
-    add(j.start, 'job', home ? `Became a ${j.title.toLowerCase()}` : self ? `Went self-employed as a ${j.title.toLowerCase()}` : `Started work as ${article(j.title)} at ${j.place.name}`, 2, { name: j.place.name });
-    if (j.promoted) add(j.promotedOn, 'promotion', `Promoted to ${j.promoted.toLowerCase()} at ${j.place.name}`, 2, { name: j.promoted });
+    add(j.start, 'job', home ? `Became ${article(j.title)}` : self ? `Went self-employed as ${article(j.title)}` : `Started work as ${article(j.title)} at ${j.place.name}`, 2, { name: j.place.name });
+    if (j.promoted) add(j.promotedOn, 'promotion', `Promoted to ${low(j.promoted)} at ${j.place.name}`, 2, { name: j.promoted });
   }
   add(l.retires, 'retired', 'Retired', 3);
   let prev = homeCity(m.slot);
@@ -469,7 +470,7 @@ function buildMilestones(l: Life): Milestone[] {
   if (l.loss) add(l.loss.day, 'loss', `Lost ${m.gender === 1 ? 'her' : m.gender === 0 ? 'his' : 'their'} ${l.loss.who}`, 3, { name: l.loss.who });
   for (const h of l.hobbies) {
     const day = m.birth + h.from * YEAR;
-    if (day > m.joined && h.from > 14) add(day, 'hobby', `Got into ${INTERESTS[h.topic].label.toLowerCase()}`, 1, { name: INTERESTS[h.topic].label.toLowerCase() });
+    if (day > m.joined && h.from > 14) add(day, 'hobby', `Got into ${low(INTERESTS[h.topic].label)}`, 1, { name: low(INTERESTS[h.topic].label) });
   }
   const y0 = Math.max(yearOf(m.joined), yearOf(m.birth) + 18);
   for (let y = y0; y <= 2045; y++) {
@@ -483,7 +484,9 @@ function buildMilestones(l: Life): Milestone[] {
   return out.sort((a, b) => a.day - b.day);
 }
 
-export const article = (title: string): string => `${/^[aeiou]/i.test(title) ? 'an' : 'a'} ${/^(HR|IT|PE|QA|UX)/.test(title) ? title : title.toLowerCase()}`;
+/** Mid-sentence form of a title or label; QA, HR and DIY stay as they are. */
+export const low = (s: string): string => s.replace(/[A-Z][a-zà-ÿ]+/g, (w) => w.toLowerCase());
+export const article = (title: string): string => `${/^([aeiou]|HR)/i.test(title) ? 'an' : 'a'} ${low(title)}`;
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The city someone was born and raised in. */

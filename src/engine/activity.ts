@@ -1,3 +1,4 @@
+import { pow } from './exact';
 import { CALIBRATION_YEAR, DAY_MS, HORIZON_DAYS, LAUNCH_DAY, POPULATION, TARGETS } from './config';
 import { CALENDARS, dayNumber, dayType, liftTable } from './calendar';
 import { bucket, cumulative, hash1, hash2, namespace, permute, unit1, unpermute } from './hash';
@@ -96,12 +97,12 @@ const yearToDay = (y: number): number => {
   return a + (y - w) * (dayNumber(w + 1, 1, 1) - a);
 };
 
-/** Join curves as (day, share) knots; the first cohort arrives over one day. */
+/** Join curves as (day, share) knots; the first arrivals of each cohort are spread over two months. */
 const joinKnots = CLASSES.map((c, k) => {
   const start = Math.max(LAUNCH_DAY, Math.floor(yearToDay(c.join[0][0])));
   const first = k <= 4 ? LAUNCH_DAY : start;
   return {
-    day: [first, first + 1, ...c.join.slice(1).map(([y]) => yearToDay(y))],
+    day: [first, first + Math.min(60, c.join[1] ? (yearToDay(c.join[1][0]) - first) / 2 : 60), ...c.join.slice(1).map(([y]) => yearToDay(y))],
     share: [0, c.join[0][1], ...c.join.slice(1).map(([, s]) => s)],
   };
 });
@@ -641,7 +642,7 @@ export function dailyPosters(time: number): number {
     if (e < 0) continue;
     const d = streamDayDomain(s, e);
     if (d === 0) continue;
-    sum += (d / K) * (1 - (1 - streamDayCount(s, e) / d) ** K);
+    sum += (d / K) * (1 - pow(1 - streamDayCount(s, e) / d, K));
   }
   return sum;
 }

@@ -1,3 +1,4 @@
+import { cos, sin } from '../exact';
 import { hash2, hash3, namespace, Rng } from '../hash';
 import { circle, dark, ellipse, fade, light, line, linear, mix, n1, path, ramp, rect } from './paint';
 
@@ -144,7 +145,7 @@ function face(s: AvatarSpec): string {
       const puffs = long > 0.45 ? 15 : 10;
       for (let i = 0; i < puffs; i++) {
         const a = long > 0.45 ? Math.PI * (0.8 + (1.4 * i) / (puffs - 1)) : Math.PI * (1 + i / (puffs - 1));
-        back += circle(cx + Math.cos(a) * (w + 2.5), cy - 6 + Math.sin(a) * (h * 0.86) * (Math.sin(a) > 0 ? 1.1 : 1), R, i % 3 ? hair : hairDark);
+        back += circle(cx + cos(a) * (w + 2.5), cy - 6 + sin(a) * (h * 0.86) * (sin(a) > 0 ? 1.1 : 1), R, i % 3 ? hair : hairDark);
       }
       back += ellipse(cx, cy - 8, w + 4, h * 0.95, hair);
       for (let i = 0; i < 8; i++) front += circle(cx - w * 0.9 + (w * 1.8 * i) / 7, top + 3.4 + 2.6 * Math.abs(i - 3.5) * 0.7, 4, i % 2 ? hair : hairLight);
