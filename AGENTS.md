@@ -1,0 +1,68 @@
+# Working on Elsewho
+
+Read ARCHITECTURE.md first. The order of priorities is: consistency, scale,
+believability, explorability, speed, looks, variety.
+
+## Rules that keep the world whole
+
+1. **The engine is pure.** Nothing in `src/engine` reads the clock, the DOM,
+   storage, the network or `Math.random`. Time is always an argument.
+2. **No inexact maths in the engine.** Use `exact.ts` for `exp`, `log`, `sin`,
+   `cos` and `pow`. A test rejects the built-in versions and `**`.
+3. **Relations are read in both directions from one function.** Never generate a
+   fact about two people from one person's point of view. If you add a group, use
+   `permute`, and write a test that goes there and back.
+4. **Every number on screen must be true of something you can open**, or be
+   labelled an estimate.
+5. **Nothing may loop over the population.** Bound the work and report the bound.
+6. **Nothing from the future.** Anything dated after the visitor's clock must not
+   show, including in counts.
+7. **Everything is invented.** No real people, brands or news.
+
+## Changing what the world contains
+
+Any change to generated output, even one new line in `library.ts`, changes posts
+people may have linked to. `tests/engine/exact.test.ts` will fail. If you meant
+it, run `npm run golden`. Once the site is public, also raise
+`GENERATOR_VERSION` in `config.ts`, which replaces the whole world, so collect
+such changes and release them together.
+
+## Writing posts
+
+One line per template in `content/library.ts`; the syntax is in
+`content/grammar.ts`.
+
+- It should sound like one person on one day: specific, a bit odd, unfinished.
+  Not a slogan, not a lesson, no tidy lists of three.
+- Say what the line needs: `<rain,evening>`. Tests catch a line that mentions a
+  partner, child or pet its author may not have. Wording tied to an hour, such as
+  "tonight" or "can't sleep", is restricted automatically.
+- After adding lines, read a few hundred real posts, not only the templates.
+
+## Before you finish
+
+```bash
+npm run check
+npm run test:e2e
+```
+
+Look at the page as well, in light and dark and at phone width. When you find an
+inconsistency, first write the test that shows it. Then update BACKLOG.md, and
+BENCHMARKS.md if speed changed. Measure; don't estimate.
+
+## Where things are
+
+| Path | Contents |
+| --- | --- |
+| `src/engine/api.ts` | Everything the interface can ask |
+| `src/engine/activity.ts` | The timeline: who posts when, and all counting |
+| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom |
+| `src/engine/life.ts` | Biographies |
+| `src/engine/engagement.ts`, `live.ts` | Reactions, comments, shares |
+| `src/engine/content/` | Grammar, library, voice, comments |
+| `src/engine/visuals/` | Faces and pictures |
+| `src/app/pages/` | One file per area of the site |
+| `scripts/` | Calibration, benchmarks, golden fingerprint |
+
+Do not add paid services, external infrastructure or run-time network requests
+without asking the owner.
