@@ -41,6 +41,9 @@ describe('the front door', () => {
     expect(html.match(/(\S+ \S+) people who don’t exist/g)).toEqual(
       Array(2).fill(`${PEOPLE} people who don’t exist`),
     )
+    expect(html.match(/content="(.+) strangers, none of them real"/)?.[1].toLowerCase()).toBe(
+      PEOPLE,
+    )
     expect([2e9, 8e9, 2.5e9, 4e11, 1e12].map(inWords)).toEqual([
       'two billion',
       'eight billion',

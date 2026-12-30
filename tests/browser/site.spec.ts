@@ -37,3 +37,27 @@ test('the first stop of the keyboard can be seen', async ({ page, browserName })
     }),
   ).toBe(true)
 })
+
+test('a shared link has a picture and a title', async ({ page, request }) => {
+  await page.goto('/')
+  const tag = (name: string) => page.locator(`meta[property="og:${name}"]`)
+  await expect(tag('title')).toHaveAttribute('content', /\S/)
+  await expect(tag('description')).toHaveAttribute('content', /\S/)
+  // Sites that show previews accept only a full address.
+  const image = (await tag('image').getAttribute('content')) ?? ''
+  expect(image).toMatch(/^https:\/\/.+\/link-preview\.jpg$/)
+  const file = await request.get('/link-preview.jpg')
+  expect(file.headers()['content-type']).toBe('image/jpeg')
+  // Some chat apps ignore pictures over 300 kB.
+  expect((await file.body()).length).toBeLessThan(300_000)
+  const size = await page.evaluate(async () => {
+    const i = new Image()
+    i.src = '/link-preview.jpg'
+    await i.decode()
+    return [i.naturalWidth, i.naturalHeight].map(String)
+  })
+  expect(size).toEqual([
+    await tag('image:width').getAttribute('content'),
+    await tag('image:height').getAttribute('content'),
+  ])
+})
