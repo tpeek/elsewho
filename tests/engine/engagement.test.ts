@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { postWindow } from '../../src/engine/activity'
+import { postWindow, seatOf } from '../../src/engine/activity'
 import { api, keyOf } from '../../src/engine/api'
 import { LAUNCH_DAY, TARGETS } from '../../src/engine/config'
 import {
@@ -14,6 +14,7 @@ import {
 import { friendsOn } from '../../src/engine/graph'
 import { countsOf } from '../../src/engine/live'
 import { ZONES } from '../../src/engine/partition'
+import { isOnline, lastSeen } from '../../src/engine/presence'
 import { DAY, NOW } from './helpers'
 
 const day = postWindow(NOW - 4 * DAY, NOW - 3 * DAY)
@@ -28,6 +29,47 @@ describe('reactions and comments', () => {
         expect(friends.has(x.slot)).toBe(true)
         expect(x.time).toBeGreaterThan(ref.time)
       }
+    }
+  })
+  // Regression: 95 of 100 people were shown as last seen before the reaction or
+  // comment they had just made.
+  it('are made by people who are here at that moment', () => {
+    for (const ref of sample) {
+      const e = engagementOf(ref)
+      const author = seatOf(ref.slot)
+      for (const x of [...e.reactions, ...e.comments, ...e.shares]) {
+        const seat = seatOf(x.slot)
+        expect(isOnline(x.slot, seat, x.time)).toBe(true)
+        for (const later of [60_000, 1_200_000, DAY])
+          expect(lastSeen(x.slot, seat, x.time + later, 0)).toBeGreaterThanOrEqual(x.time)
+      }
+      for (const { reply } of e.comments)
+        if (reply !== null) expect(isOnline(ref.slot, author, reply)).toBe(true)
+    }
+  })
+  it('come from strangers who are here at that moment, too', () => {
+    let here = 0
+    let all = 0
+    for (const zone of [0, 20, 40, 60, 100]) {
+      const ref = viralPost(zone, sample[0].day, 0)!
+      const people = [
+        ...reactorsAt(ref, NOW, 0, 40),
+        ...commentsAt(ref, NOW, 0, 40).items.filter((c) => c.tie === 'crowd'),
+      ]
+      for (const x of people) {
+        all++
+        if (isOnline(x.slot, seatOf(x.slot), x.time)) here++
+      }
+    }
+    expect(all).toBeGreaterThan(300)
+    expect(here / all).toBeGreaterThan(0.95)
+  })
+  it('never have the same stranger in a crowd twice', () => {
+    for (const zone of [0, 40, 100]) {
+      const ref = viralPost(zone, sample[0].day, 0)!
+      const strangers = reactorsAt(ref, NOW, 0, 1500).map((x) => x.slot)
+      expect(strangers).toHaveLength(1500)
+      expect(new Set(strangers).size).toBe(1500)
     }
   })
   it('are counted by listing them: the numbers on a post match what opens', () => {
