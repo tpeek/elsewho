@@ -41,7 +41,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "fast-check": "5.0.1",
-    "html-validate": "11.28.0",
+    "html-validate": "11.30.0",
     "oxlint": "1.100.0",
     "prettier": "3.10.3",
     "stylelint": "18.2.0",
