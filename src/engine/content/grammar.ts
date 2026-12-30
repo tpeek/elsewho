@@ -88,14 +88,14 @@ export function parseTemplate(line: string): Template {
 }
 
 const cache = new WeakMap<object, Template[]>()
-/** Parse a block of templates (one per line) once. */
+/** Parse a block of templates (one per line) once. Replies, which start with >, are left out: see talk.ts. */
 export function templates(block: { text: string }): Template[] {
   let t = cache.get(block)
   if (!t) {
     t = block.text
       .split('\n')
       .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith('#'))
+      .filter((l) => l && !l.startsWith('#') && !l.startsWith('>'))
       .map(parseTemplate)
     cache.set(block, t)
   }
@@ -149,14 +149,14 @@ const weight = (t: Template): number =>
     1,
   )
 
-function draw(
-  list: readonly Template[],
+function draw<T extends Template>(
+  list: readonly T[],
   r: Rng,
   ctx: Resolver,
   allowed: (i: number) => boolean,
-): Template | null {
+): T | null {
   let total = 0
-  let pick: Template | null = null
+  let pick: T | null = null
   list.forEach((t, i) => {
     if (!allowed(i) || !fits(t, ctx)) return
     const w = weight(t)
@@ -188,12 +188,12 @@ export const handsOf = (list: readonly Template[]): number =>
  * cannot come back until every other hand has had its turn, and nothing has to
  * be remembered. If nothing in the hand fits the moment, any line that does will.
  */
-export function choose(
-  list: readonly Template[],
+export function choose<T extends Template>(
+  list: readonly T[],
   r: Rng,
   ctx: Resolver,
   turn?: Turn,
-): Template | null {
+): T | null {
   if (!turn) return draw(list, r, ctx, () => true)
   const mine = list.filter(
     (t) =>

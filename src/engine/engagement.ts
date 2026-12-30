@@ -13,12 +13,21 @@ import {
 } from './activity'
 import { Lru } from './cache'
 import { LAUNCH_DAY } from './config'
-import { AUTHOR_REPLIES, COMMENTS } from './content/replies'
-import { applyVoice, contentOf, voiceOf, type Mood, type PostContent } from './content/compose'
-import { choose, expand, fits, templates, type Resolver, type Template } from './content/grammar'
-import { EMOJI } from './content/library'
-import { kinOf, getMember, type KinKind } from './family'
-import { friendsOn, type Tie } from './graph'
+import { contentOf, type Mood } from './content/compose'
+import {
+  crowdAnswer,
+  crowdSay,
+  crowdSayings,
+  firstSay,
+  MAX_CHAIN,
+  nextSay,
+  postOf,
+  words,
+  type Cast,
+  type Post,
+  type Say,
+} from './content/talk'
+import { friendsOn, type Friendship, type Tie } from './graph'
 import { hash2, hash3, namespace, permute, Rng, unit1, unit2, unit3, unpermute } from './hash'
 import {
   countsOf,
@@ -31,8 +40,7 @@ import {
   type Moments,
 } from './live'
 import { followersOn, notableOf } from './notables'
-import { BLOCK, COUNTRIES, homeZone, ZONES } from './partition'
-import { personalityOf } from './personality'
+import { BLOCK, COUNTRIES, ZONES } from './partition'
 import { nextVisit, visiting } from './presence'
 
 /**
@@ -43,6 +51,10 @@ import { nextVisit, visiting } from './presence'
  * specific moment, so counts are the length of a list you can open. Public
  * figures and the handful of posts that go viral each day also have a crowd,
  * whose size follows a growth curve and whose members can be indexed.
+ *
+ * A comment can start a conversation: the author, the commenter and a friend of
+ * the author take turns, each when they are next here, saying what follows from
+ * the line before (content/talk.ts). Every turn counts as a comment.
  */
 const NS_REACT = namespace('react')
 const NS_COMMENT = namespace('comment')
@@ -54,7 +66,7 @@ const NS_CROWD = namespace('crowd')
 const HOUR = 3_600_000
 
 /** Calibrated by scripts/calibrate.ts so the mean post earns 2.5 reactions and 0.25 comments. */
-export const RATES = { react: 0.0307, comment: 0.0023, share: 0.0009 }
+export const RATES = { react: 0.0307, comment: 0.00156, share: 0.0009 }
 
 /** People who post constantly get less attention per post. */
 const FATIGUE = [0, 3.4, 2.3, 1.45, 0.85, 0.42, 0.24]
@@ -156,10 +168,17 @@ export interface Act {
   slot: number
   time: number
 }
-export interface CommentAct extends Act {
-  /** Reply by the author, if one was made. */
-  reply: number | null
+/** One line of a conversation, with what it takes to write it out. */
+export interface Turn extends Act {
+  /** How the speaker knows the author; null for the author. */
+  tie: Tie | null
+  say: Say
+  cast: Cast
+}
+export interface CommentAct extends Turn {
   tie: Tie
+  /** What was said after it, in order: each line answers the one before. */
+  replies: Turn[]
 }
 export interface Engagement {
   reactions: (Act & { type: number })[]
@@ -197,9 +216,10 @@ function build(ref: PostRef): Engagement {
   const talk = TALKATIVE[content.category] ?? 1
   const warm = 0.5 + unit1(NS_REPLY, ref.slot)
   const reactions: Engagement['reactions'] = []
-  const comments: CommentAct[] = []
+  const commenters: (Act & { tie: Tie })[] = []
   const shares: Act[] = []
-  for (const f of friendsOn(ref.slot, day)) {
+  const friends = friendsOn(ref.slot, day)
+  for (const f of friends) {
     const habit = 0.25 + 1.5 * unit1(NS_HABIT, f.slot)
     const near = f.closeness >= 1 ? 9 : f.closeness > 0.55 ? 3.2 : 0.35 + 1.3 * f.closeness
     const p = appeal * habit * near
@@ -223,16 +243,7 @@ function build(ref: PostRef): Engagement {
         unit3(NS_COMMENT, seed, f.slot, 1),
         unit3(NS_COMMENT, seed, f.slot, 3),
       )
-      const reply =
-        unit3(NS_REPLY, seed, f.slot, 0) < 0.3 * warm
-          ? respond(
-              ref.slot,
-              time,
-              unit3(NS_REPLY, seed, f.slot, 1),
-              unit3(NS_REPLY, seed, f.slot, 3),
-            )
-          : null
-      comments.push({ slot: f.slot, time, reply, tie: f.tie })
+      commenters.push({ slot: f.slot, time, tie: f.tie })
     }
     if (
       unit2(NS_SHARE, seed, f.slot) <
@@ -252,17 +263,109 @@ function build(ref: PostRef): Engagement {
   const byTime = (a: Act, b: Act) => a.time - b.time
   return {
     reactions: reactions.sort(byTime),
-    comments: comments.sort(byTime),
+    comments: converse(postOf(ref, content), commenters.sort(byTime), friends, warm),
     shares: shares.sort(byTime),
     crowd: crowdOf(ref, content.quality),
   }
+}
+
+/** Chance that a comment by someone the author knows is answered, and that an answer is. */
+const ANSWER = 0.42
+const GO_ON = 0.72
+/** A conversation nobody has added to for this long is over. */
+const PATIENCE = 36 * HOUR
+
+/**
+ * What each commenter says, and the conversation that follows. Comments are
+ * written in the order they were made, so nobody repeats what is already there.
+ */
+function converse(
+  post: Post,
+  commenters: (Act & { tie: Tie })[],
+  friends: readonly Friendship[],
+  warm: number,
+): CommentAct[] {
+  const used = new Set<Say>()
+  const seed = postSeed(post.ref)
+  const out: CommentAct[] = []
+  for (const c of commenters) {
+    const r = new Rng(hash3(NS_REPLY, seed, c.slot, 0))
+    const say = firstSay(post, c, c.time, used, r)
+    if (!say) continue
+    used.add(say)
+    const cast: Cast = { commenter: { slot: c.slot, tie: c.tie }, other: null }
+    const first: CommentAct = { ...c, say, cast, replies: [] }
+    out.push(first)
+    let last: Turn = first
+    let role: Role = 'c'
+    const taken = new Set([post.ref.slot, c.slot])
+    while (r.f() < (last === first ? ANSWER * warm : GO_ON)) {
+      const next = turnAfter(post, last, role, friends, taken, r)
+      if (!next) break
+      ;[last, role] = next
+      taken.add(last.slot)
+      first.replies.push(last)
+    }
+  }
+  return out
+}
+
+type Role = 'a' | 'c' | 'x'
+/** Who speaks next, when, and what they say; null if nobody has anything to add. */
+function turnAfter(
+  post: Post,
+  last: Turn,
+  was: Role,
+  friends: readonly Friendship[],
+  taken: ReadonlySet<number>,
+  r: Rng,
+): [Turn, Role] | null {
+  const open = new Set<Role>(last.say.replies.map((s) => (s.who === 'cx' ? 'c' : s.who)))
+  // Nobody answers themselves; one friend can answer another.
+  if (was !== 'x') open.delete(was)
+  while (open.size) {
+    const roles = [...open]
+    const role =
+      roles.length > 1 && r.f() < 0.25 && open.has('x') ? 'x' : roles[r.int(roles.length)]
+    open.delete(role)
+    const cast = { ...last.cast }
+    let slot = post.ref.slot
+    let tie: Tie | null = null
+    if (role === 'c') ({ slot, tie } = cast.commenter)
+    if (role === 'x') {
+      if (!cast.other || was === 'x') {
+        const f = joiner(cast.commenter.tie, friends, taken, r)
+        if (!f) continue
+        cast.other = { slot: f.slot, tie: f.tie }
+      }
+      ;({ slot, tie } = cast.other)
+    }
+    const time = nextVisit(slot, seatOf(slot), last.time + (0.01 + 0.15 * r.f()) * HOUR, r.f())
+    if (time > last.time + PATIENCE) continue
+    const say = nextSay(post, last.say, role, slot, cast, time, r)
+    if (say) return [{ slot, time, tie, say, cast }, role]
+  }
+  return null
+}
+
+/** Another friend of the author who has something to add: usually one who knows the commenter from the same place. */
+function joiner(
+  tie: Tie,
+  friends: readonly Friendship[],
+  taken: ReadonlySet<number>,
+  r: Rng,
+): Friendship | null {
+  const others = friends.filter((f) => !taken.has(f.slot))
+  const same = others.filter((f) => f.tie === tie)
+  const pool = same.length && r.f() < 0.85 ? same : others
+  return pool.length ? pool[r.int(pool.length)] : null
 }
 
 /** The timeline of a post in the form the page animates. */
 export function momentsOf(ref: PostRef): Moments {
   const e = engagementOf(ref)
   const comments = e.comments
-    .flatMap((c) => (c.reply === null ? [c.time] : [c.time, c.reply]))
+    .flatMap((c) => [c.time, ...c.replies.map((x) => x.time)])
     .sort((a, b) => a - b)
   return {
     posted: ref.time,
@@ -338,14 +441,82 @@ export function reactorsAt(ref: PostRef, now: number, offset: number, limit: num
   return out
 }
 
-export interface CommentView {
+/* ------------------------------------------------- conversations of strangers */
+
+/**
+ * Comments by strangers come in an order: number i of the crowd is either a
+ * comment on the post (level 0) or an answer to someone else in it (levels 1 to
+ * 3). Out of every CYCLE of them, LEVELS[k] are at level k, spread evenly. The
+ * j-th answer at a level is to number 2j or 2j + 1 of the level above, so any
+ * thread can be worked out without listing the others.
+ */
+export const LEVELS = [55, 18, 6, 2]
+const CYCLE = 81
+/** For each level, the places in a cycle that belong to it. */
+const PLACED: number[][] = LEVELS.map(() => [])
+for (let i = 0; i < CYCLE; i++) {
+  let level = 0
+  let most = 0
+  LEVELS.forEach((quota, k) => {
+    const behind = quota * (i + 1) - CYCLE * PLACED[k].length
+    const answers = k === 0 || PLACED[k - 1].length >= 2 * PLACED[k].length + 2
+    if (behind > most && answers) [most, level] = [behind, k]
+  })
+  PLACED[level].push(i)
+}
+
+/** Where the n-th comment of a level stands among all strangers' comments. */
+export const crowdIndex = (level: number, n: number): number =>
+  Math.floor(n / LEVELS[level]) * CYCLE + PLACED[level][n % LEVELS[level]]
+/** How many of the first `n` comments by strangers are on the post itself. */
+export const crowdThreads = (n: number): number =>
+  Math.floor(n / CYCLE) * LEVELS[0] + PLACED[0].filter((p) => p < n % CYCLE).length
+/** Which of the two comments it could be the j-th answer at a level is to. */
+export const answered = (seed: number, level: number, j: number): number =>
+  2 * j + (unit3(NS_CROWD, seed, j, 10 + level) < 0.5 ? 0 : 1)
+/** The answer the n-th comment of a level gets, sooner or later, or -1. */
+const answerTo = (seed: number, level: number, n: number): number => {
+  const j = Math.floor(n / 2)
+  return level < MAX_CHAIN && answered(seed, level + 1, j) === n ? j : -1
+}
+
+/** The n-th stranger to comment on a post, with the answers so far. */
+function strangerThread(post: Post, crowd: Crowd, count: number, n: number): CommentView {
+  const seed = postSeed(post.ref)
+  const at = [n]
+  while (at.length <= MAX_CHAIN) {
+    const j = answerTo(seed, at.length - 1, at[at.length - 1])
+    if (j < 0) break
+    at.push(j)
+  }
+  const depth = at.length - 1
+  let say = crowdSay(crowdSayings(post.content)[depth], hash3(NS_CROWD, seed, depth, 20), at[depth])
+  const lines: ReplyView[] = []
+  for (let level = 0; level < at.length; level++) {
+    const i = crowdIndex(level, at[level])
+    if (i >= count) break
+    const time = post.ref.time + inverseGrowth((i + 0.5) / crowd.comments, crowd.tau)
+    const slot = crowdMember(post.ref, i, crowd.comments, time, 2)
+    const r = new Rng(hash3(NS_COMMENT, seed, i, 50))
+    if (level) say = crowdAnswer(say, post.content, at.length - 1 - level, r)
+    lines.push({ slot, time, tie: 'crowd', text: words(post, say, slot, null, time, r) })
+  }
+  return { ...lines[0], replies: lines.slice(1) }
+}
+
+export interface ReplyView {
   slot: number
   time: number
   text: string
-  tie: Tie | 'crowd'
-  reply: { time: number; text: string } | null
+  /** How they know the author; null for the author. */
+  tie: Tie | 'crowd' | null
+}
+export interface CommentView extends ReplyView {
+  /** The conversation it started, in order: each line answers the one before. */
+  replies: ReplyView[]
 }
 
+/** Comments with their conversations as they stood at an instant: friends' first, then strangers'. */
 export function commentsAt(
   ref: PostRef,
   now: number,
@@ -353,185 +524,22 @@ export function commentsAt(
   limit: number,
 ): { items: CommentView[]; threads: number } {
   const e = engagementOf(ref)
-  const content = contentOf(ref)
+  const post = postOf(ref, contentOf(ref))
+  const seed = postSeed(ref)
   const friends = e.comments.filter((c) => c.time <= now)
-  const crowd = e.crowd ? Math.floor(e.crowd.comments * growth(now - ref.time, e.crowd.tau)) : 0
-  const items: CommentView[] = []
-  const used = new Set<string>()
-  const write = (slot: number, tie: Tie): string => {
-    let text = ''
-    for (let k = 0; k < 4; k++) {
-      text = commentText(ref, content, slot, tie, k)
-      if (!used.has(text)) break
-    }
-    used.add(text)
-    return text
+  const write = ({ slot, time, tie, say, cast }: Turn, k: number): ReplyView => {
+    const r = new Rng(hash3(NS_COMMENT, seed, cast.commenter.slot, 50 + k))
+    return { slot, time, tie, text: words(post, say, slot, cast, time, r) }
   }
-  // Earlier comments are written first so a longer thread never rewrites them.
-  for (let i = 0; i < Math.min(friends.length, offset + limit); i++) {
-    const c = friends[i]
-    const text = write(c.slot, c.tie)
-    if (i >= offset)
-      items.push({
-        slot: c.slot,
-        time: c.time,
-        text,
-        tie: c.tie,
-        reply:
-          c.reply !== null && c.reply <= now
-            ? { time: c.reply, text: replyText(ref, content, c.slot) }
-            : null,
-      })
-  }
-  for (let i = Math.max(0, offset - friends.length); i < crowd && items.length < limit; i++) {
-    const time = ref.time + inverseGrowth((i + 0.5) / e.crowd!.comments, e.crowd!.tau)
-    const slot = crowdMember(ref, i, e.crowd!.comments, time, 2)
-    // Strangers go round the whole phrasebook before repeating a line, and
-    // must read the same however the thread is paged.
-    items.push({
-      slot,
-      time,
-      text: commentText(ref, content, slot, 'crowd', i),
-      tie: 'crowd',
-      reply: null,
-    })
-  }
-  return { items, threads: friends.length + crowd }
-}
-
-/* ------------------------------------------------------------- what is said */
-
-function bankFor(c: PostContent): string {
-  if (c.milestone) {
-    if (['loss', 'petloss', 'separated'].includes(c.milestone.kind)) return 'sad'
-    if (c.milestone.kind === 'child' || c.milestone.kind === 'grandchild') return 'baby'
-    if (c.milestone.kind === 'pet') return 'pets'
-    if (c.milestone.kind === 'hobby') return 'hobby'
-    return 'good'
-  }
-  if (c.event?.kind === 'cup') return 'cup'
-  if (c.event?.kind === 'storm') return 'storm'
-  return COMMENTS[c.category] ? c.category : 'any'
-}
-
-class ReplyContext implements Resolver {
-  constructor(
-    readonly tie: Tie | 'crowd',
-    readonly kin: KinKind | null,
-    readonly author: string,
-    readonly parentWord: string,
-    readonly subject: string,
-    readonly r: Rng,
-  ) {}
-  has(c: string): boolean {
-    if (c.startsWith('~')) return true
-    switch (c) {
-      case 'subject':
-        return this.subject !== ''
-      case 'known':
-        return this.tie !== 'crowd'
-      case 'kin':
-        return this.kin !== null
-      case 'parentof':
-        return this.kin === 'parent' || this.kin === 'grandparent'
-      case 'childof':
-        return this.kin === 'child'
-      case 'spouseof':
-        return this.kin === 'spouse'
-      case 'siblingof':
-        return this.kin === 'sibling'
-      case 'coworker':
-        return this.tie === 'work'
-      case 'school':
-        return this.tie === 'school'
-      default:
-        return false
-    }
-  }
-  slot(name: string): string {
-    if (name === 'a') return this.author
-    if (name === 's') return this.subject
-    if (name === 'parentword') return this.parentWord
-    if (name === 'friend') return this.r.pick(['your neighbour', 'your sister', 'my mum'])
-    return name
-  }
-}
-
-const PARENT_WORD: Record<string, [string, string]> = {
-  Spanish: ['papá', 'mamá'],
-  Portuguese: ['pai', 'mãe'],
-  French: ['papa', 'maman'],
-  German: ['Papa', 'Mama'],
-  Italian: ['papà', 'mamma'],
-  Polish: ['tato', 'mamo'],
-  Turkish: ['baba', 'anne'],
-  Arabic: ['baba', 'mama'],
-  Hindi: ['papa', 'mummy'],
-  Indonesian: ['ayah', 'ibu'],
-  Filipino: ['Pa', 'Ma'],
-  Vietnamese: ['bố', 'mẹ'],
-  Greek: ['μπαμπά', 'μαμά'],
-  Swahili: ['baba', 'mama'],
-}
-
-function commentText(
-  ref: PostRef,
-  content: PostContent,
-  slot: number,
-  tie: Tie | 'crowd',
-  attempt: number,
-): string {
-  const r = new Rng(hash3(NS_COMMENT, postSeed(ref), slot, 50 + attempt))
-  const author = getMember(ref.slot)
-  const kin =
-    tie === 'family' ? (kinOf(ref.slot).find((k) => k.member.slot === slot)?.kind ?? null) : null
-  const words = PARENT_WORD[COUNTRIES[homeZone(slot).country].language] ?? ['dad', 'mum']
-  const ctx = new ReplyContext(
-    tie,
-    kin,
-    author.first,
-    words[author.gender === 1 ? 1 : 0],
-    content.subject,
-    r,
-  )
-  let bank = bankFor(content)
-  let t: Template
-  if (tie === 'crowd') {
-    const all = [...templates(COMMENTS.crowd), ...templates(COMMENTS[bank])].filter(
-      (x) => fits(x, ctx) && !x.source.includes('[a]'),
-    )
-    const round = Math.floor(attempt / all.length)
-    t = all[permute(hash3(NS_CROWD, postSeed(ref), round, 6), all.length, attempt % all.length)]
-  } else {
-    if (r.f() < (kin ? 0.3 : 0.12) && bank !== 'sad') bank = 'any'
-    t = choose(templates(COMMENTS[bank]), r, ctx) ?? choose(templates(COMMENTS.any), r, ctx)!
-  }
-  let text = expand(t.nodes, r, ctx)
-    .replace(/\s+/g, ' ')
-    .replace(/ ([,.!?])/g, '$1')
-    .trim()
-  const m = getMember(slot)
-  const p = personalityOf(slot, m.seat, (LAUNCH_DAY + ref.day - m.birth) / 365.25)
-  text = applyVoice(text, voiceOf(slot, m.birth, p), p, r)
-  if (r.chance(p.emoji * 0.55))
-    text += ` ${r.pick(bank === 'sad' ? EMOJI.sad : bank === 'good' || bank === 'baby' ? EMOJI.news : (EMOJI[content.category] ?? EMOJI.everyday))}`
-  return text
-}
-
-function replyText(ref: PostRef, content: PostContent, to: number): string {
-  const r = new Rng(hash3(NS_REPLY, postSeed(ref), to, 9))
-  const bank = bankFor(content)
-  const key = bank === 'baby' || bank === 'birthday' ? 'good' : AUTHOR_REPLIES[bank] ? bank : 'any'
-  const ctx = new ReplyContext('crowd', null, '', '', '', r)
-  const t = choose(templates(AUTHOR_REPLIES[key]), r, ctx)!
-  const m = getMember(ref.slot)
-  const p = personalityOf(ref.slot, m.seat, (LAUNCH_DAY + ref.day - m.birth) / 365.25)
-  return applyVoice(
-    expand(t.nodes, r, ctx).replace(/\s+/g, ' ').trim(),
-    voiceOf(ref.slot, m.birth, p),
-    p,
-    r,
-  )
+  const items: CommentView[] = friends.slice(offset, offset + limit).map((c) => ({
+    ...write(c, 0),
+    replies: c.replies.filter((x) => x.time <= now).map((x, k) => write(x, k + 1)),
+  }))
+  const count = e.crowd ? Math.floor(e.crowd.comments * growth(now - ref.time, e.crowd.tau)) : 0
+  const strangers = crowdThreads(count)
+  for (let n = Math.max(0, offset - friends.length); n < strangers && items.length < limit; n++)
+    items.push(strangerThread(post, e.crowd!, count, n))
+  return { items, threads: friends.length + strangers }
 }
 
 export { growth, REACTIONS, type Counts, type Crowd, type Moments }

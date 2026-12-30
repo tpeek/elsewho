@@ -1119,18 +1119,23 @@ a.tag:hover {
 }
 
 .comment {
-  display: flex;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 9px;
 }
 
-.comment > div {
-  min-width: 0;
-  flex: 1;
-}
-
-.comment > div > small {
+.said > small {
   margin-left: 12px;
   font-size: 12.5px;
+}
+
+.replies {
+  grid-column: 2;
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .bubble {
@@ -1153,10 +1158,6 @@ a.tag:hover {
   font-size: 12.5px;
   color: var(--muted);
   margin-left: 7px;
-}
-
-.reply {
-  margin-top: 8px;
 }
 
 .top-post {

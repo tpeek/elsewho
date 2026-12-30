@@ -34,7 +34,7 @@ import { bioOn } from './content/bio'
 import { contentOf, type ImageSpec } from './content/compose'
 import { INTERESTS } from './data/interests'
 import { INDUSTRIES } from './data/work'
-import { commentsAt, momentsOf, reactorsAt } from './engagement'
+import { commentsAt, momentsOf, reactorsAt, type ReplyView } from './engagement'
 import { eventById, intensity, type WorldEvent } from './events'
 import {
   birthdaysToday,
@@ -95,6 +95,7 @@ import {
 import { postsAbout, topPosts, trending, type Topic } from './trending'
 import type {
   CommentItem,
+  ReplyItem,
   FriendItem,
   LifeEvent,
   PersonCard,
@@ -757,15 +758,16 @@ export const api = {
     const ref = refOf(key)
     if (!ref) return { items: [], threads: 0 }
     const c = commentsAt(ref, time, offset, limit)
+    const item = (x: ReplyView): ReplyItem => ({
+      author: cardOf(x.slot, time),
+      time: x.time,
+      text: publicText(x.text),
+      tie: x.tie === 'family' ? kinWord(ref.slot, x.slot) : null,
+      byAuthor: x.tie === null,
+    })
     return {
       threads: c.threads,
-      items: c.items.map((x) => ({
-        author: cardOf(x.slot, time),
-        time: x.time,
-        text: publicText(x.text),
-        tie: x.tie === 'family' ? kinWord(ref.slot, x.slot) : null,
-        reply: x.reply,
-      })),
+      items: c.items.map((x) => ({ ...item(x), replies: x.replies.map(item) })),
     }
   },
   reactors(

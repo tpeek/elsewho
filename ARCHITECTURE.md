@@ -92,6 +92,20 @@ here, and `engagement.ts` places their reaction, comment or share in one of thos
 visits, usually the first after the post. Asking the other way round, what someone
 has just commented on, would mean building every recent post of all their friends.
 
+A comment can start a conversation. The library (`content/replies.ts`) keeps each
+comment together with what may be answered to it, and what may be answered to
+that, so a conversation is one path down a tree and every line follows from the one
+before. The author, the commenter and friends of the author take turns, each on
+their next visit; it ends when a day and a half passes without one. What people say
+about themselves is checked against the same facts as their posts, at that moment.
+Replies are comments and are counted as such.
+
+Strangers under a viral post answer each other too. There can be tens of thousands
+of them, so nothing is built in advance: of every 81 comments, 55 are on the post
+and 26 are answers, in fixed places, and answer _j_ belongs to number 2*j* or 2*j* + 1
+of the level above. Which comment is where, who answers it, and how many threads
+there are can each be worked out directly.
+
 The page receives a post's _moments_ rather than its counts, and works out the
 numbers for the current time itself. Counters move without asking the engine.
 

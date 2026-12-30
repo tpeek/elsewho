@@ -41,12 +41,17 @@ export interface PostView {
   moments: Moments
 }
 
-export interface CommentItem {
+export interface ReplyItem {
   author: PersonCard
   time: number
   text: string
+  /** What the author of the post would call them: brother, aunt. */
   tie: string | null
-  reply: { time: number; text: string } | null
+  byAuthor: boolean
+}
+export interface CommentItem extends ReplyItem {
+  /** The conversation so far; each line answers the one before. */
+  replies: ReplyItem[]
 }
 
 export interface LifeEvent {
