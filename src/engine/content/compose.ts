@@ -1,5 +1,5 @@
 import { pow } from '../exact';
-import { postsOnDay, postSeed, type PostRef } from '../activity';
+import { postsOnDay, postSeed, turnOf, type PostRef } from '../activity';
 import { Lru } from '../cache';
 import { anniversary, civil, holidayOn, WEEKDAYS, yearsBetween } from '../calendar';
 import { DAY_MS, LAUNCH_DAY } from '../config';
@@ -21,6 +21,7 @@ import { choose, expand, templates, type Resolver, type Template, CLOCK, timely 
 import {
   BIRTHDAY, EMOJI, EVENT, FOOD, FOOD_BY_COUNTRY, HEADLINES, HOLIDAY, KIN_NEWS, LAUGH, LEX, MEME_IMAGES, NEWS, POSTS, SOURCES, TAILS,
 } from './library';
+import { HOBBY_MOMENTS, WORK_MOMENTS } from './moments';
 
 export type Category =
   | 'everyday' | 'complaint' | 'joke' | 'question' | 'food' | 'pets' | 'family' | 'work' | 'exercise' | 'hobby' | 'travel' | 'recommendation'
@@ -34,6 +35,8 @@ export interface PostContent {
   category: Category;
   /** Text with people written as ⟦slot|Name⟧. */
   text: string;
+  /** The library line it was made from, which is how repetition is measured. */
+  line: string;
   mood: Mood;
   /** What replies can refer to: a dish, a pet, a place. */
   subject: string;
@@ -83,6 +86,8 @@ class Context implements Resolver {
   private kinCache: Kin[] | null = null;
   vars: Record<string, string> = {};
   subject = '';
+  /** Which child a line is about: "taller than me now" is not the five-year-old. */
+  ages: [from: number, to: number] = [3, 18];
 
   constructor(readonly life: Life, readonly day: number, hour: number, readonly city: City, readonly r: Rng, readonly p: Personality) {
     this.m = life.member;
@@ -130,10 +135,11 @@ class Context implements Resolver {
       case 'sunny': return w.sky === 'sunny' && h > 7 && h < 20;
       case 'hot': return w.temp >= 32;
       case 'cold': return w.temp <= 3;
+      case 'spring': case 'summer': case 'autumn': case 'winter': return w.season === c;
       case 'partner': return this.together;
       case 'single': return !this.together;
       case 'married': return this.married;
-      case 'kids': return this.kids.some((k) => yearsBetween(k.birth, this.day) < 19);
+      case 'kids': return this.kid(3, 18) !== undefined;
       case 'smallkids': return this.kid(3, 7) !== undefined;
       case 'schoolkids': return this.kid(6, 12) !== undefined;
       case 'teens': return this.kid(13, 18) !== undefined;
@@ -143,6 +149,8 @@ class Context implements Resolver {
       case 'pet': return this.pets.length > 0;
       case 'dog': case 'cat': case 'rabbit': case 'parrot': return this.pets.some((x) => x.species === c);
       case 'job': return jobOn(this.life, this.day) !== null && this.day < this.life.retires;
+      /* Somewhere to go, with other people in it: not self-employed, not a homemaker. */
+      case 'boss': { const j = jobOn(this.life, this.day); return !!j && this.day < this.life.retires && !['home', 'household'].includes(j.place.industry.id); }
       case 'student': return occupationOn(this.life, this.day).title === 'Student';
       case 'retired': return this.day >= this.life.retires;
       case 'promoted': { const j = jobOn(this.life, this.day); return !!j && this.day > j.promotedOn; }
@@ -209,7 +217,7 @@ class Context implements Resolver {
         return r.chance(0.55) ? named : r.chance(0.5) ? `my ${rel}` : named;
       }
       case 'kid': case 'kidage': case 'kidhis': case 'kidhim': {
-        const pick = this.kid(3, 7) ?? this.kid(8, 18) ?? this.kids[0];
+        const pick = this.kid(...this.ages);
         if (!pick) return base === 'kid' ? 'the little one' : base === 'kidage' ? 'six' : 'their';
         const a = yearsBetween(pick.birth, day);
         if (base === 'kidage') return a < 13 ? NUM[a] : String(a);
@@ -226,7 +234,7 @@ class Context implements Resolver {
         return g === 1 ? r.pick(['mum', 'my mother', 'mum']) : g === 0 ? r.pick(['dad', 'my father', 'dad']) : 'my parent';
       }
       case 'sibling': { const k = r.pick(this.kin.filter((x) => x.kind === 'sibling')); return k.member.joined < day ? mention(k.member, k.member.first) : k.member.first; }
-      case 'friend': return r.pick(['my cousin', 'a friend', 'my sister', 'someone at work', 'my neighbour']);
+      case 'friend': return r.pick(['my cousin', 'a friend', 'an old friend', 'my neighbour']);
       case 'pet': case 'dog': case 'cat': case 'rabbit': case 'parrot': case 'petage': {
         const p = this.pets.find((x) => (base === 'pet' || base === 'petage' ? true : x.species === base));
         if (base === 'petage') { const a = p ? Math.max(1, Math.round((day - p.from) / YEAR)) : 3; return NUM[a] ?? String(a); }
@@ -254,7 +262,10 @@ class Context implements Resolver {
       case 'weight': return `${(2.6 + 1.6 * r.f()).toFixed(1)} kilos`;
       default: {
         const list = LEX[base];
-        return list ? r.pick(list) : base;
+        if (!list) return base;
+        // "[veg] and [veg2]" should be two vegetables.
+        const used = this.values.get(name === base ? `${base}2` : base);
+        return r.pick(used === undefined ? list : list.filter((x) => x !== used));
       }
     }
   }
@@ -309,6 +320,13 @@ function compose(ref: PostRef): PostContent {
   let category: Category = 'everyday';
   let pool: readonly Template[] = [];
   let text = '';
+  let line = '';
+  const turn = { who: ref.slot, at: turnOf(ref, m.seat) };
+  const write = (t: Template) => {
+    line = t.source;
+    c.ages = t.need.includes('smallkids') ? [3, 7] : t.need.includes('schoolkids') ? [6, 12] : t.need.includes('teens') ? [13, 18] : [3, 18];
+    text = expand(t.nodes, r, c).replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').replace(/\b([Aa]) (?=8\b|8\d\b|11\b|18\b)/g, '$1n ').trim();
+  };
   let milestone: Milestone | null = null;
   let event: WorldEvent | null = null;
   let mood: Mood | null = null;
@@ -447,7 +465,7 @@ function compose(ref: PostRef): PostContent {
     const famous = c.has('smallkids') || c.has('teens') || c.has('grandkids') || c.together;
     const weights: [Category, number][] = [
       ['everyday', 15],
-      ['hobby', topics.length ? 15 : 0],
+      ['hobby', Math.min(15, 6 * topics.length)],
       ['complaint', 9 * (1.35 - p.optimism) * (1.2 - 0.5 * p.agreeableness)],
       ['joke', 8 * p.humor],
       ['question', 8 * p.curiosity],
@@ -468,18 +486,20 @@ function compose(ref: PostRef): PostContent {
     let u = r.f() * weights.reduce((a, [, w]) => a + w, 0);
     category = weights.find(([, w]) => (u -= w) <= 0)?.[0] ?? 'everyday';
     if (category === 'hobby' || (category === 'exercise' && sporty && r.chance(0.5))) {
-      const t = INTERESTS[category === 'exercise' ? topics.find((x) => INTERESTS[x].group === 'sport')! : r.pick(topics)];
-      text = r.pick(t.moments);
-      for (let k = 0; k < 6 && !timely(text, hour); k++) text = r.pick(t.moments);
-      c.subject = low(t.label);
-      scene = t.scene;
-      category = 'hobby';
+      const mine = category === 'exercise' ? topics.filter((x) => INTERESTS[x].group === 'sport') : topics;
+      const lines = mine.flatMap((x) => templates(HOBBY_MOMENTS[INTERESTS[x].id]));
+      const t = choose(lines, r, c, turn);
+      if (t) {
+        const about = INTERESTS[mine.find((x) => templates(HOBBY_MOMENTS[INTERESTS[x].id]).includes(t))!];
+        write(t);
+        c.subject = low(about.label);
+        scene = about.scene;
+        category = 'hobby';
+      } else category = 'everyday';
     } else if (category === 'work') {
-      const j = jobOn(life, day)!;
-      if (r.chance(0.62)) {
-        text = r.pick(j.place.industry.moments);
-        for (let k = 0; k < 6 && !timely(text, hour); k++) text = r.pick(j.place.industry.moments);
-      }
+      const industry = jobOn(life, day)!.place.industry.id;
+      const t = industry === 'household' || r.chance(0.62) ? choose(templates(WORK_MOMENTS[industry]), r, c, turn) : null;
+      if (t) write(t);
       c.subject = 'work';
       pool = templates(POSTS.work);
     } else {
@@ -488,8 +508,7 @@ function compose(ref: PostRef): PostContent {
   }
 
   if (!text) {
-    const t = choose(pool, r, c) ?? choose(templates(POSTS.everyday), r, c)!;
-    text = expand(t.nodes, r, c).replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').replace(/\b([Aa]) (?=8\b|8\d\b|11\b|18\b)/g, '$1n ').trim();
+    write(choose(pool, r, c, turn) ?? choose(templates(POSTS.everyday), r, c, turn)!);
   }
 
   /* Second beats: storytellers say more, the terse stop here. */
@@ -536,7 +555,7 @@ function compose(ref: PostRef): PostContent {
   text = style(text, c, r, emojiKey || category, mood ?? MOODS[category] ?? 'neutral', languageOf(ref.slot));
 
   return {
-    category, text, mood: mood ?? MOODS[category] ?? 'neutral', subject: c.subject, image, link, milestone, event, city: here, trip: c.trip,
+    category, text, line, mood: mood ?? MOODS[category] ?? 'neutral', subject: c.subject, image, link, milestone, event, city: here, trip: c.trip,
     quality: Math.min(1, 0.15 + 0.35 * r.f() + 0.25 * pow(r.f(), 3) + (image ? 0.12 : 0) + (category === 'news' ? 0.35 : category === 'birthday' ? 0.3 : 0) + 0.1 * p.humor),
   };
 }

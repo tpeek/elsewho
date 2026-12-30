@@ -1,10 +1,9 @@
 import { postsUpTo, postWindow, type PostRef } from './activity';
 import { DAY_MS, LAUNCH_DAY } from './config';
-import { contentOf } from './content/compose';
+import { contentOf, plainText } from './content/compose';
 import { growth, viralPost, viralReach, viralSlots } from './engagement';
 import { postSeed, localDay } from './activity';
 import { eventsIn, intensity, type WorldEvent } from './events';
-import { skeleton } from './feed';
 import { hash3, namespace, within } from './hash';
 import { CITIES, COUNTRIES, ZONES } from './partition';
 
@@ -53,6 +52,9 @@ export function trending(time: number, country: number | null, limit: number): T
   return out.sort((a, b) => b.perHour - a.perHour).filter((t) => !seen.has(t.event.tag) && seen.add(t.event.tag)).slice(0, limit);
 }
 
+/** How a post opens. An event has only a dozen or so lines, so its page may show one again in other words. */
+const opening = (ref: PostRef): string => plainText(contentOf(ref).text).toLowerCase().replace(/[^\p{L} ]/gu, '').split(' ').slice(0, 4).join(' ');
+
 const NS = namespace('topic-sample');
 /** Recent posts about an event, found by sampling its audience. Bounded work. */
 export function postsAbout(event: WorldEvent, time: number, limit: number, budget: number): { refs: PostRef[]; sampled: number } {
@@ -65,8 +67,8 @@ export function postsAbout(event: WorldEvent, time: number, limit: number, budge
     if (!w.total) continue;
     for (let i = 0; i < budget / 3 && refs.length < limit && sampled < budget; i++, sampled++) {
       const ref = w.at(within(hash3(NS, Math.floor(time / 60_000), i, hours), w.total));
-      if (contentOf(ref).event?.id !== event.id || seen.has(skeleton(ref))) continue;
-      seen.add(skeleton(ref));
+      if (contentOf(ref).event?.id !== event.id || seen.has(opening(ref))) continue;
+      seen.add(opening(ref));
       refs.push(ref);
     }
     if (hours > 60) break;

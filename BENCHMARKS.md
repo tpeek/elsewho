@@ -29,13 +29,17 @@ out the worker, which Chromium does not report here.
 
 | File | Compressed |
 | --- | --- |
-| Page | 123 kB |
+| Page | 124 kB |
 | Styles | 7 kB |
-| Engine worker | 135 kB |
+| Engine worker | 187 kB |
 | Font (Latin) | 46 kB |
 
-The benchmark worker (135 kB) and the engine's fallback copy (134 kB) load only
+The benchmark worker (187 kB) and the engine's fallback copy (185 kB) load only
 when needed.
+
+The engine was 137 kB until 30 December 2026, when the library of posts grew. From a
+local server the first post took as long as before: 841 ms with either, medians of
+12 alternating visits. On a real connection the extra 50 kB has to arrive first.
 
 ## The engine on one core
 
@@ -67,6 +71,26 @@ posted and when several times faster than that, but it can write out only about 
 thousand full posts a second. The site never needs to: it writes the few you are
 looking at. The Statistics page keeps the three figures apart: simulated, built,
 and on screen.
+
+## How soon posts repeat
+
+`npm run repetition`, 30 December 2026. "Line" counts two posts made from one line of
+the library, even if the words differ. "Words" counts posts that read the same.
+Captions and memes are left out.
+
+| Share of posts that repeat an earlier one | Line before | Line now | Words before | Words now |
+| --- | --- | --- | --- | --- |
+| 400 posts from the world, about an hour | 40.7% | 20.1% | 3.5% | 1.9% |
+| 400 posts of the home feed | 38.8% | 18.6% | 4.0% | 1.3% |
+| One person who posts most days, last 40 posts | 12.6% | 4.7% | 3.4% | 0.8% |
+| The same person, within 10 posts | 7.6% | 2.1% | 1.9% | 0.4% |
+| One person who posts now and then, last 40 | not measured | 3.1% | 3.2% | 0.5% |
+| The same person, within 10 posts | not measured | 1.2% | 1.6% | 0.2% |
+
+Choosing among more lines costs about 0.1 ms of CPU per post (0.55 before, 0.68
+after, medians of three alternating runs on a quieter machine than the table above).
+Someone who posts rarely costs about 2 ms more the first time they are seen, because
+their posts are counted.
 
 ## Larger worlds
 

@@ -1,5 +1,6 @@
 import { pow } from './exact';
 import { CALIBRATION_YEAR, DAY_MS, HORIZON_DAYS, LAUNCH_DAY, POPULATION, TARGETS } from './config';
+import { Lru } from './cache';
 import { CALENDARS, dayNumber, dayType, liftTable } from './calendar';
 import { bucket, cumulative, hash1, hash2, namespace, permute, unit1, unpermute, hash3 } from './hash';
 import { BLOCK, COUNTRIES, ZONES, blockOf, zoneOfBlock } from './partition';
@@ -426,6 +427,23 @@ export function countOnDay(seat: Seat, e: number): number {
   let c = 0;
   for (let i = 0; i < K; i++) if (permute(key, domain, seat.rank * K + i) < n) c++;
   return c;
+}
+
+const dayLists = new Lru<number, { next: number; days: number[] }>('posting-days', 400);
+
+/**
+ * A number that goes up by about one with each of a person's posts, for taking
+ * turns. For people who post now and then it is exact: every day from joining
+ * to this one is asked once, some three milliseconds, and the days they posted
+ * are kept. For the others, who use about half their tickets, it is the
+ * ticket's number.
+ */
+export function turnOf(ref: PostRef, seat: Seat): number {
+  const { rate, tickets } = TIERS[streamTier(ref.stream)];
+  if (rate > 0.2) return ref.day * tickets + ref.ticket;
+  const known = dayLists.get(ref.slot, () => ({ next: Math.max(0, Math.floor(joinedOn(seat)) - LAUNCH_DAY - 2), days: [] }));
+  for (; known.next <= ref.day; known.next++) if (countOnDay(seat, known.next)) known.days.push(known.next);
+  return known.days.indexOf(ref.day);
 }
 
 /* --------------------------------------------------------- global accounting */

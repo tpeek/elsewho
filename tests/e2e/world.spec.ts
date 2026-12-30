@@ -121,7 +121,8 @@ test('the live feed stays in order when time is hurried', async ({ page }) => {
   await page.getByRole('button', { name: /^1,000×/ }).click();
   for (let round = 0; round < 2; round++) {
     const before = await top();
-    await expect.poll(async () => (await top()) > before).toBe(true);
+    // The feed takes a step every 6 s and skips a post older than the top one, so 12 s is a normal wait, not a slow one.
+    await expect.poll(async () => (await top()) > before, { timeout: 22_000 }).toBe(true);
     const shown = await times.evaluateAll((all) => all.map((x) => (x as HTMLTimeElement).dateTime));
     expect(shown).toEqual([...shown].sort().reverse());
   }

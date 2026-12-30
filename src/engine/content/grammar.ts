@@ -1,4 +1,4 @@
-import type { Rng } from '../hash';
+import { hash2, namespace, permute, type Rng } from '../hash';
 
 /**
  * A tiny template language.
@@ -110,15 +110,45 @@ export function expand(nodes: readonly Node[], r: Rng, ctx: Resolver): string {
 
 export const fits = (t: Template, ctx: Resolver): boolean => t.need.every((c) => ctx.has(c)) && !t.not.some((c) => ctx.has(c));
 
-/** Pick a template whose conditions hold; more specific ones are favoured. */
-export function choose(list: readonly Template[], r: Rng, ctx: Resolver): Template | null {
+/** Conditions that come and go with the hour, the weather or a trip. The others describe a person for months or years. */
+const PASSING = new Set(['morning', 'midday', 'afternoon', 'evening', 'night', 'mon', 'fri', 'weekend', 'rain', 'storm', 'snow', 'fog', 'windy', 'sunny', 'hot', 'cold', 'trip', 'newjob']);
+const passes = (c: string): boolean => PASSING.has(c) || c === 'weekday' || c.startsWith('~');
+const weight = (t: Template): number => t.need.reduce((w, c) => w + (PASSING.has(c) ? 1.2 : c === 'subject' || c === 'known' || passes(c) ? 0.1 : 0.3), 1);
+
+function draw(list: readonly Template[], r: Rng, ctx: Resolver, allowed: (i: number) => boolean): Template | null {
   let total = 0;
   let pick: Template | null = null;
-  for (const t of list) {
-    if (!fits(t, ctx)) continue;
-    const w = 1 + 1.4 * t.need.reduce((n, c) => n + (c === 'subject' || c === 'known' || c.startsWith('~') ? 0.1 : 1), 0);
+  list.forEach((t, i) => {
+    if (!allowed(i) || !fits(t, ctx)) return;
+    const w = weight(t);
     total += w;
     if (r.f() * total < w) pick = t; // weighted reservoir sampling
-  }
+  });
   return pick;
+}
+
+/** Whose post it is and where it falls in the order of everything they could have posted. */
+export interface Turn {
+  who: number;
+  at: number;
+}
+
+const NS_TURN = namespace('line-turn');
+/** How many hands a list is dealt into: about two lines in each, counting one that waits for rain or a Friday as a third. */
+export const handsOf = (list: readonly Template[]): number => Math.max(1, Math.floor(list.reduce((n, t) => n + (t.need.some((c) => PASSING.has(c)) ? 1 / 3 : 1), 0) / 2));
+
+/**
+ * Pick a template whose conditions hold; those about this moment are favoured.
+ *
+ * Given a turn, the lines that suit this person's life are shuffled in an order
+ * of their own and dealt into hands, and each turn plays the next hand. A line
+ * cannot come back until every other hand has had its turn, and nothing has to
+ * be remembered. If nothing in the hand fits the moment, any line that does will.
+ */
+export function choose(list: readonly Template[], r: Rng, ctx: Resolver, turn?: Turn): Template | null {
+  if (!turn) return draw(list, r, ctx, () => true);
+  const mine = list.filter((t) => t.need.every((c) => passes(c) || ctx.has(c)) && !t.not.some((c) => !passes(c) && ctx.has(c)));
+  const hands = handsOf(mine);
+  const key = hash2(NS_TURN, turn.who, mine.length);
+  return (hands > 1 ? draw(mine, r, ctx, (i) => permute(key, mine.length, i) % hands === turn.at % hands) : null) ?? draw(mine, r, ctx, () => true);
 }

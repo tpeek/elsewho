@@ -22,8 +22,8 @@ the same results in different browser engines.
 
 1. **Publish.** The build and workflow are ready. Going public fixes the world:
    after that, changes to people or posts need a new version.
-2. **More writing.** The library is the main limit on believability. See the
-   backlog.
+2. **More writing.** The library has more than doubled, and is still the main limit on
+   believability. See the backlog.
 3. **Longer conversations.** Comment threads that answer each other over several
    turns, and arguments between people with a history.
 

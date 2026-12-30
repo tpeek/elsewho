@@ -1,6 +1,6 @@
 import { log, magnitude } from './exact';
 import { postWindow, type PostRef } from './activity';
-import { contentOf, plainText } from './content/compose';
+import { contentOf } from './content/compose';
 import { countsAt } from './engagement';
 import { hash3, namespace, within } from './hash';
 import { COUNTRIES } from './partition';
@@ -26,10 +26,10 @@ export interface FeedPage {
   covered: number;
 }
 
-/** A rough fingerprint, so a page never shows the same joke twice. */
-export const skeleton = (ref: PostRef): string => {
+/** The library line a post was made from, so a page never shows the same joke twice in other words. */
+export const lineOf = (ref: PostRef): string => {
   const c = contentOf(ref);
-  return plainText(c.text).toLowerCase().replace(/[^\p{L} ]/gu, '').split(' ').slice(0, 4).join(' ') + (c.image?.text?.[0] ?? '');
+  return c.line + (c.image?.text?.[0] ?? '');
 };
 
 /** Up to about one extra point for a post that got people talking. */
@@ -46,14 +46,14 @@ function pick(from: number, to: number, zones: number[] | undefined, tries: numb
   for (let i = 0; i < tries; i++) {
     const ref = w.at(within(hash3(NS, Math.floor(from / 1000), i, salt), w.total));
     const c = contentOf(ref);
-    if (seen.has(skeleton(ref))) continue;
+    if (seen.has(lineOf(ref))) continue;
     drawn.push({ ref, score: c.quality + (c.image && c.image.scene !== 'meme' ? 0.12 : 0) + (c.text.length > 60 ? 0.12 : 0) + (c.category === 'hobby' || c.category === 'work' ? 0.05 : 0) });
   }
   // Working out who answered a post means visiting its author's friends, so
   // only the three best-looking candidates are asked.
   drawn.sort((a, b) => b.score - a.score);
   const best = drawn.slice(0, 3).map((d) => ({ ref: d.ref, score: d.score + answered(d.ref, now) })).sort((a, b) => b.score - a.score)[0]?.ref ?? null;
-  if (best) seen.add(skeleton(best));
+  if (best) seen.add(lineOf(best));
   return { ref: best, total: w.total };
 }
 

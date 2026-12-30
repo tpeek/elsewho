@@ -4,15 +4,15 @@ In priority order: consistency, then believability, then everything else.
 
 ## Known shortcomings
 
-1. **Repetition in posts.** 249 everyday templates, 101 for events and 100-odd for
-   the rest vary a good deal, but after an hour of reading you will recognise some
-   shapes. Add templates to the categories people see most: everyday, work and
-   family.
-2. **Commenting alone doesn't count as being active.** Someone who has only
+1. **Commenting alone doesn't count as being active.** Someone who has only
    commented in the last few minutes can still be shown as away. Presence knows
    about posts and habits only.
-3. **Threads are shallow.** Comments get one reply from the author at most, and
+2. **Threads are shallow.** Comments get one reply from the author at most, and
    replies rarely lead anywhere.
+3. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
+   one in five is built on a line you have already met, though only one in fifty
+   says the same words. `npm run repetition` measures it. The weakest are projects,
+   exercise, family and food; events have barely changed.
 4. **Topic pages find posts by sampling**, so a small national topic can show few
    posts, and they take a moment.
 5. **Name search is a sample.** It reads tens of thousands of people in the right
@@ -41,3 +41,7 @@ In priority order: consistency, then believability, then everything else.
 - Strangers under a viral post repeated each other.
 - A post mentioned a spouse its author did not have.
 - At high speed the live feed could put an older post above a newer one.
+- "Taller than me now" was said of five-year-olds, and newborns counted as children
+  who say things.
+- Hobby and work posts claimed a wife, an age or a colleague their author did not have.
+- One person used the same line again within days; they now go through the others first.

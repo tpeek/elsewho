@@ -94,10 +94,13 @@ numbers for the current time itself. Counters move without asking the engine.
 
 Posts are written by a grammar over a hand-written library (`content/`). Lines
 declare what they need, such as `<rain>` or `<parent>`, and are only offered to
-people and moments that fit. Personality then changes the voice: length,
-punctuation, capitals, emoji, typing errors, laughter by country. Faces and
-scenes are SVG drawn from the same facts: relatives look alike, people age, and a
-photo of a rainy street comes from a day it rained there.
+people and moments that fit. So that nobody repeats themselves, each person's
+lines are shuffled in an order of their own and dealt into hands, and each post
+plays the next hand: a line waits its turn, and nothing has to be remembered.
+Personality then changes the voice: length, punctuation, capitals, emoji, typing
+errors, laughter by country. Faces and scenes are SVG drawn from the same facts:
+relatives look alike, people age, and a photo of a rainy street comes from a day
+it rained there.
 
 ## Changing the number of people
 

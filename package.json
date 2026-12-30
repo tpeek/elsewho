@@ -16,6 +16,7 @@
     "calibrate": "vite-node scripts/calibrate.ts",
     "bench": "vite-node scripts/bench.ts",
     "golden": "vite-node scripts/golden.ts",
+    "repetition": "vite-node scripts/repetition.ts",
     "perf": "node scripts/perf.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
   },

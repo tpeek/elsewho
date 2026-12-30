@@ -32,15 +32,18 @@ such changes and release them together.
 
 ## Writing posts
 
-One line per template in `content/library.ts`; the syntax is in
-`content/grammar.ts`.
+One line per template: hobbies and jobs in `content/moments.ts`, the rest in
+`content/library.ts`. The syntax is in `content/grammar.ts`.
 
 - It should sound like one person on one day: specific, a bit odd, unfinished.
   Not a slogan, not a lesson, no tidy lists of three.
 - Say what the line needs: `<rain,evening>`. Tests catch a line that mentions a
   partner, child or pet its author may not have. Wording tied to an hour, such as
   "tonight" or "can't sleep", is restricted automatically.
-- After adding lines, read a few hundred real posts, not only the templates.
+- Every ending must suit every beginning in the same line. If it doesn't, make two
+  lines.
+- After adding lines, read a few hundred real posts, not only the templates, and
+  run `npm run repetition`.
 
 ## Before you finish
 
@@ -65,7 +68,7 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 | `src/engine/content/` | Grammar, library, voice, comments |
 | `src/engine/visuals/` | Faces and pictures |
 | `src/app/pages/` | One file per area of the site |
-| `scripts/` | Calibration, benchmarks, golden fingerprint |
+| `scripts/` | Calibration, benchmarks, repetition, golden fingerprint |
 
 Do not add paid services, external infrastructure or run-time network requests
 without asking the owner.

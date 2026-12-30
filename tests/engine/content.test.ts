@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { postWindow } from '../../src/engine/activity';
 import { api } from '../../src/engine/api';
 import { contentOf, plainText } from '../../src/engine/content/compose';
-import { templates, type Node } from '../../src/engine/content/grammar';
+import { expand, templates, type Node } from '../../src/engine/content/grammar';
 import * as library from '../../src/engine/content/library';
+import { HOBBY_MOMENTS, WORK_MOMENTS } from '../../src/engine/content/moments';
 import { COMMENTS, AUTHOR_REPLIES } from '../../src/engine/content/replies';
+import { INTERESTS } from '../../src/engine/data/interests';
+import { INDUSTRIES } from '../../src/engine/data/work';
 import { eventById, eventsIn } from '../../src/engine/events';
+import { Rng } from '../../src/engine/hash';
+import { childrenOn } from '../../src/engine/life';
+import { yearsBetween } from '../../src/engine/calendar';
+import { LAUNCH_DAY } from '../../src/engine/config';
 import { sceneSvg, SCENE_NAMES } from '../../src/engine/visuals/scenes';
 import { avatarSvg } from '../../src/engine/visuals/avatar';
 import { portraitOn } from '../../src/engine/visuals/portrait';
@@ -14,7 +21,7 @@ import { ZONES } from '../../src/engine/partition';
 import { DAY, NOW, people } from './helpers';
 
 const slots = (nodes: Node[]): string[] => nodes.flatMap((n) => (typeof n === 'string' ? [] : 'slot' in n ? [n.slot] : n.alt.flatMap(slots)));
-const banks = Object.entries({ ...library, COMMENTS, AUTHOR_REPLIES }).flatMap(([name, bank]) =>
+const banks = Object.entries({ ...library, HOBBY_MOMENTS, WORK_MOMENTS, COMMENTS, AUTHOR_REPLIES }).flatMap(([name, bank]) =>
   Object.entries(bank as Record<string, unknown>).flatMap(([k, v]) => (v && typeof (v as { text?: unknown }).text === 'string' ? templates(v as { text: string }).map((t) => ({ where: `${name}.${k}`, t })) : [])));
 
 /* Regression: a crash when a template mentioned a spouse the author did not have. */
@@ -29,6 +36,41 @@ describe('templates', () => {
       const need = guarded[s.replace(/\d+$/, '').toLowerCase()];
       if (need && s !== 'Spouse2' && s !== 'spouse2') expect(need.some((n) => t.need.includes(n)), `${where}: ${t.source}`).toBe(true);
     }
+  });
+  /* Regression: hobby lines said "my wife has questions" and "I am forty-three" for anyone at all. */
+  it('claim nothing about the author that has not been checked', () => {
+    const family = ['kids', 'smallkids', 'schoolkids', 'teens'];
+    const claims: [RegExp, string[]][] = [
+      [/\b(my|our) (husband|wife|marriage)\b|\bthis marriage\b/i, ['married']],
+      [/\bmy (boyfriend|girlfriend|partner)\b/i, ['partner', 'married']],
+      [/\b(my|our) (son|daughter|kids?|children|toddler|teenager)\b|\bthe (kids|toddler)\b/i, family],
+      [/\b(my|the) grand(children|kids|son|daughter)\b/i, ['grandkids']],
+      [/\b(my|our) (dog|cat)\b|\bthe (dog|cat)(’s)? (and I|is|ate|under)\b/i, ['dog', 'cat', 'pet']],
+      [/\bat work\b|\b(my|the) (boss|manager)\b|\bcolleague\b|\bat the office\b/i, ['boss', 'job', 'newjob', 'longjob', 'promoted']],
+      [/\bmy (brother|sister|niece|nephew)s?\b/i, ['sibling', 'old']],
+      [/\bI(’m| am) (thirteen|\w+teen|(twenty|thirty|forty|fifty|sixty|seventy)(-\w+)?)\b/i, []],
+    ];
+    const plain = (t: (typeof banks)[number]['t'], seed: number) => expand(t.nodes, new Rng(seed), { has: () => true, slot: (x) => `[${x}]` });
+    const wrong = new Set<string>();
+    for (const { where, t } of banks) {
+      // Comments, relatives' news and milestones are written from facts of their own.
+      if (!/^(POSTS|HOBBY_|WORK_|EVENT|HOLIDAY)/.test(where)) continue;
+      for (let i = 0; i < 40; i++) for (const [re, needs] of claims) {
+        const hit = re.exec(plain(t, i * 7919 + 1));
+        if (hit && !needs.some((n) => t.need.includes(n)) && !(where.startsWith('WORK_') && needs.includes('boss'))) wrong.add(`${where} “${hit[0]}”: ${t.source}`);
+      }
+    }
+    expect([...wrong]).toEqual([]);
+  });
+  it('give every hobby and industry enough that anyone could have written', () => {
+    const everyone = (block: { text: string } | undefined, name: string) => {
+      const list = block ? templates(block) : [];
+      expect(list.length, name).toBeGreaterThanOrEqual(7);
+      expect(list.filter((t) => t.need.every((n) => n.startsWith('~')) && !t.not.length).length, name).toBeGreaterThanOrEqual(name === 'parenting' ? 0 : 3);
+    };
+    for (const i of INTERESTS) everyone(HOBBY_MOMENTS[i.id], i.id);
+    for (const i of INDUSTRIES) everyone(WORK_MOMENTS[i.id], i.id);
+    expect([Object.keys(HOBBY_MOMENTS).length, Object.keys(WORK_MOMENTS).length]).toEqual([INTERESTS.length, INDUSTRIES.length]);
   });
   it('have balanced brackets', () => {
     for (const { where, t } of banks) {
@@ -57,6 +99,24 @@ describe('posts', () => {
       if (/rate my lunch/i.test(text)) expect(hour >= 11 && hour < 20, `${hour.toFixed(1)}h: ${text}`).toBe(true);
       expect(text).not.toMatch(/\ba (8|8\d|11|18)\b/i);
     }
+  });
+  /* Regression: "taller than me now" could name the five-year-old. */
+  it('name a child of the right age', () => {
+    const ages: Record<string, [number, number]> = { smallkids: [3, 7], schoolkids: [6, 12], teens: [13, 18], kids: [3, 18] };
+    let checked = 0;
+    for (let i = 0; i < 4000; i++) {
+      const ref = w.at((i * 104_729_001_337) % w.total);
+      const c = contentOf(ref);
+      const stage = Object.keys(ages).find((a) => new RegExp(`^<[^>]*\\b${a}\\b`).test(c.line) && !c.line.includes(`!${a}`));
+      if (!stage || !/\[[Kk]id\]/.test(c.line)) continue;
+      const day = LAUNCH_DAY + ref.day;
+      const text = plainText(c.text).toLowerCase();
+      const named = childrenOn(getMember(ref.slot), day).filter((k) => text.includes(k.first.toLowerCase())).map((k) => yearsBetween(k.birth, day));
+      if (!named.length) continue; // The alternative without the name, or a typo in it.
+      checked++;
+      expect(named.some((a) => a >= ages[stage][0] && a <= ages[stage][1]), `${stage}, aged ${named}: ${c.text}`).toBe(true);
+    }
+    expect(checked).toBeGreaterThan(20);
   });
   it('talk about events about as often as the trend figures claim', () => {
     const measured = posts.filter((p) => p.event).length / posts.length;
