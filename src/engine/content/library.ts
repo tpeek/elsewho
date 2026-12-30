@@ -747,7 +747,7 @@ export const NEWS: Record<string, { text: string }> = {
 {[who]!|[who].} {Born {at dawn|in the middle of a storm|on the hottest night of the year}. I’ll never be bored or rested again.|I had no idea. I had absolutely no idea.}
 `),
   grandchild: b(`
-{I’m a|I’m officially a} {grandparent|grandparent!!}. {[who] arrived this week.|Welcome, little [who].} {I’ve already bought three hats.|I held [whohim] for two hours. They had to ask for [whohim] back.}
+{I’m a|I’m officially a} grandparent{.|!!} {[who] arrived this week.|Welcome, little [who].} {I’ve already bought three hats.|I held [whohim] for two hours. They had to ask for [whohim] back.}
 {[who] is here,|Our [who] has arrived,} {my first|a new} grandchild. {Everything works, including the lungs.|I thought my heart was full before. Silly me.}
 `),
   pet: b(`
@@ -809,7 +809,7 @@ export const BIRTHDAY = {
   kin: b(`
 {Happy birthday|HAPPY BIRTHDAY} to my [rel], [who]! {[whoage] today.|Love you more than you know.|You’re still annoying and I still love you.|Lucky to have you.}
 {It’s [who]’s birthday!|[who] is [whoage] today.} {Best [rel] I could have asked for.|There’s cake. There’s always cake.|Everyone go and embarrass [whohim].}
-{Happy [whoage]th-ish to|Happy birthday to} [who], my [rel]. {Thanks for putting up with me.|I hid your present in the usual place.}
+{Happy [whoage]-ish to|Happy birthday to} [who], my [rel]. {Thanks for putting up with me.|I hid your present in the usual place.}
 `),
   child: b(`
 {[whoage] years ago today|[whoage] years ago} [who] arrived {in a snowstorm|two weeks early|and changed everything}. {Happy birthday, my love.|I still remember the weight of [whohim].|Best thing I ever did.}

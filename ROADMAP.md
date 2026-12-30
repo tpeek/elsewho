@@ -24,8 +24,8 @@ the same results in different browser engines.
    after that, changes to people or posts need a new version.
 2. **More writing.** The library has more than doubled, and is still the main limit on
    believability. See the backlog.
-3. **Longer conversations.** Comment threads that answer each other over several
-   turns, and arguments between people with a history.
+3. **Conversations with a history.** Threads are conversations now, but each one stands
+   alone. Friends could pick up last week's subject, and an argument could last.
 
 ## Later
 
@@ -46,8 +46,10 @@ with these differences:
 
 - **Oxlint instead of ESLint.** It was already here, reads TypeScript and is much faster.
 - **A larger script budget.** The template allows 200 KiB of scripts. Here the world is
-  code, so the page has 400 KiB and the engine 480 KiB, unpacked, within the template's
-  1 MiB in all.
+  code, so the page has 400 KiB and the engine 512 KiB, unpacked, within the template's
+  1 MiB in all. The engine had 480 KiB until conversations were added. About 13 KiB of
+  the new budget is left, so the next large addition to the library needs another answer,
+  such as loading part of it later.
 - **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
   component, and the rule would reorder it by selector.
 - **No code scanning or protected `main` yet.** Both need a public repository or a paid

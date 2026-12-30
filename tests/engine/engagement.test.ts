@@ -36,15 +36,13 @@ describe('reactions and comments', () => {
   it('are made by people who are here at that moment', () => {
     for (const ref of sample) {
       const e = engagementOf(ref)
-      const author = seatOf(ref.slot)
-      for (const x of [...e.reactions, ...e.comments, ...e.shares]) {
+      const said = e.comments.flatMap((c) => c.replies)
+      for (const x of [...e.reactions, ...e.comments, ...said, ...e.shares]) {
         const seat = seatOf(x.slot)
         expect(isOnline(x.slot, seat, x.time)).toBe(true)
         for (const later of [60_000, 1_200_000, DAY])
           expect(lastSeen(x.slot, seat, x.time + later, 0)).toBeGreaterThanOrEqual(x.time)
       }
-      for (const { reply } of e.comments)
-        if (reply !== null) expect(isOnline(ref.slot, author, reply)).toBe(true)
     }
   })
   it('come from strangers who are here at that moment, too', () => {
@@ -54,7 +52,9 @@ describe('reactions and comments', () => {
       const ref = viralPost(zone, sample[0].day, 0)!
       const people = [
         ...reactorsAt(ref, NOW, 0, 40),
-        ...commentsAt(ref, NOW, 0, 40).items.filter((c) => c.tie === 'crowd'),
+        ...commentsAt(ref, NOW, 0, 40)
+          .items.filter((c) => c.tie === 'crowd')
+          .flatMap((c) => [c, ...c.replies]),
       ]
       for (const x of people) {
         all++
@@ -84,9 +84,26 @@ describe('reactions and comments', () => {
       }
       if (c.comments < 100) {
         const thread = commentsAt(ref, NOW, 0, 500).items
-        expect(thread.length + thread.filter((x) => x.reply).length).toBe(c.comments)
+        expect(thread.length + thread.flatMap((x) => x.replies).length).toBe(c.comments)
       }
     }
+  })
+  it('are counted by listing them under a post with a crowd, too', () => {
+    let checked = 0
+    for (const zone of [0, 20, 40, 60, 100])
+      for (const minutes of [5, 20, 45, 90]) {
+        const ref = viralPost(zone, sample[0].day, 0)!
+        const now = ref.time + minutes * 60_000
+        const c = countsAt(ref, now)
+        if (c.comments > 1500) continue
+        const { items, threads } = commentsAt(ref, now, 0, 2000)
+        expect(items).toHaveLength(threads)
+        const lines = items.flatMap((x) => [x, ...x.replies])
+        expect(lines).toHaveLength(c.comments)
+        for (const x of lines) expect(x.time).toBeLessThanOrEqual(now)
+        checked += c.comments
+      }
+    expect(checked).toBeGreaterThan(200)
   })
   it('only ever grow', () => {
     for (const ref of [...sample.slice(0, 20), viralPost(40, ref0().day, 0)!]) {

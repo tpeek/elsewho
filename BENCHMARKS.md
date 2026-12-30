@@ -29,17 +29,20 @@ out the worker, which Chromium does not report here.
 
 | File          | Compressed |
 | ------------- | ---------- |
-| Page          | 124 kB     |
+| Page          | 126 kB     |
 | Styles        | 7 kB       |
-| Engine worker | 187 kB     |
+| Engine worker | 211 kB     |
 | Font (Latin)  | 46 kB      |
 
-The benchmark worker (187 kB) and the engine's fallback copy (185 kB) load only
-when needed.
+The benchmark worker and the engine's fallback copy, about the same size as the
+engine, load only when needed.
 
 The engine was 137 kB until 30 December 2026, when the library of posts grew. From a
 local server the first post took as long as before: 841 ms with either, medians of
 12 alternating visits. On a real connection the extra 50 kB has to arrive first.
+Conversations added another 24 kB the same day: 326 ms to the first post before and
+327 ms after, measured the same way. Working out the conversations makes a post's
+reactions and comments 2 to 3% slower to build.
 
 ## The engine on one core
 

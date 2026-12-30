@@ -42,6 +42,9 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
   "tonight" or "can't sleep", is restricted automatically.
 - Every ending must suit every beginning in the same line. If it doesn't, make two
   lines.
+- Comments are in `content/replies.ts`, with the replies to each below it, marked
+  with `>`. A reply must suit every version of the line it answers. The top of the
+  file explains who can speak; `content/talk.ts` lists the conditions.
 - After adding lines, read a few hundred real posts, not only the templates, and
   run `npm run repetition`.
 
@@ -67,7 +70,7 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 | `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                          |
 | `src/engine/life.ts`                            | Biographies                                             |
 | `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                             |
-| `src/engine/content/`                           | Grammar, library, voice, comments                       |
+| `src/engine/content/`                           | Grammar, library, voice, comments and replies           |
 | `src/engine/visuals/`                           | Faces and pictures                                      |
 | `src/app/pages/`                                | One file per area of the site                           |
 | `scripts/`                                      | Calibration, benchmarks, repetition, golden fingerprint |

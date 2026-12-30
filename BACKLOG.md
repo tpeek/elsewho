@@ -8,8 +8,10 @@ In priority order: consistency, then believability, then everything else.
    fifty of the crowd is shown as away at the moment they reacted or commented,
    nearly always between 2 and 6 in the morning. The crowd grows as fast at night as
    by day; it should slow down.
-2. **Threads are shallow.** Comments get one reply from the author at most, and
-   replies rarely lead anywhere.
+2. **People don't come back to a thread.** A conversation is one line of answers: nobody
+   returns to answer an earlier comment, authors never answer a stranger, and the same
+   few hundred comments go round. Under several viral posts in a row, the general ones
+   ("I read this to the plants") are soon familiar.
 3. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
    one in five is built on a line you have already met, though only one in fifty
    says the same words. `npm run repetition` measures it. The weakest are projects,
@@ -53,3 +55,5 @@ In priority order: consistency, then believability, then everything else.
   320-pixel screen.
 - 95 of 100 people were shown as last seen before the reaction or comment they had just
   made. People now respond while they are here.
+- Comments got one reply at most, always from the author and often beside the point.
+  They now lead to conversations in which each line answers the one before.

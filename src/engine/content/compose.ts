@@ -97,6 +97,8 @@ export interface PostContent {
   image: ImageSpec | null
   link: { title: string; source: string } | null
   milestone: Milestone | null
+  /** The relative whose birthday or news it is. */
+  relative: number | null
   event: WorldEvent | null
   city: City
   trip: Trip | null
@@ -140,6 +142,19 @@ const NUM = [
 export function languageOf(slot: number): string {
   const c = COUNTRIES[CITIES[cityOfBlock(blockOf(slot))].country]
   return c.language
+}
+
+/** Everything a line can ask about someone at a moment: a pet, a boss, rain. */
+export function factsOf(slot: number, time: number): Resolver {
+  const life = getLife(slot)
+  const m = life.member
+  const zone = ZONES[cityOn(life, Math.floor(time / DAY_MS)).zone]
+  const day = Math.floor((time + zone.offset * 3_600_000) / DAY_MS)
+  const city = cityOn(life, day)
+  const here = tripOn(m, day)?.city ?? city
+  const local = (time + ZONES[here.zone].offset * 3_600_000) / DAY_MS
+  const p = personalityOf(slot, m.seat, (day - m.birth) / YEAR)
+  return new Context(life, day, (local - Math.floor(local)) * 24, city, new Rng(0), p)
 }
 
 /* ----------------------------------------------------------------- context */
@@ -637,6 +652,7 @@ function compose(ref: PostRef): PostContent {
       .trim()
   }
   let milestone: Milestone | null = null
+  let relative: number | null = null
   let event: WorldEvent | null = null
   let mood: Mood | null = null
   let scene = ''
@@ -718,6 +734,7 @@ function compose(ref: PostRef): PostContent {
             : kinLabel(k.kind, k.member.gender)
         c.vars.whoage = String(yearsBetween(k.member.birth, day))
         c.subject = k.member.first
+        relative = k.member.slot
         mood = 'love'
       }
     }
@@ -741,6 +758,7 @@ function compose(ref: PostRef): PostContent {
       setWho(k.member.first, k.member.gender, k.member)
       c.vars.rel = kinLabel(k.kind, k.member.gender)
       c.subject = k.member.first
+      relative = k.member.slot
       mood = 'happy'
       emojiKey = 'news'
       break
@@ -997,6 +1015,7 @@ function compose(ref: PostRef): PostContent {
     image,
     link,
     milestone,
+    relative,
     event,
     city: here,
     trip: c.trip,

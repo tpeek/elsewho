@@ -5,7 +5,7 @@ import { contentOf, plainText } from '../../src/engine/content/compose'
 import { expand, templates, type Node } from '../../src/engine/content/grammar'
 import * as library from '../../src/engine/content/library'
 import { HOBBY_MOMENTS, WORK_MOMENTS } from '../../src/engine/content/moments'
-import { COMMENTS, AUTHOR_REPLIES } from '../../src/engine/content/replies'
+import { COMMENTS } from '../../src/engine/content/replies'
 import { INTERESTS } from '../../src/engine/data/interests'
 import { INDUSTRIES } from '../../src/engine/data/work'
 import { eventById, eventsIn } from '../../src/engine/events'
@@ -27,7 +27,6 @@ const banks = Object.entries({
   HOBBY_MOMENTS,
   WORK_MOMENTS,
   COMMENTS,
-  AUTHOR_REPLIES,
 }).flatMap(([name, bank]) =>
   Object.entries(bank as Record<string, unknown>).flatMap(([k, v]) =>
     v && typeof (v as { text?: unknown }).text === 'string'

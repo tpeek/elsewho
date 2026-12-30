@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { compact } from '../../src/app/format'
 
 const number = (s: string | null): number => Number((s ?? '').replace(/[^\d]/g, ''))
 const total = async (page: Page): Promise<number> =>
@@ -80,6 +81,27 @@ test('counts open into the people behind them', async ({ page }) => {
   const n = number(await button.getAttribute('aria-label'))
   await button.click()
   await expect(page.locator('.who .person-row')).toHaveCount(Math.min(n, 12))
+})
+
+test('comments open into conversations, and the numbers add up', async ({ page }) => {
+  await page.goto('/#/trending?at=2026-03-03T12:00:00Z')
+  const post = page.locator('article.post').first()
+  const button = post.locator('.post-counts button', { hasText: 'comments' })
+  await button.click()
+  const thread = post.locator('.thread')
+  const more = thread.getByRole('button', { name: /^Show more comments/ })
+  await more.click()
+  await expect(thread.locator('> .comment')).toHaveCount(15)
+  await expect(thread.locator('.replies .comment').first()).toBeVisible()
+  // Replies count as comments, on the button as on the post.
+  const link = await post.locator('.post-by small a').getAttribute('href')
+  await page.goto(`/${link}`)
+  await expect(more).toBeVisible()
+  await expect(async () => {
+    const shown = await thread.locator('.bubble').count()
+    const left = number(await more.textContent())
+    await expect(button).toHaveText(`${compact(shown + left)}comments`, { timeout: 500 })
+  }).toPass()
 })
 
 test('the time machine takes the whole site into the past and back', async ({ page }) => {
