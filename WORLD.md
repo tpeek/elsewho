@@ -43,7 +43,8 @@ hours, weekends, holidays and seasons, and has grown since 2009.
 | Constant   | about twenty a day |
 
 Most posts get a reaction or two and about a quarter get none, as with most
-things people say. A few each day go very far. Public figures, about whom people
+things people say. Friends respond when they next look in, half of them within about
+four hours. A few posts each day go very far. Public figures, about whom people
 gossip, have audiences of up to millions. They are invented too.
 
 ## What happens in it

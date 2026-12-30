@@ -4,9 +4,10 @@ In priority order: consistency, then believability, then everything else.
 
 ## Known shortcomings
 
-1. **Commenting alone doesn't count as being active.** Someone who has only
-   commented in the last few minutes can still be shown as away. Presence knows
-   about posts and habits only.
+1. **A few strangers respond in their sleep.** Under a viral post, about one in
+   fifty of the crowd is shown as away at the moment they reacted or commented,
+   nearly always between 2 and 6 in the morning. The crowd grows as fast at night as
+   by day; it should slow down.
 2. **Threads are shallow.** Comments get one reply from the author at most, and
    replies rarely lead anywhere.
 3. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
@@ -50,3 +51,5 @@ In priority order: consistency, then believability, then everything else.
 - One person used the same line again within days; they now go through the others first.
 - Buttons without a name on phones, small touch targets, and three pages wider than a
   320-pixel screen.
+- 95 of 100 people were shown as last seen before the reaction or comment they had just
+  made. People now respond while they are here.

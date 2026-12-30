@@ -33,6 +33,7 @@ import {
 import { followersOn, notableOf } from './notables'
 import { BLOCK, COUNTRIES, homeZone, ZONES } from './partition'
 import { personalityOf } from './personality'
+import { nextVisit, visiting } from './presence'
 
 /**
  * Engagement.
@@ -171,9 +172,20 @@ const engagements = new Lru<string, Engagement>('engagement', 1500)
 export const engagementOf = (ref: PostRef): Engagement =>
   engagements.get(`${ref.slot}.${ref.day}.${ref.ticket}`, () => build(ref))
 
-/** Hours until someone responds: most within the day, some much later. */
-const delay = (u: number): number =>
-  Math.min(9 * 24, 0.03 + 1.6 * pow(u / (1 - u + 0.004), 1.15)) * HOUR
+/**
+ * When someone responds: for most, the first time they are here after it
+ * happened; the others get round to it hours or days later. Always during one
+ * of their visits, so nobody reacts while shown as away.
+ */
+function respond(slot: number, after: number, u: number, v: number): number {
+  const later = (u - PROMPT) / (1 - PROMPT)
+  const wait =
+    u < PROMPT
+      ? 0.01 + 0.15 * (u / PROMPT)
+      : Math.min(9 * 24, 0.16 + 1.6 * pow(later / (1 - later + 0.004), 1.15))
+  return nextVisit(slot, seatOf(slot), after + wait * HOUR, v)
+}
+const PROMPT = 0.75
 
 function build(ref: PostRef): Engagement {
   const content = contentOf(ref)
@@ -195,15 +207,30 @@ function build(ref: PostRef): Engagement {
     if (h / 4294967296 < RATES.react * p) {
       reactions.push({
         slot: f.slot,
-        time: ref.time + delay(unit3(NS_REACT, seed, f.slot, 1)),
+        time: respond(
+          f.slot,
+          ref.time,
+          unit3(NS_REACT, seed, f.slot, 1),
+          unit3(NS_REACT, seed, f.slot, 3),
+        ),
         type: reactionFor(content.mood, unit3(NS_REACT, seed, f.slot, 2)),
       })
     }
     if (unit2(NS_COMMENT, seed, f.slot) < Math.min(0.85, RATES.comment * p * talk)) {
-      const time = ref.time + delay(unit3(NS_COMMENT, seed, f.slot, 1))
+      const time = respond(
+        f.slot,
+        ref.time,
+        unit3(NS_COMMENT, seed, f.slot, 1),
+        unit3(NS_COMMENT, seed, f.slot, 3),
+      )
       const reply =
         unit3(NS_REPLY, seed, f.slot, 0) < 0.3 * warm
-          ? time + delay(unit3(NS_REPLY, seed, f.slot, 1)) * 0.6
+          ? respond(
+              ref.slot,
+              time,
+              unit3(NS_REPLY, seed, f.slot, 1),
+              unit3(NS_REPLY, seed, f.slot, 3),
+            )
           : null
       comments.push({ slot: f.slot, time, reply, tie: f.tie })
     }
@@ -211,7 +238,15 @@ function build(ref: PostRef): Engagement {
       unit2(NS_SHARE, seed, f.slot) <
       RATES.share * p * (content.category === 'article' || content.category === 'meme' ? 4 : 1)
     ) {
-      shares.push({ slot: f.slot, time: ref.time + delay(unit3(NS_SHARE, seed, f.slot, 1)) })
+      shares.push({
+        slot: f.slot,
+        time: respond(
+          f.slot,
+          ref.time,
+          unit3(NS_SHARE, seed, f.slot, 1),
+          unit3(NS_SHARE, seed, f.slot, 3),
+        ),
+      })
     }
   }
   const byTime = (a: Act, b: Act) => a.time - b.time
@@ -249,14 +284,32 @@ function audience(ref: PostRef): { start: number; size: number } {
   return { start: c.start * BLOCK, size: c.blocks * BLOCK }
 }
 
-/** The i-th person of a crowd: a member of the same country who had joined by then. */
-export function crowdMember(ref: PostRef, i: number, purpose: number): number {
+/**
+ * The i-th person of a crowd of `size`: a member of the same country who had
+ * joined by then and is here at that moment. Everyone in the crowd has their
+ * own candidates, so nobody is in it twice. In the small hours all of them may
+ * be asleep; then it is the first who had joined.
+ */
+export function crowdMember(
+  ref: PostRef,
+  i: number,
+  size: number,
+  time: number,
+  purpose: number,
+): number {
   const a = audience(ref)
   const key = hash3(NS_CROWD, postSeed(ref), purpose, 0)
-  for (let k = 0; ; k++) {
-    const slot = a.start + permute(key, a.size, (i * 8 + k) % a.size)
-    if (k === 7 || (joinedOn(seatOf(slot)) < LAUNCH_DAY + ref.day && slot !== ref.slot)) return slot
+  const candidates = Math.max(8, Math.min(512, Math.floor(a.size / size)))
+  let asleep = -1
+  let slot = 0
+  for (let k = 0; k < candidates; k++) {
+    slot = a.start + permute(key, a.size, (i * candidates + k) % a.size)
+    const seat = seatOf(slot)
+    if (slot === ref.slot || joinedOn(seat) >= LAUNCH_DAY + ref.day) continue
+    if (visiting(slot, seat, time)) return slot
+    if (asleep < 0) asleep = slot
   }
+  return asleep < 0 ? slot : asleep
 }
 
 export interface Person {
@@ -274,9 +327,10 @@ export function reactorsAt(ref: PostRef, now: number, offset: number, limit: num
   if (e.crowd && out.length < limit) {
     const n = Math.floor(e.crowd.reactions * growth(now - ref.time, e.crowd.tau))
     for (let i = n - 1 - Math.max(0, offset - friends.length); i >= 0 && out.length < limit; i--) {
+      const time = ref.time + inverseGrowth((i + 0.5) / e.crowd.reactions, e.crowd.tau)
       out.push({
-        slot: crowdMember(ref, i, 1),
-        time: ref.time + inverseGrowth((i + 0.5) / e.crowd.reactions, e.crowd.tau),
+        slot: crowdMember(ref, i, e.crowd.reactions, time, 1),
+        time,
         type: reactionFor(mood, unit3(NS_CROWD, postSeed(ref), i, 4)),
       })
     }
@@ -330,12 +384,13 @@ export function commentsAt(
       })
   }
   for (let i = Math.max(0, offset - friends.length); i < crowd && items.length < limit; i++) {
-    const slot = crowdMember(ref, i, 2)
+    const time = ref.time + inverseGrowth((i + 0.5) / e.crowd!.comments, e.crowd!.tau)
+    const slot = crowdMember(ref, i, e.crowd!.comments, time, 2)
     // Strangers go round the whole phrasebook before repeating a line, and
     // must read the same however the thread is paged.
     items.push({
       slot,
-      time: ref.time + inverseGrowth((i + 0.5) / e.crowd!.comments, e.crowd!.tau),
+      time,
       text: commentText(ref, content, slot, 'crowd', i),
       tie: 'crowd',
       reply: null,
