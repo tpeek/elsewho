@@ -134,7 +134,7 @@ export const PostCard = memo(
             <button
               onClick={() => setWho(!who)}
               aria-expanded={who}
-              aria-label={`${full(c.reactions)} reactions. Show who reacted`}
+              aria-label={`${compact(c.reactions)} ${c.reactions === 1 ? 'reaction' : 'reactions'}. Show who reacted`}
             >
               <span className="faces">
                 {top.map((x) => (
@@ -184,10 +184,17 @@ export function ShareButton({
     setDone(true)
     setTimeout(() => setDone(false), 1600)
   }
+  const text = done ? 'Link copied' : label ? 'Share' : count ? compact(count) : ''
+  // What is read out starts with what is shown, so people who speak to their device can say it.
+  const name = done || !text ? text : label ? 'Share: copy link' : `${text} shares. Copy link`
   return (
-    <button className={label ? 'button' : undefined} onClick={copy} aria-label="Copy link">
+    <button
+      className={label ? 'button' : undefined}
+      onClick={copy}
+      aria-label={name || 'Copy link'}
+    >
       <Icon name={done ? 'check' : 'share'} size={17} />
-      {done ? 'Link copied' : label ? 'Share' : count ? compact(count) : ''}
+      {text}
     </button>
   )
 }

@@ -128,4 +128,5 @@ and one in ten above 318.
 ## The same world everywhere
 
 A fingerprint of 127 samples (people, friend lists, posts, faces, pictures, trends
-and totals) is identical in V8 and JavaScriptCore. Firefox has not been tried.
+and totals) is identical in V8 and JavaScriptCore. The browser tests
+pass in Firefox too, but the fingerprint has not been compared there.

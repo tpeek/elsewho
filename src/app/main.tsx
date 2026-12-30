@@ -1,5 +1,4 @@
 import '@fontsource-variable/schibsted-grotesk'
-import './styles.css'
 import { Component, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { About } from './pages/About'

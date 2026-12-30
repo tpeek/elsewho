@@ -1,28 +1,10 @@
 import { expect, test } from '@playwright/test'
-
-const PAGES = [
-  '',
-  'explore',
-  'people',
-  'trending',
-  'map',
-  'stats',
-  'time',
-  'saved',
-  'about',
-  'person/7654321',
-  'person/7654321/about',
-  'person/7654321/friends',
-  'person/7654321/life',
-  'second',
-]
+import { open, PAGES } from '../pages'
 
 for (const half of [0, 1]) {
   test(`no page is wider than the phone (${half + 1} of 2)`, async ({ page }) => {
     for (const path of PAGES.filter((_, i) => i % 2 === half)) {
-      await page.goto(`/#/${path}`)
-      await expect(page.locator('main .card').first()).toBeVisible()
-      await page.waitForTimeout(500)
+      await open(page, path)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
         path || 'home',

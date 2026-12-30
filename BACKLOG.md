@@ -23,13 +23,16 @@ In priority order: consistency, then believability, then everything else.
 
 ## Worth doing
 
-7. Test in Firefox and in real Safari, not only its JavaScript engine.
+7. Test in real Safari on a phone. Firefox and Playwright's WebKit are tested on every
+   change.
 8. Report the worker's memory on the Statistics page where browsers allow it.
 9. Work offline: a service worker would be enough, since nothing is fetched.
 10. Move saved people between devices with a link or file. They are kept in one
     browser now.
 11. Wedding and birthday albums shared by the people who were there.
 12. Unfriending and falling out, with dates, so that friend counts can go down.
+13. Text sizes that follow the browser's default text size. They are in pixels now.
+14. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
 
 ## Fixed, each with a test that would catch it again
 
@@ -45,3 +48,5 @@ In priority order: consistency, then believability, then everything else.
   who say things.
 - Hobby and work posts claimed a wife, an age or a colleague their author did not have.
 - One person used the same line again within days; they now go through the others first.
+- Buttons without a name on phones, small touch targets, and three pages wider than a
+  320-pixel screen.

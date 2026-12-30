@@ -5,12 +5,12 @@ const total = async (page: Page): Promise<number> =>
   number(await page.getByTestId('total-posts').textContent())
 
 /** Fail a test on any uncaught error, and on any request to another host. */
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   page.on('pageerror', (e) => {
     throw e
   })
   page.on('request', (r) => {
-    if (!/^(http:\/\/localhost:4173|data:|blob:)/.test(r.url()))
+    if (![baseURL!, 'data:', 'blob:'].some((from) => r.url().startsWith(from)))
       throw new Error(`Unexpected request to ${r.url()}`)
   })
 })
@@ -42,7 +42,7 @@ test('scrolling keeps only nearby posts in the document', async ({ page }) => {
 test('a link to a person gives everyone the same person', async ({ browser }) => {
   const read = async () => {
     const page = await (await browser.newContext()).newPage()
-    await page.goto('http://localhost:4173/#/person/7654321/friends?at=2024-05-01T12:00:00Z')
+    await page.goto('/#/person/7654321/friends?at=2024-05-01T12:00:00Z')
     await expect(page.locator('.people-grid .person-row').first()).toBeVisible()
     return page.locator('.profile').innerText()
   }
@@ -209,7 +209,7 @@ test('the map opens a city', async ({ page }) => {
     box.x + ((-46.6 + 180) / 360) * box.width,
     box.y + ((74 + 23.5) / 130) * box.height,
   )
-  await expect(page.locator('.topic-head h1')).toHaveText('São Paulo')
+  await expect(page.locator('.topic-head h2')).toHaveText('São Paulo')
 })
 
 test('addresses that lead nowhere say so', async ({ page }) => {

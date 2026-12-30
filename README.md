@@ -18,8 +18,10 @@ countries are real; what happens in them is not.
 
 ## Run it
 
+Use the Node version in `.nvmrc`.
+
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -45,15 +47,26 @@ and `?at=2015-06-01T12:00:00Z` opens a page as it was then.
 
 ## Check it
 
-| Command                         | What it does                                            |
-| ------------------------------- | ------------------------------------------------------- |
-| `npm run check`                 | Types, lint and engine tests                            |
-| `npm run test:e2e`              | Browser tests, desktop and phone, on a production build |
-| `npm run bench`                 | Engine speed outside the browser                        |
-| `npm run build && npm run perf` | Load time, scrolling and memory in Chromium             |
-| `npm run calibrate`             | Posts, reactions and friends against their targets      |
+| Command                         | What it does                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run check`                 | Everything required: types, lint, engine tests with coverage, dependency audit, all browser tests |
+| `npm run lint`                  | Oxlint, Stylelint, HTML validation and Prettier                                                   |
+| `npm run format`                | Apply formatting                                                                                  |
+| `npm test`                      | Engine tests                                                                                      |
+| `npm run test:e2e`              | Chromium, Firefox, WebKit and phone size, on a production build, with a load budget               |
+| `npm run test:a11y`             | Axe on every kind of page at two widths, light and dark, and forced colors                        |
+| `npm run test:visual`           | Advisory screenshots against local baselines                                                      |
+| `npm run bench`                 | Engine speed outside the browser                                                                  |
+| `npm run build && npm run perf` | Load time, scrolling and memory in Chromium                                                       |
+| `npm run calibrate`             | Posts, reactions and friends against their targets                                                |
+| `npm run repetition`            | How soon a reader meets the same line twice                                                       |
 
-Browser tests need Chromium once: `npx playwright install chromium`.
+Browser tests need the browsers once per Playwright version:
+`npx playwright install chromium firefox webkit`. Set `TEST_PORT` if port 48323 is
+taken. For screenshots, run `npm run test:visual -- --update-snapshots` before you
+start and `npm run test:visual` afterwards, on the same machine.
+
+Every pull request runs all of this on GitHub (`.github/workflows/checks.yml`).
 
 ## Publish it
 
@@ -69,4 +82,5 @@ the world is final, because later changes to people or posts break links.
 - [ARCHITECTURE.md](ARCHITECTURE.md): how two billion people fit in a browser
 - [BENCHMARKS.md](BENCHMARKS.md): measurements, and how to repeat them
 - [ROADMAP.md](ROADMAP.md) and [BACKLOG.md](BACKLOG.md): what is done and what is next
+- [ACCESSIBILITY-PLAN.md](ACCESSIBILITY-PLAN.md) and [SECURITY.md](SECURITY.md): what is checked, and what is not yet
 - [AGENTS.md](AGENTS.md): rules for changing the code

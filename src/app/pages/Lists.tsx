@@ -341,6 +341,9 @@ export function Between() {
   const [x, y] = cards.data
   return (
     <div>
+      <h1 className="page-title">
+        {x.name} and {y.name}
+      </h1>
       <Card className="between">
         <div>
           <a href={personHref(x.id)}>

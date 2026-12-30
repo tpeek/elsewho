@@ -1,26 +1,39 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const port = Number(process.env.TEST_PORT || 48323)
+const baseURL = `http://127.0.0.1:${port}`
+const preview = `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`
+
 /** Browser tests run against the production build, served as static files. */
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: 'tests',
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
-  workers: 4,
-  timeout: 30_000,
-  expect: { timeout: 12_000 },
+  workers: process.env.CI ? 2 : 4,
+  timeout: 45_000,
+  expect: { timeout: 15_000 },
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+  use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
-    command: 'npx vite build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: false,
-    timeout: 60_000,
+    // PREVIEW_ROOT serves a finished build from elsewhere, for visual comparisons.
+    command: process.env.PREVIEW_ROOT
+      ? `${preview} --outDir ${process.env.PREVIEW_ROOT}`
+      : `npx vite build && ${preview}`,
+    url: baseURL,
+    timeout: 90_000,
   },
   projects: [
-    {
-      name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } },
-      testIgnore: /mobile/,
-    },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /mobile/ },
+    ...(['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({
+      name: browserName,
+      use: { browserName, viewport: { width: 1360, height: 900 } },
+      testMatch: '**/browser/*.spec.ts',
+      testIgnore: '**/phone.spec.ts',
+    })),
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: '**/browser/phone.spec.ts' },
+    ...[1280, 320].map((width) => ({
+      name: `axe-${width}`,
+      use: { viewport: { width, height: 800 } },
+      testMatch: '**/accessibility/*.spec.ts',
+    })),
   ],
 })

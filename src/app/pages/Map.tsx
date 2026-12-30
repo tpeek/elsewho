@@ -326,7 +326,7 @@ function CityPanel({
           {label && `${label} · `}
           <a href={`#/country/${city.code}`}>{city.country}</a>
         </p>
-        <h1>{city.name}</h1>
+        <h2>{city.name}</h2>
         <p>
           Home to {full(city.people)} people, counting those yet to join. They post about{' '}
           {compact(rate)} times a second right now.

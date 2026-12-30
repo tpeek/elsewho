@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test'
+import { open, PAGES } from '../pages'
+
+test('every page has a heading, a title and no errors', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`)
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', /\S/)
+  await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /\S/)
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /width=device-width/)
+  for (const path of PAGES) {
+    await open(page, path)
+    await expect.soft(page.getByRole('heading', { level: 1 }), path || 'home').toHaveCount(1)
+    await expect.soft(page).toHaveTitle(/\S/)
+  }
+  expect(errors).toEqual([])
+})
+
+test('the first stop of the keyboard can be seen', async ({ page, browserName }) => {
+  await open(page, 'about')
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+  )
+  const target = page.locator(':focus-visible')
+  await expect(target).toBeInViewport()
+  expect(
+    await target.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none'
+    }),
+  ).toBe(true)
+})

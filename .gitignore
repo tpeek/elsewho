@@ -1,7 +1,10 @@
-node_modules
-dist
-test-results
-playwright-report
-*.log
 .DS_Store
-.vitest
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env*
+coverage/
+.visual/
+.vitest/
+*.log
