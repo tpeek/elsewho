@@ -2,6 +2,7 @@
   "name": "elsewho",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "description": "A procedurally generated social network of two billion fictional people.",
   "type": "module",
   "scripts": {
@@ -25,6 +26,7 @@
     "golden": "vite-node scripts/golden.ts",
     "repetition": "vite-node scripts/repetition.ts",
     "perf": "node scripts/perf.mjs",
+    "link-image": "vite-node scripts/link-image.ts",
     "github:setup": "node scripts/github-setup.mjs"
   },
   "dependencies": {

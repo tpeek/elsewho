@@ -60,6 +60,7 @@ and `?at=2015-06-01T12:00:00Z` opens a page as it was then.
 | `npm run build && npm run perf` | Load time, scrolling and memory in Chromium                                                       |
 | `npm run calibrate`             | Posts, reactions and friends against their targets                                                |
 | `npm run repetition`            | How soon a reader meets the same line twice                                                       |
+| `npm run link-image`            | Redraw the picture shown with shared links (needs Chromium)                                       |
 
 Browser tests need the browsers once per Playwright version:
 `npx playwright install chromium firefox webkit`. Set `TEST_PORT` if port 48323 is
@@ -70,11 +71,14 @@ Every pull request runs all of this on GitHub (`.github/workflows/checks.yml`).
 
 ## Publish it
 
-Not published yet. Pushing doesn't publish either: the workflow in
+The site isn't published yet. Pushing doesn't publish it either: the workflow in
 `.github/workflows/pages.yml` runs only when started by hand. When the time comes,
 choose Settings → Pages → Source → GitHub Actions, then run **Publish** from the
 Actions tab. It tests, builds and puts the site on GitHub Pages. Check first that
 the world is final, because later changes to people or posts break links.
+
+Shared links show a title and a picture, which need the site's full address. The
+workflow passes it on; for another host, build with `SITE_URL=https://example.org/`.
 
 ## Read more
 
@@ -84,3 +88,8 @@ the world is final, because later changes to people or posts break links.
 - [ROADMAP.md](ROADMAP.md) and [BACKLOG.md](BACKLOG.md): what is done and what is next
 - [ACCESSIBILITY-PLAN.md](ACCESSIBILITY-PLAN.md) and [SECURITY.md](SECURITY.md): what is checked, and what is not yet
 - [AGENTS.md](AGENTS.md): rules for changing the code
+
+## Licence
+
+[MIT](LICENSE). The typeface, Schibsted Grotesk, comes from its own package under the
+SIL Open Font License 1.1.
