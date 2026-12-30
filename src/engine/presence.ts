@@ -26,7 +26,8 @@ import { COUNTRIES, ZONES } from './partition'
  * Who is online. One rule answers both questions: is this person here right
  * now, and how many people are. Someone is here if their habits say so, or if
  * they posted in the last five minutes; the world total is the sum of the same
- * probabilities and the exact count of those posts.
+ * probabilities and the exact count of those posts. Reactions, comments and
+ * shares need no rule of their own: people make them during these visits.
  */
 const NS = namespace('presence')
 const BUCKET = 600_000
@@ -56,9 +57,10 @@ function lastPost(slot: number, seat: Seat, from: number, to: number): number | 
 }
 
 export const isOnline = (slot: number, seat: Seat, time: number): boolean =>
-  habit(slot, seat, time) || lastPost(slot, seat, time - LINGER, time) !== null
+  visiting(slot, seat, time) || lastPost(slot, seat, time - LINGER, time) !== null
 
-function habit(slot: number, seat: Seat, time: number): boolean {
+/** Whether someone's habits put them here, in visits of ten minutes. */
+export function visiting(slot: number, seat: Seat, time: number): boolean {
   const s = seat.stream
   const b = Math.floor(time / BUCKET)
   return (
@@ -72,9 +74,21 @@ export function lastSeen(slot: number, seat: Seat, time: number, joined: number)
   let seen: number | null = null
   let t = time
   for (let k = 0; k < 2016 && seen === null && t >= joined; k++, t -= BUCKET) {
-    if (habit(slot, seat, t)) seen = k === 0 ? time : (Math.floor(t / BUCKET) + 1) * BUCKET
+    if (visiting(slot, seat, t)) seen = k === 0 ? time : (Math.floor(t / BUCKET) + 1) * BUCKET
   }
   return lastPost(slot, seat, seen ?? Math.max(joined, t), time) ?? seen
+}
+
+/**
+ * The first moment from `time` on that someone is here: `time` itself, or a
+ * point `u` of the way through their next visit. Even silent members come more
+ * than twenty times in the two weeks searched.
+ */
+export function nextVisit(slot: number, seat: Seat, time: number, u: number): number {
+  if (visiting(slot, seat, time)) return time
+  let b = Math.floor(time / BUCKET) + 1
+  for (let k = 1; k < 2016 && !visiting(slot, seat, b * BUCKET); k++) b++
+  return (b + u) * BUCKET
 }
 
 /** Expected number of people online, per zone. */

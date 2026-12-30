@@ -87,6 +87,11 @@ and the few posts that go viral each day also draw a crowd. Its size follows a
 growth curve and its members are indexed the same way as everyone else, so "the
 20,000th person to react" is a real member.
 
+Nobody responds while they are away. `presence.ts` decides when each person is
+here, and `engagement.ts` places their reaction, comment or share in one of those
+visits, usually the first after the post. Asking the other way round, what someone
+has just commented on, would mean building every recent post of all their friends.
+
 The page receives a post's _moments_ rather than its counts, and works out the
 numbers for the current time itself. Counters move without asking the engine.
 
