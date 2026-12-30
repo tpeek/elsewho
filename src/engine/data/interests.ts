@@ -3,11 +3,22 @@
  * scene for photos. What people write about them is in content/moments.ts.
  */
 export interface Interest {
-  id: string;
-  label: string;
-  group: 'sport' | 'outdoors' | 'craft' | 'food' | 'arts' | 'tech' | 'home' | 'mind' | 'travel' | 'games' | 'civic';
-  people: string;
-  scene: string;
+  id: string
+  label: string
+  group:
+    | 'sport'
+    | 'outdoors'
+    | 'craft'
+    | 'food'
+    | 'arts'
+    | 'tech'
+    | 'home'
+    | 'mind'
+    | 'travel'
+    | 'games'
+    | 'civic'
+  people: string
+  scene: string
 }
 
 const RAW = [
@@ -74,10 +85,10 @@ const RAW = [
   'tv|TV series|arts|Series Bingers|cinema',
   'volleyball|Volleyball|sport|Volleyball Crew|beach',
   'tennis|Tennis|sport|Tennis Players|tennis',
-];
+]
 
 export const INTERESTS: Interest[] = RAW.map((row) => {
-  const [id, label, group, people, scene] = row.split('|');
-  return { id, label, group: group as Interest['group'], people, scene };
-});
-export const interestIndex = new Map(INTERESTS.map((x, i) => [x.id, i]));
+  const [id, label, group, people, scene] = row.split('|')
+  return { id, label, group: group as Interest['group'], people, scene }
+})
+export const interestIndex = new Map(INTERESTS.map((x, i) => [x.id, i]))

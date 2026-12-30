@@ -4,19 +4,49 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Elsewho</title>
-    <meta name="description" content="A social network of two billion people who don’t exist. Every person, friendship and post is invented by your browser, and always the same." />
+    <meta
+      name="description"
+      content="A social network of two billion people who don’t exist. Every person, friendship and post is invented by your browser, and always the same."
+    />
     <meta name="theme-color" content="#0d4f4a" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <style>
-      body { margin: 0; background: #e8ece7; font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif; }
-      #boot { display: grid; place-content: center; min-height: 100vh; text-align: center; color: #33504b; padding: 24px; }
-      #boot b { font-size: 34px; letter-spacing: -0.03em; color: #0d4f4a; }
-      @media (prefers-color-scheme: dark) { body { background: #0e1514; } #boot { color: #93a39e; } #boot b { color: #e7eeeb; } }
+      body {
+        margin: 0;
+        background: #e8ece7;
+        font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+      }
+      #boot {
+        display: grid;
+        place-content: center;
+        min-height: 100vh;
+        text-align: center;
+        color: #33504b;
+        padding: 24px;
+      }
+      #boot b {
+        font-size: 34px;
+        letter-spacing: -0.03em;
+        color: #0d4f4a;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0e1514;
+        }
+        #boot {
+          color: #93a39e;
+        }
+        #boot b {
+          color: #e7eeeb;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="root">
-      <div id="boot"><p><b>elsewho</b><br />Waking up two billion people who don’t exist…</p></div>
+      <div id="boot">
+        <p><b>elsewho</b><br />Waking up two billion people who don’t exist…</p>
+      </div>
     </div>
     <noscript>Elsewho invents its whole world in your browser, so it needs JavaScript.</noscript>
     <script type="module" src="/src/app/main.tsx"></script>

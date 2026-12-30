@@ -11,14 +11,14 @@ to a factor of two; CPU time per item is steadier than items per second.
 
 Production build, desktop window. `npm run build && npm run perf`
 
-| What | Result |
-| --- | --- |
-| Page frame visible | 111 ms |
-| First posts visible | 400 ms |
-| The same, page thread slowed 4× | 303 ms and 773 ms |
-| Frame time while scrolling 188,000 px | median 16.7 ms, 95th percentile 16.7 ms |
-| Open a person nobody has opened before | median 53 ms, 95th percentile 120 ms |
-| Page memory: on arrival, after scrolling, after 40 people | 4.3, 7.4 and 9.6 MB |
+| What                                                      | Result                                  |
+| --------------------------------------------------------- | --------------------------------------- |
+| Page frame visible                                        | 111 ms                                  |
+| First posts visible                                       | 400 ms                                  |
+| The same, page thread slowed 4×                           | 303 ms and 773 ms                       |
+| Frame time while scrolling 188,000 px                     | median 16.7 ms, 95th percentile 16.7 ms |
+| Open a person nobody has opened before                    | median 53 ms, 95th percentile 120 ms    |
+| Page memory: on arrival, after scrolling, after 40 people | 4.3, 7.4 and 9.6 MB                     |
 
 Load times are medians of five visits from a local server, so they leave out the
 network. An earlier run the same evening gave 968 ms to the first posts. The
@@ -27,12 +27,12 @@ out the worker, which Chromium does not report here.
 
 ## Download size
 
-| File | Compressed |
-| --- | --- |
-| Page | 124 kB |
-| Styles | 7 kB |
-| Engine worker | 187 kB |
-| Font (Latin) | 46 kB |
+| File          | Compressed |
+| ------------- | ---------- |
+| Page          | 124 kB     |
+| Styles        | 7 kB       |
+| Engine worker | 187 kB     |
+| Font (Latin)  | 46 kB      |
 
 The benchmark worker (187 kB) and the engine's fallback copy (185 kB) load only
 when needed.
@@ -46,23 +46,23 @@ local server the first post took as long as before: 841 ms with either, medians 
 `npm run bench`, outside the browser. The Statistics page runs the same benchmark
 on your own device.
 
-| Making | Per second | CPU time each |
-| --- | --- | --- |
-| Post events (who and when) | 278,000 | 0.0025 ms |
-| Whole posts (text, picture, voice) | 742 | 1.5 ms |
-| Profiles | 1,718 | 0.44 ms |
-| Complete friend lists | 243 | 4.9 ms |
-| Reactions and comments of a post | 247 | 4.3 ms |
-| Portraits | 3,610 | 0.35 ms |
-| Pictures | 5,187 | 0.20 ms |
+| Making                             | Per second | CPU time each |
+| ---------------------------------- | ---------- | ------------- |
+| Post events (who and when)         | 278,000    | 0.0025 ms     |
+| Whole posts (text, picture, voice) | 742        | 1.5 ms        |
+| Profiles                           | 1,718      | 0.44 ms       |
+| Complete friend lists              | 243        | 4.9 ms        |
+| Reactions and comments of a post   | 247        | 4.3 ms        |
+| Portraits                          | 3,610      | 0.35 ms       |
+| Pictures                           | 5,187      | 0.20 ms       |
 
-| Asking | Median | 95th percentile |
-| --- | --- | --- |
-| Count every post since 2009 | 0.19 ms | 0.46 ms |
-| List one second of the world | 0.40 ms | 0.44 ms |
-| Open a profile, nothing cached | 6.6 ms | 18 ms |
-| Open a post with its counts, nothing cached | 4.7 ms | 8.7 ms |
-| Build a page of the feed | 77 ms | 85 ms |
+| Asking                                      | Median  | 95th percentile |
+| ------------------------------------------- | ------- | --------------- |
+| Count every post since 2009                 | 0.19 ms | 0.46 ms         |
+| List one second of the world                | 0.40 ms | 0.44 ms         |
+| Open a profile, nothing cached              | 6.6 ms  | 18 ms           |
+| Open a post with its counts, nothing cached | 4.7 ms  | 8.7 ms          |
+| Build a page of the feed                    | 77 ms   | 85 ms           |
 
 ### What this means
 
@@ -78,14 +78,14 @@ and on screen.
 the library, even if the words differ. "Words" counts posts that read the same.
 Captions and memes are left out.
 
-| Share of posts that repeat an earlier one | Line before | Line now | Words before | Words now |
-| --- | --- | --- | --- | --- |
-| 400 posts from the world, about an hour | 40.7% | 20.1% | 3.5% | 1.9% |
-| 400 posts of the home feed | 38.8% | 18.6% | 4.0% | 1.3% |
-| One person who posts most days, last 40 posts | 12.6% | 4.7% | 3.4% | 0.8% |
-| The same person, within 10 posts | 7.6% | 2.1% | 1.9% | 0.4% |
-| One person who posts now and then, last 40 | not measured | 3.1% | 3.2% | 0.5% |
-| The same person, within 10 posts | not measured | 1.2% | 1.6% | 0.2% |
+| Share of posts that repeat an earlier one     | Line before  | Line now | Words before | Words now |
+| --------------------------------------------- | ------------ | -------- | ------------ | --------- |
+| 400 posts from the world, about an hour       | 40.7%        | 20.1%    | 3.5%         | 1.9%      |
+| 400 posts of the home feed                    | 38.8%        | 18.6%    | 4.0%         | 1.3%      |
+| One person who posts most days, last 40 posts | 12.6%        | 4.7%     | 3.4%         | 0.8%      |
+| The same person, within 10 posts              | 7.6%         | 2.1%     | 1.9%         | 0.4%      |
+| One person who posts now and then, last 40    | not measured | 3.1%     | 3.2%         | 0.5%      |
+| The same person, within 10 posts              | not measured | 1.2%     | 1.6%         | 0.2%      |
 
 Choosing among more lines costs about 0.1 ms of CPU per post (0.55 before, 0.68
 after, medians of three alternating runs on a quieter machine than the table above).
@@ -98,14 +98,14 @@ On 29 December 2026 the engine stopped assuming that people fit in 32 bits. To s
 what that cost, one process alternated between the engine before the change, the
 same world after it, and a world of 8 billion. Medians, on a busy machine:
 
-| | Before | After | At 8 billion |
-| --- | --- | --- | --- |
-| Shuffle one person | 417 ns | 426 ns | 934 ns |
-| Count every post since 2009 | 0.33 ms | 0.32 ms | 0.33 ms |
-| Open a person | 16.2 ms | 13.6 ms | 16.5 ms |
-| Friend list | 9.1 ms | 8.1 ms | 9.6 ms |
-| Open a post | 4.6 ms | 4.1 ms | 4.8 ms |
-| Page of the feed | 95 ms | 87 ms | 103 ms |
+|                             | Before  | After   | At 8 billion |
+| --------------------------- | ------- | ------- | ------------ |
+| Shuffle one person          | 417 ns  | 426 ns  | 934 ns       |
+| Count every post since 2009 | 0.33 ms | 0.32 ms | 0.33 ms      |
+| Open a person               | 16.2 ms | 13.6 ms | 16.5 ms      |
+| Friend list                 | 9.1 ms  | 8.1 ms  | 9.6 ms       |
+| Open a post                 | 4.6 ms  | 4.1 ms  | 4.8 ms       |
+| Page of the feed            | 95 ms   | 87 ms   | 103 ms       |
 
 Differences of around 10% are noise here. The download grew by about 0.5 kB.
 
@@ -113,10 +113,10 @@ Differences of around 10% are noise here. The download grew by about 0.5 kB.
 
 `npm run calibrate`, 2,500 random posts from 2026.
 
-| Per post | Target | Measured |
-| --- | --- | --- |
-| Reactions | 2.5 | 2.44 ± 0.07 |
-| Comments | 0.25 | 0.26 |
+| Per post  | Target | Measured    |
+| --------- | ------ | ----------- |
+| Reactions | 2.5    | 2.44 ± 0.07 |
+| Comments  | 0.25   | 0.26        |
 
 Posts average 40,000 a second over 2026, by exact count (a test checks it). The
 rate at any moment follows the clock: 54,600 a second at 15:00 UTC on 28

@@ -18,6 +18,6 @@ export const PER_POST: { year: number; reactions: number; comments: number; shar
   { year: 2020, reactions: 2.09, comments: 0.235, shares: 0.075 },
   { year: 2022, reactions: 2.3, comments: 0.246, shares: 0.086 },
   { year: 2026, reactions: 2.54, comments: 0.258, shares: 0.1 },
-];
-export const CROWD_PER_POST = { reactions: 0.055, comments: 0.0025, shares: 0.004 };
-export const CALIBRATION_ERROR = 0.05;
+]
+export const CROWD_PER_POST = { reactions: 0.055, comments: 0.0025, shares: 0.004 }
+export const CALIBRATION_ERROR = 0.05

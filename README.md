@@ -45,13 +45,13 @@ and `?at=2015-06-01T12:00:00Z` opens a page as it was then.
 
 ## Check it
 
-| Command | What it does |
-| --- | --- |
-| `npm run check` | Types, lint and engine tests |
-| `npm run test:e2e` | Browser tests, desktop and phone, on a production build |
-| `npm run bench` | Engine speed outside the browser |
-| `npm run build && npm run perf` | Load time, scrolling and memory in Chromium |
-| `npm run calibrate` | Posts, reactions and friends against their targets |
+| Command                         | What it does                                            |
+| ------------------------------- | ------------------------------------------------------- |
+| `npm run check`                 | Types, lint and engine tests                            |
+| `npm run test:e2e`              | Browser tests, desktop and phone, on a production build |
+| `npm run bench`                 | Engine speed outside the browser                        |
+| `npm run build && npm run perf` | Load time, scrolling and memory in Chromium             |
+| `npm run calibrate`             | Posts, reactions and friends against their targets      |
 
 Browser tests need Chromium once: `npx playwright install chromium`.
 

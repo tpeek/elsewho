@@ -58,17 +58,17 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 
 ## Where things are
 
-| Path | Contents |
-| --- | --- |
-| `src/engine/api.ts` | Everything the interface can ask |
-| `src/engine/activity.ts` | The timeline: who posts when, and all counting |
-| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom |
-| `src/engine/life.ts` | Biographies |
-| `src/engine/engagement.ts`, `live.ts` | Reactions, comments, shares |
-| `src/engine/content/` | Grammar, library, voice, comments |
-| `src/engine/visuals/` | Faces and pictures |
-| `src/app/pages/` | One file per area of the site |
-| `scripts/` | Calibration, benchmarks, repetition, golden fingerprint |
+| Path                                            | Contents                                                |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `src/engine/api.ts`                             | Everything the interface can ask                        |
+| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting          |
+| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                          |
+| `src/engine/life.ts`                            | Biographies                                             |
+| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                             |
+| `src/engine/content/`                           | Grammar, library, voice, comments                       |
+| `src/engine/visuals/`                           | Faces and pictures                                      |
+| `src/app/pages/`                                | One file per area of the site                           |
+| `scripts/`                                      | Calibration, benchmarks, repetition, golden fingerprint |
 
 Do not add paid services, external infrastructure or run-time network requests
 without asking the owner.

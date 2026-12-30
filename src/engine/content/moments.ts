@@ -3,7 +3,7 @@
  * in the same syntax as library.ts. These carry a lot of someone's page, so
  * every topic needs several lines that anyone could have written.
  */
-const b = (text: string) => ({ text });
+const b = (text: string) => ({ text })
 
 /** By interest id, see data/interests.ts. */
 export const HOBBY_MOMENTS: Record<string, { text: string }> = {
@@ -644,7 +644,7 @@ Lost {6–0, 6–1|6–1, 6–0}. {That one game, though.|He apologised at the n
 Hit it clean over the fence. {Into a wedding, by the sound of it.|Somebody threw it back with a note.}
 My doubles partner is {seventy-four|sixty-nine}. {I do the running, she does the winning.|He’s got a drop shot that should be illegal.}
 `),
-};
+}
 
 /** By industry id, see data/work.ts. */
 export const WORK_MOMENTS: Record<string, { text: string }> = {
@@ -911,4 +911,4 @@ The good biscuits are in {the box marked “tax”|the steamer}. {Four years. No
 Did {eleven|nine} things today and {not one of them was on the list|wrote them on the list afterwards so I could cross them off}.
 {Ten|Twenty} minutes to myself. {Sat in the parked car. Bliss.|I used it to look at a wall. It was wonderful.}
 `),
-};
+}

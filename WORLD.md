@@ -1,8 +1,7 @@
 # The world
 
 Elsewho opened on 1 March 2009. Exactly two billion people have an account or
-will open one; by the end of 2026, 1.96 billion have, and the last few arrive by
-2036. They live in 687 real cities in 124 real countries. None of them, and none
+will open one; by the end of 2026, 1.96 billion have, and the last few arrive by 2036. They live in 687 real cities in 124 real countries. None of them, and none
 of what they say, is real.
 
 ## Its people
@@ -33,15 +32,15 @@ is no unfriending.
 The world averages 40,000 posts a second in 2026. It rises and falls with waking
 hours, weekends, holidays and seasons, and has grown since 2009.
 
-| Habit | Posts |
-| --- | --- |
-| Silent | never |
-| Rare | a few a year |
-| Occasional | a few a month |
-| Regular | most days |
-| Frequent | a few a day |
-| Heavy | around ten a day |
-| Constant | about twenty a day |
+| Habit      | Posts              |
+| ---------- | ------------------ |
+| Silent     | never              |
+| Rare       | a few a year       |
+| Occasional | a few a month      |
+| Regular    | most days          |
+| Frequent   | a few a day        |
+| Heavy      | around ten a day   |
+| Constant   | about twenty a day |
 
 Most posts get a reaction or two and about a quarter get none, as with most
 things people say. A few each day go very far. Public figures, about whom people

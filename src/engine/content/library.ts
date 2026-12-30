@@ -3,7 +3,7 @@
  * and compose.ts for the conditions and slots. Lines should sound like one
  * particular person on one particular day, never like a slogan.
  */
-const b = (text: string) => ({ text });
+const b = (text: string) => ({ text })
 
 export const POSTS = {
   everyday: b(`
@@ -681,7 +681,7 @@ Someone at the bus stop brought cake for the lady with the blue bag. {It was her
 <warm>{Needed this.|Exactly what I needed.}
 {Put the phone away after this one.|One photo then I just sat there.}
 `),
-};
+}
 
 /** What people write the first time they post after something happens to them. */
 export const NEWS: Record<string, { text: string }> = {
@@ -775,7 +775,7 @@ export const NEWS: Record<string, { text: string }> = {
 {Trying something new:|New obsession:} [name]. {I’m terrible at it. It’s wonderful.|I’ve known about it for a week and it’s my whole personality.|Bank account is nervous.}
 {So I’ve got into|I’ve got really into} [name] {lately|}. {Nobody warned me.|Sorry in advance to everyone I live with.}
 `),
-};
+}
 
 /** Posts about the milestones of close relatives. */
 export const KIN_NEWS: Record<string, { text: string }> = {
@@ -796,7 +796,7 @@ export const KIN_NEWS: Record<string, { text: string }> = {
   job: b(`
 {Proud of my [rel] [who] today.|My [rel] [who] got the job!} {New job, new shoes, same face when nervous.|Drinks on [whohim] from now on.}
 `),
-};
+}
 
 export const BIRTHDAY = {
   own: b(`
@@ -815,7 +815,7 @@ export const BIRTHDAY = {
 {[whoage] years ago today|[whoage] years ago} [who] arrived {in a snowstorm|two weeks early|and changed everything}. {Happy birthday, my love.|I still remember the weight of [whohim].|Best thing I ever did.}
 {Happy birthday|Happy [whoage]} to my [rel] [who]. {You’ll always be small to me.|I’ll stop crying in a minute.|So proud of who you are.}
 `),
-};
+}
 
 /** Holiday posts by holiday id, with a general fallback. */
 export const HOLIDAY: Record<string, { text: string }> = {
@@ -964,7 +964,7 @@ Happy Neighbour Day! {I took a cake next door and came home with a ladder and a 
 {Soup swap|Cake swap} on the stairs. {I gave lentil and got something purple. It’s delicious.|Nobody took mine. Then one lady took all of it.} {Happy Neighbour Day.|}
 {Somebody|One of the neighbours} dragged a piano into the {courtyard|street}. {It’s missing four notes and nobody cares.|I don’t know who. I love them.} Happy Neighbour Day!
 `),
-};
+}
 
 /** Posts about shared fictional events, by event kind. */
 export const EVENT: Record<string, { text: string }> = {
@@ -1094,39 +1094,98 @@ Scale of one to [meme], how’s everyone’s {week|[weekday]}?
 {Best|Best bit of the} [fest] {this year|so far}: {an old couple dancing with nobody watching.|a brass band playing a pop song very seriously.|the little ones on their dads’ shoulders.}
 <grump>[fest] {again|time again}. {Nowhere to park till {Sunday|Monday}.|Went for ten minutes. Stayed four hours. Fine.}
 `),
-};
+}
 
 /** Optional second beats, keyed by post category; '*' fits anywhere. */
 export const TAILS: Record<string, string[]> = {
-  '*': ['Anyway.', 'That’s all.', 'Anyway, how are you all?', 'As you were.', 'Carry on.', 'Not sure why I’m telling you this.', 'Tomorrow will be better.', 'Right. Tea.', 'Mad.', 'Life, eh.', 'Right then.', 'I’ve said it now.', 'Make of that what you will.', 'More on this as it develops.', 'I just wanted someone to know.', 'Back to it.'],
-  complaint: ['Rant over.', 'Thank you for listening.', 'I’ll be fine by Thursday.', 'Honestly.', 'I’m going for a walk.'],
-  food: ['Recipe on request.', 'I’ll be thinking about it all week.', 'Leftovers tomorrow.', 'My stomach has no complaints.'],
+  '*': [
+    'Anyway.',
+    'That’s all.',
+    'Anyway, how are you all?',
+    'As you were.',
+    'Carry on.',
+    'Not sure why I’m telling you this.',
+    'Tomorrow will be better.',
+    'Right. Tea.',
+    'Mad.',
+    'Life, eh.',
+    'Right then.',
+    'I’ve said it now.',
+    'Make of that what you will.',
+    'More on this as it develops.',
+    'I just wanted someone to know.',
+    'Back to it.',
+  ],
+  complaint: [
+    'Rant over.',
+    'Thank you for listening.',
+    'I’ll be fine by Thursday.',
+    'Honestly.',
+    'I’m going for a walk.',
+  ],
+  food: [
+    'Recipe on request.',
+    'I’ll be thinking about it all week.',
+    'Leftovers tomorrow.',
+    'My stomach has no complaints.',
+  ],
   family: ['Love them.', 'Wouldn’t change a thing.', 'Send wine.', 'My lot.'],
   joke: ['I’ll get my coat.', 'Sorry.', 'Not sorry.', 'I’m here all week.'],
   question: ['Thanks in advance!', 'Asking for a friend.', 'Be honest.'],
   reflection: ['Goodnight all.', 'Look after yourselves.'],
-};
+}
 
 export const LEX: Record<string, string[]> = {
-  thing: 'phone,wallet,house key,left shoe,phone charger,tape measure,screwdriver,bus pass,water bottle,bike lock,lunch box,torch,umbrella,reading glasses,library card,other glove,good pen,earphones,travel mug,bicycle pump'.split(','),
-  appliance: 'washing machine,fridge,boiler,dishwasher,kettle,car,fan,microwave,laptop,freezer,toaster,extractor fan,radiator,oven,vacuum cleaner'.split(','),
-  homething: 'fence,back door,leaky tap,shelf,gate,garden light,bathroom tile,doorbell,wobbly chair,letterbox,curtain rail,squeaky stair,kitchen drawer,shower head,window catch,loose floorboard,bathroom light,cat flap'.split(','),
-  oldthing: 'dial-up internet,rewinding tapes with a pencil,phone boxes,the smell of a photocopied worksheet,burning CDs,the ice cream van with the broken tune,those sweets in the paper bags,knocking on a friend’s door to see if they’re in,the big TV that took two people to lift,pencil cases with secret buttons,the noise a modem made,maps you could never fold back,the test card,cassettes with your name on,shops being shut on Sundays,chalk dust,paper bus tickets,posters inside magazines,ringing someone from a box with one coin left,the free toy in the cereal'.split(','),
-  neighbour: 'man downstairs,woman across the road,old man at number 12,neighbour with the loud motorbike,postman,shy teenager next door,woman with the three dogs,man who’s always washing his car,student upstairs,lady from the corner shop,man with the ladder,twins from number 5,old lady with the red coat'.split(','),
-  booktitle: 'The Weight of Small Boats,A History of Tuesday,The Cartographer’s Daughter,Eleven Ways to Leave a Village,The Lighthouse Accountant,Salt in the Clocks,Everyone Here Is Lovely,The Museum of Almost,A Short Walk to the Sea,The Second Beekeeper,What the Ferryman Kept,Nobody’s Orchard,Instructions for Rain,The Quiet Year,My Brother’s Bicycle,Half a Lemon,The Understairs,Letters to a Lighthouse,Twelve Chairs and a Door,The Last Good Umbrella,Winter Arithmetic,The Woman Who Sold Fog'.split(','),
-  showtitle: 'The Long Kitchen,Harbour Nights,Second Cousins,The Allotment,Dead Reckoning Bay,One More Winter,The Understudy,Night Ferry,The Good Room,Platform Nine and a Bit,Mrs Okafor Investigates,Low Tide,The Glassmakers,Three Doors Down,Cold Harbour Road,The Substitute,Small Claims,A Year in Bracken,The Night Desk'.split(','),
-  veg: 'spinach,aubergines,courgettes,tomatoes,kale,peppers,cabbage,okra,carrots,beetroot,green beans,pumpkin,leeks,cauliflower,sweet potatoes,radishes,mushrooms,broccoli,parsnips,cucumbers'.split(','),
-  fruit: 'mango,watermelon,peaches,cherries,papaya,figs,strawberries,plums,melon,persimmon,apricots,grapes,blackberries,guava,lychees,pears,oranges'.split(','),
-};
+  thing:
+    'phone,wallet,house key,left shoe,phone charger,tape measure,screwdriver,bus pass,water bottle,bike lock,lunch box,torch,umbrella,reading glasses,library card,other glove,good pen,earphones,travel mug,bicycle pump'.split(
+      ',',
+    ),
+  appliance:
+    'washing machine,fridge,boiler,dishwasher,kettle,car,fan,microwave,laptop,freezer,toaster,extractor fan,radiator,oven,vacuum cleaner'.split(
+      ',',
+    ),
+  homething:
+    'fence,back door,leaky tap,shelf,gate,garden light,bathroom tile,doorbell,wobbly chair,letterbox,curtain rail,squeaky stair,kitchen drawer,shower head,window catch,loose floorboard,bathroom light,cat flap'.split(
+      ',',
+    ),
+  oldthing:
+    'dial-up internet,rewinding tapes with a pencil,phone boxes,the smell of a photocopied worksheet,burning CDs,the ice cream van with the broken tune,those sweets in the paper bags,knocking on a friend’s door to see if they’re in,the big TV that took two people to lift,pencil cases with secret buttons,the noise a modem made,maps you could never fold back,the test card,cassettes with your name on,shops being shut on Sundays,chalk dust,paper bus tickets,posters inside magazines,ringing someone from a box with one coin left,the free toy in the cereal'.split(
+      ',',
+    ),
+  neighbour:
+    'man downstairs,woman across the road,old man at number 12,neighbour with the loud motorbike,postman,shy teenager next door,woman with the three dogs,man who’s always washing his car,student upstairs,lady from the corner shop,man with the ladder,twins from number 5,old lady with the red coat'.split(
+      ',',
+    ),
+  booktitle:
+    'The Weight of Small Boats,A History of Tuesday,The Cartographer’s Daughter,Eleven Ways to Leave a Village,The Lighthouse Accountant,Salt in the Clocks,Everyone Here Is Lovely,The Museum of Almost,A Short Walk to the Sea,The Second Beekeeper,What the Ferryman Kept,Nobody’s Orchard,Instructions for Rain,The Quiet Year,My Brother’s Bicycle,Half a Lemon,The Understairs,Letters to a Lighthouse,Twelve Chairs and a Door,The Last Good Umbrella,Winter Arithmetic,The Woman Who Sold Fog'.split(
+      ',',
+    ),
+  showtitle:
+    'The Long Kitchen,Harbour Nights,Second Cousins,The Allotment,Dead Reckoning Bay,One More Winter,The Understudy,Night Ferry,The Good Room,Platform Nine and a Bit,Mrs Okafor Investigates,Low Tide,The Glassmakers,Three Doors Down,Cold Harbour Road,The Substitute,Small Claims,A Year in Bracken,The Night Desk'.split(
+      ',',
+    ),
+  veg: 'spinach,aubergines,courgettes,tomatoes,kale,peppers,cabbage,okra,carrots,beetroot,green beans,pumpkin,leeks,cauliflower,sweet potatoes,radishes,mushrooms,broccoli,parsnips,cucumbers'.split(
+    ',',
+  ),
+  fruit:
+    'mango,watermelon,peaches,cherries,papaya,figs,strawberries,plums,melon,persimmon,apricots,grapes,blackberries,guava,lychees,pears,oranges'.split(
+      ',',
+    ),
+}
 
 /** Dishes by language/region so dinner matches the address. */
 export const FOOD: Record<string, string> = {
   any: 'dumplings,lentil soup,fried rice,roast chicken,noodles,tomato soup,flatbread,grilled fish,chicken stew,potato salad,an omelette,pancakes',
-  English: 'mac and cheese,chilli,shepherd’s pie,tacos,burgers,a Sunday roast,pancakes,fish and chips,pot pie,cornbread,lasagne,curry',
-  Spanish: 'tamales,arroz con pollo,empanadas,ceviche,tortilla,pozole,arepas,milanesas,enchiladas,lentejas,churros,mole',
-  Portuguese: 'feijoada,pão de queijo,moqueca,bacalhau,coxinhas,caldo verde,farofa,brigadeiros,picanha',
-  French: 'ratatouille,quiche,boeuf bourguignon,crêpes,onion soup,cassoulet,gratin,tarte tatin,poulet yassa,thieboudienne',
-  German: 'schnitzel,potato pancakes,spätzle,goulash,red cabbage and dumplings,plum cake,lentil stew',
+  English:
+    'mac and cheese,chilli,shepherd’s pie,tacos,burgers,a Sunday roast,pancakes,fish and chips,pot pie,cornbread,lasagne,curry',
+  Spanish:
+    'tamales,arroz con pollo,empanadas,ceviche,tortilla,pozole,arepas,milanesas,enchiladas,lentejas,churros,mole',
+  Portuguese:
+    'feijoada,pão de queijo,moqueca,bacalhau,coxinhas,caldo verde,farofa,brigadeiros,picanha',
+  French:
+    'ratatouille,quiche,boeuf bourguignon,crêpes,onion soup,cassoulet,gratin,tarte tatin,poulet yassa,thieboudienne',
+  German:
+    'schnitzel,potato pancakes,spätzle,goulash,red cabbage and dumplings,plum cake,lentil stew',
   Italian: 'carbonara,risotto,aubergine parmigiana,focaccia,ragù,gnocchi,tiramisù,arancini',
   Dutch: 'stamppot,pea soup,pancakes,bitterballen,mussels,apple tart',
   Polish: 'pierogi,żurek,bigos,potato pancakes,gołąbki,poppy seed cake',
@@ -1137,7 +1196,8 @@ export const FOOD: Record<string, string> = {
   Arabic: 'koshari,mansaf,tagine,couscous,falafel,stuffed vine leaves,kabsa,molokhia,maqluba',
   Persian: 'ghormeh sabzi,fesenjan,tahdig,ash reshteh,zereshk polo',
   Hebrew: 'shakshuka,challah,sabich,kugel,falafel',
-  Hindi: 'biryani,dal makhani,dosa,chole bhature,rajma chawal,parathas,sambar,vada pav,kheer,fish curry',
+  Hindi:
+    'biryani,dal makhani,dosa,chole bhature,rajma chawal,parathas,sambar,vada pav,kheer,fish curry',
   Urdu: 'nihari,biryani,haleem,karahi,seekh kebabs,parathas,kheer',
   Bengali: 'khichuri,hilsa curry,biryani,bhorta,pitha,beef tehari',
   Sinhala: 'kottu,hoppers,kiribath,fish ambul thiyal,dhal curry',
@@ -1149,7 +1209,8 @@ export const FOOD: Record<string, string> = {
   Thai: 'pad kra pao,som tam,green curry,khao soi,tom yum,mango sticky rice',
   Burmese: 'mohinga,tea leaf salad,shan noodles,ohn no khao swè',
   Khmer: 'fish amok,lok lak,num banh chok,kuy teav',
-  Chinese: 'mapo tofu,hotpot,dumplings,zongzi,scallion pancakes,braised pork,beef noodles,tomato and eggs,congee',
+  Chinese:
+    'mapo tofu,hotpot,dumplings,zongzi,scallion pancakes,braised pork,beef noodles,tomato and eggs,congee',
   Japanese: 'ramen,okonomiyaki,curry rice,onigiri,oden,gyoza,nabe,tamagoyaki',
   Korean: 'kimchi stew,tteokbokki,bibimbap,samgyeopsal,japchae,seaweed soup',
   Swedish: 'meatballs,cinnamon buns,pea soup,gravlax',
@@ -1163,21 +1224,63 @@ export const FOOD: Record<string, string> = {
   Swahili: 'ugali and sukuma wiki,pilau,chapati,nyama choma,samaki',
   Amharic: 'doro wat,shiro,injera,kitfo',
   'Haitian Creole': 'griot,soup joumou,diri ak djon djon',
-};
+}
 /** Country-level overrides where the language alone would mislead. */
 export const FOOD_BY_COUNTRY: Record<string, string> = {
-  NG: 'jollof rice,egusi soup,suya,pounded yam,moi moi,pepper soup,puff puff', GH: 'jollof rice,waakye,banku and tilapia,kelewele,red red', ZA: 'bobotie,braai,bunny chow,pap and chakalaka,malva pudding', JM: 'jerk chicken,ackee and saltfish,curry goat,patties',
-  TT: 'doubles,roti,pelau,callaloo', IE: 'stew,soda bread,colcannon,a chicken fillet roll', SG: 'chicken rice,laksa,chilli crab,kaya toast', ZW: 'sadza and stew,braai,mazondo', ZM: 'nshima and fish,ifisashi,vitumbuwa', UG: 'rolex,matoke,luwombo',
-  IN: 'biryani,dal makhani,dosa,chole bhature,rajma chawal,parathas,sambar,vada pav,kheer,fish curry', AO: 'muamba de galinha,calulu,funge', MZ: 'matapa,peri-peri prawns,xima', NZ: 'a hāngī,pavlova,pies,fish and chips', AU: 'a snag on bread,pavlova,meat pies,a parma',
-};
+  NG: 'jollof rice,egusi soup,suya,pounded yam,moi moi,pepper soup,puff puff',
+  GH: 'jollof rice,waakye,banku and tilapia,kelewele,red red',
+  ZA: 'bobotie,braai,bunny chow,pap and chakalaka,malva pudding',
+  JM: 'jerk chicken,ackee and saltfish,curry goat,patties',
+  TT: 'doubles,roti,pelau,callaloo',
+  IE: 'stew,soda bread,colcannon,a chicken fillet roll',
+  SG: 'chicken rice,laksa,chilli crab,kaya toast',
+  ZW: 'sadza and stew,braai,mazondo',
+  ZM: 'nshima and fish,ifisashi,vitumbuwa',
+  UG: 'rolex,matoke,luwombo',
+  IN: 'biryani,dal makhani,dosa,chole bhature,rajma chawal,parathas,sambar,vada pav,kheer,fish curry',
+  AO: 'muamba de galinha,calulu,funge',
+  MZ: 'matapa,peri-peri prawns,xima',
+  NZ: 'a hāngī,pavlova,pies,fish and chips',
+  AU: 'a snag on bread,pavlova,meat pies,a parma',
+}
 
 /** How people write laughter, by language. */
 export const LAUGH: Record<string, string[]> = {
-  Spanish: ['jajaja', 'jaja'], Portuguese: ['kkkk', 'kkkkkk', 'rsrs'], French: ['mdr', 'ptdr', 'haha'], German: ['haha', 'hahaha'], Indonesian: ['wkwkwk', 'wkwk'], Thai: ['555', '5555'], Korean: ['ㅋㅋㅋ', 'ㅎㅎ'], Japanese: ['笑', 'www'], Chinese: ['哈哈', '哈哈哈'],
-  Arabic: ['ههههه', 'هههه'], Russian: ['ахах', '))))'], Ukrainian: ['ахах', '))))'], Vietnamese: ['haha', 'hihi', 'kkk'], Turkish: ['ahahaha', 'jsjsjs'], Greek: ['χαχα', 'haha'], Swedish: ['haha', 'hahaha'], Persian: ['خخخ', 'هاها'], Hebrew: ['חחחח'], Filipino: ['hahaha', 'HAHAHA'], Hindi: ['haha', '😂'], Italian: ['ahah', 'ahahah'],
-};
+  Spanish: ['jajaja', 'jaja'],
+  Portuguese: ['kkkk', 'kkkkkk', 'rsrs'],
+  French: ['mdr', 'ptdr', 'haha'],
+  German: ['haha', 'hahaha'],
+  Indonesian: ['wkwkwk', 'wkwk'],
+  Thai: ['555', '5555'],
+  Korean: ['ㅋㅋㅋ', 'ㅎㅎ'],
+  Japanese: ['笑', 'www'],
+  Chinese: ['哈哈', '哈哈哈'],
+  Arabic: ['ههههه', 'هههه'],
+  Russian: ['ахах', '))))'],
+  Ukrainian: ['ахах', '))))'],
+  Vietnamese: ['haha', 'hihi', 'kkk'],
+  Turkish: ['ahahaha', 'jsjsjs'],
+  Greek: ['χαχα', 'haha'],
+  Swedish: ['haha', 'hahaha'],
+  Persian: ['خخخ', 'هاها'],
+  Hebrew: ['חחחח'],
+  Filipino: ['hahaha', 'HAHAHA'],
+  Hindi: ['haha', '😂'],
+  Italian: ['ahah', 'ahahah'],
+}
 
-export const SOURCES = ['The Meridian Post', 'Daily Lantern', 'Harbour Times', 'Slow Science', 'The Tuesday Review', 'Kettle Weekly', 'The Long Read', 'Everyday Economist', 'Weather & People', 'The Allotment Gazette'];
+export const SOURCES = [
+  'The Meridian Post',
+  'Daily Lantern',
+  'Harbour Times',
+  'Slow Science',
+  'The Tuesday Review',
+  'Kettle Weekly',
+  'The Long Read',
+  'Everyday Economist',
+  'Weather & People',
+  'The Allotment Gazette',
+]
 export const HEADLINES = b(`
 Study: people who {hum while they work|nap at 3pm|talk to their plants|keep lists|own more than nine mugs} are {happier|harder to argue with|slightly taller than they think}
 {Local|[city]} {man|woman|grandmother|teacher} {knits a jumper for a statue|returns a library book after [n2]0 years|finds own lost ring inside a {carrot|fish|loaf}|walks backwards to work for charity}
@@ -1191,21 +1294,61 @@ The case for {doing less|slower trains|longer lunches|boring holidays|writing th
 {Meet the last|Forty years as the only} {typewriter repairer|night baker|lighthouse keeper|travelling projectionist} in [city]
 What we {lose|gain} when we {stop knocking on doors|walk everywhere|eat lunch alone|share a kitchen}
 Inside the {world championship|secret world} of {competitive ploughing|stone skimming|egg decorating|bus spotting|very small gardens}
-`);
+`)
 
 /** [top text, bottom text, picture] */
 export const MEME_IMAGES: [string, string, string][] = [
-  ['me: early night tonight', 'also me, 2:47am:', 'cat'], ['nobody:', 'my dad at every airport:', 'goose'], ['when the food arrives', 'and it’s for the next table', 'dog'], ['“quick call?”', 'three hours later', 'cat'],
-  ['day 1 of the diet', 'day 1, 4pm', 'dog'], ['my last two brain cells', 'at 3pm on a Tuesday', 'goose'], ['me explaining the plot', 'to someone who didn’t ask', 'goose'], ['saves recipe', 'eats toast', 'cat'],
-  ['the group project', 'the group:', 'dog'], ['“we should do this more often”', 'see you in four years', 'cat'], ['mum: we’re leaving in 5 minutes', 'mum, 45 minutes later:', 'goose'], ['one (1) minor inconvenience', 'me:', 'cat'],
-  ['when you wave back', 'and they weren’t waving at you', 'dog'], ['adulthood is just', 'looking for the good scissors', 'cat'], ['my phone at 40%', 'my phone four seconds later', 'dog'], ['told myself I’d be productive', 'reorganised one drawer', 'goose'],
-  ['how I sleep', 'knowing I left it till tomorrow', 'dog'], ['“it’s not that cold”', 'narrator: it was that cold', 'goose'], ['when someone sits next to you', 'on an empty bus', 'cat'], ['plans: cancelled', 'joy: unlimited', 'dog'],
-  ['me: I’m a calm person', 'the printer:', 'cat'], ['the recipe: serves 6', 'me, alone:', 'dog'], ['Sunday, 7pm', 'the feeling:', 'goose'], ['when the wifi drops', 'and you meet your family', 'cat'],
-];
+  ['me: early night tonight', 'also me, 2:47am:', 'cat'],
+  ['nobody:', 'my dad at every airport:', 'goose'],
+  ['when the food arrives', 'and it’s for the next table', 'dog'],
+  ['“quick call?”', 'three hours later', 'cat'],
+  ['day 1 of the diet', 'day 1, 4pm', 'dog'],
+  ['my last two brain cells', 'at 3pm on a Tuesday', 'goose'],
+  ['me explaining the plot', 'to someone who didn’t ask', 'goose'],
+  ['saves recipe', 'eats toast', 'cat'],
+  ['the group project', 'the group:', 'dog'],
+  ['“we should do this more often”', 'see you in four years', 'cat'],
+  ['mum: we’re leaving in 5 minutes', 'mum, 45 minutes later:', 'goose'],
+  ['one (1) minor inconvenience', 'me:', 'cat'],
+  ['when you wave back', 'and they weren’t waving at you', 'dog'],
+  ['adulthood is just', 'looking for the good scissors', 'cat'],
+  ['my phone at 40%', 'my phone four seconds later', 'dog'],
+  ['told myself I’d be productive', 'reorganised one drawer', 'goose'],
+  ['how I sleep', 'knowing I left it till tomorrow', 'dog'],
+  ['“it’s not that cold”', 'narrator: it was that cold', 'goose'],
+  ['when someone sits next to you', 'on an empty bus', 'cat'],
+  ['plans: cancelled', 'joy: unlimited', 'dog'],
+  ['me: I’m a calm person', 'the printer:', 'cat'],
+  ['the recipe: serves 6', 'me, alone:', 'dog'],
+  ['Sunday, 7pm', 'the feeling:', 'goose'],
+  ['when the wifi drops', 'and you meet your family', 'cat'],
+]
 
 export const EMOJI: Record<string, string[]> = {
-  everyday: ['😅', '🙃', '☕', '🫠', '😌', '🤷'], complaint: ['😤', '🙄', '😩', '🤦', '😡'], joke: ['😂', '🤣', '😏', '🥁', '😅'], question: ['🤔', '👀', '🙏', '❓'], food: ['😋', '🍲', '🔥', '🤤', '🍽️', '❤️'],
-  pets: ['🐾', '❤️', '😂', '🥹', '🐶', '🐱'], family: ['❤️', '🥹', '😂', '🥰', '👨‍👩‍👧'], work: ['😮‍💨', '☕', '💪', '🫡', '😴'], exercise: ['💪', '🏃', '🥵', '😮‍💨'], travel: ['✈️', '🌍', '😍', '☀️', '🧳'], recommendation: ['👌', '⭐', '🙌'], nostalgia: ['🥲', '❤️', '😌', '📼'],
-  reflection: ['🌙', '❤️', '😌', '🕯️'], random: ['🤨', '🙃', '👁️', '🐌'], article: ['👇', '👀', '📰'], meme: ['😂', '💀', '😭', '🤣'], local: ['📍', '❤️', '🚧', '👀'], project: ['💪', '🤞', '😅', '🔨'], photo: ['📷', '😍', '✨'], dusk: ['🌅', '😍', '✨', '🧡'], hobby: ['❤️', '🙌', '🤓', '😅'],
-  news: ['🎉', '🥹', '❤️', '🙏', '🥳'], sad: ['💔', '🕯️', '❤️'], birthday: ['🎂', '🥳', '🎉', '❤️', '🎈'], holiday: ['❤️', '✨', '🎉', '🙏'], event: ['👀', '🔥', '😮', '😂'],
-};
+  everyday: ['😅', '🙃', '☕', '🫠', '😌', '🤷'],
+  complaint: ['😤', '🙄', '😩', '🤦', '😡'],
+  joke: ['😂', '🤣', '😏', '🥁', '😅'],
+  question: ['🤔', '👀', '🙏', '❓'],
+  food: ['😋', '🍲', '🔥', '🤤', '🍽️', '❤️'],
+  pets: ['🐾', '❤️', '😂', '🥹', '🐶', '🐱'],
+  family: ['❤️', '🥹', '😂', '🥰', '👨‍👩‍👧'],
+  work: ['😮‍💨', '☕', '💪', '🫡', '😴'],
+  exercise: ['💪', '🏃', '🥵', '😮‍💨'],
+  travel: ['✈️', '🌍', '😍', '☀️', '🧳'],
+  recommendation: ['👌', '⭐', '🙌'],
+  nostalgia: ['🥲', '❤️', '😌', '📼'],
+  reflection: ['🌙', '❤️', '😌', '🕯️'],
+  random: ['🤨', '🙃', '👁️', '🐌'],
+  article: ['👇', '👀', '📰'],
+  meme: ['😂', '💀', '😭', '🤣'],
+  local: ['📍', '❤️', '🚧', '👀'],
+  project: ['💪', '🤞', '😅', '🔨'],
+  photo: ['📷', '😍', '✨'],
+  dusk: ['🌅', '😍', '✨', '🧡'],
+  hobby: ['❤️', '🙌', '🤓', '😅'],
+  news: ['🎉', '🥹', '❤️', '🙏', '🥳'],
+  sad: ['💔', '🕯️', '❤️'],
+  birthday: ['🎂', '🥳', '🎉', '❤️', '🎈'],
+  holiday: ['❤️', '✨', '🎉', '🙏'],
+  event: ['👀', '🔥', '😮', '😂'],
+}

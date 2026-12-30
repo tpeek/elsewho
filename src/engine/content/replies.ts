@@ -3,7 +3,7 @@
  * use it are skipped when a post has none), [a] the author's first name.
  * <known> lines only make sense from someone the author knows.
  */
-const b = (text: string) => ({ text });
+const b = (text: string) => ({ text })
 
 export const COMMENTS: Record<string, { text: string }> = {
   any: b(`
@@ -323,7 +323,7 @@ export const COMMENTS: Record<string, { text: string }> = {
 This had better be {everywhere by tonight|on the news tomorrow}.
 {Nobody|Not one person} at {work|dinner} {understood why I was laughing|gets why this is perfect}.
 `),
-};
+}
 
 export const AUTHOR_REPLIES: Record<string, { text: string }> = {
   any: b(`
@@ -350,4 +350,4 @@ export const AUTHOR_REPLIES: Record<string, { text: string }> = {
 {Come over!|There’s plenty left.|I’ll send you the recipe.}
 {Secret family recipe.|My mum would never forgive me.}
 `),
-};
+}
