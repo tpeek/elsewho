@@ -1,0 +1,9 @@
+package-lock.json
+playwright-report
+test-results
+coverage
+.visual
+dist
+.vitest
+# Written by npm run golden
+tests/engine/golden.json

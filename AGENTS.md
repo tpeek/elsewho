@@ -32,22 +32,27 @@ such changes and release them together.
 
 ## Writing posts
 
-One line per template in `content/library.ts`; the syntax is in
-`content/grammar.ts`.
+One line per template: hobbies and jobs in `content/moments.ts`, the rest in
+`content/library.ts`. The syntax is in `content/grammar.ts`.
 
 - It should sound like one person on one day: specific, a bit odd, unfinished.
   Not a slogan, not a lesson, no tidy lists of three.
 - Say what the line needs: `<rain,evening>`. Tests catch a line that mentions a
   partner, child or pet its author may not have. Wording tied to an hour, such as
   "tonight" or "can't sleep", is restricted automatically.
-- After adding lines, read a few hundred real posts, not only the templates.
+- Every ending must suit every beginning in the same line. If it doesn't, make two
+  lines.
+- After adding lines, read a few hundred real posts, not only the templates, and
+  run `npm run repetition`.
 
 ## Before you finish
 
 ```bash
 npm run check
-npm run test:e2e
 ```
+
+It takes a few minutes and is what a pull request runs. Report anything that failed
+or was skipped.
 
 Look at the page as well, in light and dark and at phone width. When you find an
 inconsistency, first write the test that shows it. Then update BACKLOG.md, and
@@ -55,17 +60,31 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 
 ## Where things are
 
-| Path | Contents |
-| --- | --- |
-| `src/engine/api.ts` | Everything the interface can ask |
-| `src/engine/activity.ts` | The timeline: who posts when, and all counting |
-| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom |
-| `src/engine/life.ts` | Biographies |
-| `src/engine/engagement.ts`, `live.ts` | Reactions, comments, shares |
-| `src/engine/content/` | Grammar, library, voice, comments |
-| `src/engine/visuals/` | Faces and pictures |
-| `src/app/pages/` | One file per area of the site |
-| `scripts/` | Calibration, benchmarks, golden fingerprint |
+| Path                                            | Contents                                                |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `src/engine/api.ts`                             | Everything the interface can ask                        |
+| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting          |
+| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                          |
+| `src/engine/life.ts`                            | Biographies                                             |
+| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                             |
+| `src/engine/content/`                           | Grammar, library, voice, comments                       |
+| `src/engine/visuals/`                           | Faces and pictures                                      |
+| `src/app/pages/`                                | One file per area of the site                           |
+| `scripts/`                                      | Calibration, benchmarks, repetition, golden fingerprint |
+
+## Shared standards
+
+These come from the owner's [web-starter](https://github.com/tpeek/web-starter)
+template. Where Elsewho differs, ROADMAP.md says why.
+
+- Keep keyboard focus visible, motion reducible, contrast legible and touch targets
+  large enough. Add new pages to `tests/pages.ts`, and new states to
+  `tests/accessibility`. Findings that only a person can make go in the log in
+  ACCESSIBILITY-PLAN.md.
+- For design changes, compare screenshots with the unchanged base on the same machine.
+- Pin dependencies to exact versions and workflow actions to verified commit hashes.
+- Keep credentials and private data out of pages, fixtures, traces and logs.
+- Update README.md when a command changes, and record open decisions in ROADMAP.md.
 
 Do not add paid services, external infrastructure or run-time network requests
 without asking the owner.

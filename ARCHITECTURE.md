@@ -24,7 +24,7 @@ cannot disagree.
 
 ## People
 
-People live in a dense *slot* space that mirrors geography:
+People live in a dense _slot_ space that mirrors geography:
 
 ```
 country > time zone > city > block of 64 > role 0 (oldest) to 63 (youngest)
@@ -51,14 +51,14 @@ groups by permutation, and a symmetric test `edge(u, v)` decides each pair. A
 friend list is the union of the layers. Mutual friends are the intersection of
 two lists, and are exact.
 
-Sociability is a *rank* within a time zone instead of a free random number. That
+Sociability is a _rank_ within a time zone instead of a free random number. That
 gives a long-tailed spread of friend counts and makes "the most connected people
 in Brazil" a lookup.
 
 ## Posts
 
 This is the centre of the design (`activity.ts`). Every person belongs to one
-*stream*: a combination of time zone, birth cohort, posting habit and daily
+_stream_: a combination of time zone, birth cohort, posting habit and daily
 rhythm. There are 27,216. For each stream and local day the engine knows how
 many posts there are, `n`, from the calendar, season, weekday and membership.
 
@@ -87,17 +87,20 @@ and the few posts that go viral each day also draw a crowd. Its size follows a
 growth curve and its members are indexed the same way as everyone else, so "the
 20,000th person to react" is a real member.
 
-The page receives a post's *moments* rather than its counts, and works out the
+The page receives a post's _moments_ rather than its counts, and works out the
 numbers for the current time itself. Counters move without asking the engine.
 
 ## Text and pictures
 
 Posts are written by a grammar over a hand-written library (`content/`). Lines
 declare what they need, such as `<rain>` or `<parent>`, and are only offered to
-people and moments that fit. Personality then changes the voice: length,
-punctuation, capitals, emoji, typing errors, laughter by country. Faces and
-scenes are SVG drawn from the same facts: relatives look alike, people age, and a
-photo of a rainy street comes from a day it rained there.
+people and moments that fit. So that nobody repeats themselves, each person's
+lines are shuffled in an order of their own and dealt into hands, and each post
+plays the next hand: a line waits its turn, and nothing has to be remembered.
+Personality then changes the voice: length, punctuation, capitals, emoji, typing
+errors, laughter by country. Faces and scenes are SVG drawn from the same facts:
+relatives look alike, people age, and a photo of a rainy street comes from a day
+it rained there.
 
 ## Changing the number of people
 
@@ -139,17 +142,17 @@ page's thread.
 
 ## Decisions and what they cost
 
-| Decision | Why | Cost |
-| --- | --- | --- |
-| Fixed population, fixed slots | IDs are unique with no bookkeeping | A different population is a different world: every ID leads to someone else |
-| Permutations, not random draws | Both directions agree by construction | Ranges must be planned in advance |
-| Shared timeline by stream | The world and its people cannot disagree | People in a stream share a posting rate; their variety comes from which stream they are in |
-| Families inside a block of 64 | Any member rebuilds the family alone | Relatives start out in the same city |
-| Friendships only within shared groups | Lists cost milliseconds | A few hundred candidate groups per person, not all of humanity |
-| Our own `exp`, `log`, `sin`, `pow` | Browsers round these differently, and one digit could change a friendship | Slightly slower; `Math.exp` and `**` are banned in the engine |
-| Hand-written text library, no AI | Works offline, instant, repeatable, free | Variety has a limit; you will eventually meet a familiar joke |
-| No daylight saving, posts only up to 2045 | Keeps day arithmetic exact | Small departures from reality, listed in WORLD.md |
-| Averages for world reaction totals | Counting them would mean building trillions of posts | These figures are labelled estimates |
+| Decision                                  | Why                                                                       | Cost                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Fixed population, fixed slots             | IDs are unique with no bookkeeping                                        | A different population is a different world: every ID leads to someone else                |
+| Permutations, not random draws            | Both directions agree by construction                                     | Ranges must be planned in advance                                                          |
+| Shared timeline by stream                 | The world and its people cannot disagree                                  | People in a stream share a posting rate; their variety comes from which stream they are in |
+| Families inside a block of 64             | Any member rebuilds the family alone                                      | Relatives start out in the same city                                                       |
+| Friendships only within shared groups     | Lists cost milliseconds                                                   | A few hundred candidate groups per person, not all of humanity                             |
+| Our own `exp`, `log`, `sin`, `pow`        | Browsers round these differently, and one digit could change a friendship | Slightly slower; `Math.exp` and `**` are banned in the engine                              |
+| Hand-written text library, no AI          | Works offline, instant, repeatable, free                                  | Variety has a limit; you will eventually meet a familiar joke                              |
+| No daylight saving, posts only up to 2045 | Keeps day arithmetic exact                                                | Small departures from reality, listed in WORLD.md                                          |
+| Averages for world reaction totals        | Counting them would mean building trillions of posts                      | These figures are labelled estimates                                                       |
 
 ## Performance rules
 

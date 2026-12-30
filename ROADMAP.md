@@ -22,8 +22,8 @@ the same results in different browser engines.
 
 1. **Publish.** The build and workflow are ready. Going public fixes the world:
    after that, changes to people or posts need a new version.
-2. **More writing.** The library is the main limit on believability. See the
-   backlog.
+2. **More writing.** The library has more than doubled, and is still the main limit on
+   believability. See the backlog.
 3. **Longer conversations.** Comment threads that answer each other over several
    turns, and arguments between people with a history.
 
@@ -38,3 +38,17 @@ the same results in different browser engines.
 
 Not started, and not needed. If it is ever added it must stay outside the engine,
 be off by default, never decide a fact, and leave the site complete without it.
+
+## Decisions
+
+Elsewho follows the owner's [web-starter](https://github.com/tpeek/web-starter) template,
+with these differences:
+
+- **Oxlint instead of ESLint.** It was already here, reads TypeScript and is much faster.
+- **A larger script budget.** The template allows 200 KiB of scripts. Here the world is
+  code, so the page has 400 KiB and the engine 480 KiB, unpacked, within the template's
+  1 MiB in all.
+- **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
+  component, and the rule would reorder it by selector.
+- **No code scanning or protected `main` yet.** Both need a public repository or a paid
+  plan. See [SECURITY.md](SECURITY.md).
