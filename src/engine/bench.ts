@@ -60,7 +60,8 @@ export function bench(kind: BenchKind, budgetMs: number, time: number, salt: num
       }).length
     },
   }
-  const f = work[kind]
+  const f = Object.hasOwn(work, kind) ? work[kind] : null
+  if (typeof f !== 'function') throw new Error(`There is no benchmark called ${kind}.`)
   const start = performance.now()
   let made = 0
   while (performance.now() - start < budgetMs) for (let k = 0; k < 16; k++) f(made++)
