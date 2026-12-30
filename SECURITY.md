@@ -1,8 +1,6 @@
 # Security
 
-Once this repository is public,
-[report a vulnerability privately](https://github.com/tpeek/elsewho/security/advisories/new).
-Until then, or if the form is unavailable, contact the repository owner privately.
+[Report a vulnerability privately](https://github.com/tpeek/elsewho/security/advisories/new).
 Omit sensitive data from public issues.
 
 ## What there is to protect
@@ -16,13 +14,15 @@ another host for anything.
 - Every pull request runs the checks, and high or critical npm advisories fail them.
 - Dependabot proposes npm and Actions updates weekly.
 - Workflow actions are pinned to commit hashes and install scripts are not run.
-- CodeQL starts by itself when the repository becomes public. GitHub does not offer it,
-  secret scanning, private reports or a protected `main` to private repositories on the
-  free plan.
+- CodeQL scans the code and the workflows on every pull request, on `main` and weekly.
+- Secret scanning is on, and a push that contains a known kind of key is refused.
+- `main` accepts only pull requests whose `node`, `browser` and `scan` jobs passed, and
+  cannot be force-pushed or deleted. Visual comparisons are advisory. An administrator
+  can still override this.
 
-When the repository becomes public, run `npm run github:setup -- tpeek/elsewho` signed
-in as an administrator, check the settings under Security, and protect `main` with the
-`node`, `browser` and `scan` jobs. Visual comparisons are advisory.
+For a copy of this repository, `npm run github:setup -- owner/name` turns on scanning,
+alerts and private reports. It needs an administrator, and a public repository or a paid
+plan. Protect `main` by hand.
 
 ## Local policy
 
