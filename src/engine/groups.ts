@@ -324,6 +324,7 @@ export interface Hobby {
 }
 
 /** Interests: community topics first, then personal ones. */
+const PARENTING = INTERESTS.findIndex((x) => x.id === 'parenting')
 export function hobbiesOf(slot: number, communities: Community[]): Hobby[] {
   const r = new Rng(hash2(NS_INT, slot, 0))
   const out: Hobby[] = communities.map((c) => ({
@@ -339,7 +340,9 @@ export function hobbiesOf(slot: number, communities: Community[]): Hobby[] {
     out.push({ topic, from, until: r.chance(0.35) ? from + 2 + 14 * r.f() : Infinity })
   }
   const seen = new Set<number>()
-  return out.filter((h) => !seen.has(h.topic) && seen.add(h.topic))
+  return out
+    .filter((h) => !seen.has(h.topic) && seen.add(h.topic))
+    .map((h) => (h.topic === PARENTING ? { ...h, from: Math.max(20, h.from) } : h))
 }
 
 export { CITIES }

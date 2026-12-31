@@ -35,7 +35,17 @@ import { weatherOn, type Weather } from '../weather'
 import type { AvatarSpec } from '../visuals/avatar'
 import { portraitOn } from '../visuals/portrait'
 import type { SceneSpec } from '../visuals/scenes'
-import { choose, expand, templates, type Resolver, type Template, CLOCK, timely } from './grammar'
+import {
+  AGE,
+  choose,
+  CLOCK,
+  expand,
+  GROWN,
+  type Resolver,
+  type Template,
+  templates,
+  timely,
+} from './grammar'
 import {
   BIRTHDAY,
   EMOJI,
@@ -319,6 +329,14 @@ class Context implements Resolver {
         return this.trip !== null
       case 'teen':
         return this.age < 19
+      /* Still at school, and a day when it is open. */
+      case 'pupil':
+        return this.day < this.life.education.schoolEnd
+      case 'term': {
+        const { m, d } = civil(this.day)
+        const holidays = w.season === 'summer' || (m === 12 && d > 19) || (m === 1 && d < 4)
+        return this.has('pupil') && this.has('weekday') && !holidays
+      }
       case 'young':
         return this.age < 32
       case 'old':
@@ -334,7 +352,7 @@ class Context implements Resolver {
       case 'late':
         return this.vars.stage === c
       default:
-        return false
+        return AGE.test(c) && this.age >= parseInt(c)
     }
   }
 
@@ -429,7 +447,7 @@ class Context implements Resolver {
         return this.kin.find((k) => k.kind === 'grandchild')?.member.first ?? 'The little one'
       case 'parent': {
         const own = this.kin.filter((k) => k.kind === 'parent')
-        if (own.length && r.chance(0.35)) {
+        if (own.length && r.chance(0.35) && this.age >= 18) {
           const k = r.pick(own)
           return k.member.joined < day ? mention(k.member, k.member.first) : k.member.first
         }
@@ -490,6 +508,8 @@ class Context implements Resolver {
         const j = jobOn(this.life, day)
         return article(j ? titleOn(j, day) : 'person')
       }
+      case 'athing':
+        return article(this.slot('thing'))
       case 'company':
         return jobOn(this.life, day)?.place.name ?? 'work'
       case 'jobyears': {
@@ -912,10 +932,10 @@ function compose(ref: PostRef): PostContent {
   ) {
     const tail = r.pick(
       ['', ...(TAILS[category] ?? (mood === 'sad' ? [] : TAILS['*']))].filter((x, _, all) =>
-        x === '' ? all.length === 1 : timely(x, hour),
+        x === '' ? all.length === 1 : timely(x, hour) && (c.has('18+') || !GROWN.test(x)),
       ),
     )
-    if (mood !== 'sad' && tail) text = `${text} ${tail}`
+    if (mood !== 'sad' && tail) text += `${/[\p{L}\d]$/u.test(text) ? '.' : ''} ${tail}`
   }
 
   /* Pictures and links. */
@@ -929,7 +949,9 @@ function compose(ref: PostRef): PostContent {
     link = { title: expand(h.nodes, r, c), source: r.pick(SOURCES) }
     c.subject = 'article'
   } else if (category === 'meme') {
-    const [top, bottom, pic] = r.pick(MEME_IMAGES)
+    const [top, bottom, pic] = r.pick(
+      c.has('18+') ? MEME_IMAGES : MEME_IMAGES.filter((x) => !GROWN.test(x.join(' '))),
+    )
     image = {
       scene: 'meme',
       seed: imageSeed,

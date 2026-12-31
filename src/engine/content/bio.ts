@@ -69,31 +69,47 @@ export function bioOn(l: Life, day: number, p: Personality): string {
       ]),
     )
   if (rel.status === 'Married' && r.chance(0.2)) bits.push('Happily outnumbered')
-  if (bits.length < 2 || r.chance(0.3)) {
+  if (bits.length < 2 || r.chance(0.3))
     bits.push(
-      r.pick([
-        'Here for the pictures',
-        'Bad at replying, good at soup',
-        'I read more than I post',
-        'Not as serious as my photo',
-        'Ask me about the fence',
-        'Still figuring out the settings',
-        'Tea first',
-        'Will talk to your dog',
-        'Mostly harmless',
-        'Trying to be outside more',
-        'Opinions borrowed',
-        'If found, return to the nearest bakery',
-        'Quietly winning',
-        'Doing my best, results vary',
-        'Loud laugh, sorry',
-        'Collector of tote bags',
-        p.humor > 0.6 ? 'Funnier in person. Not much funnier.' : 'Keep it kind',
-        age > 55 ? 'Learned this from the grandchildren' : 'Low battery',
-        'No, I don’t play golf',
-      ]),
+      r.pick(
+        age < 18
+          ? [
+              'Hi mum',
+              'Here for the pictures',
+              'Not as serious as my photo',
+              'Posting instead of revising',
+              'Low battery',
+              'Mostly on the bus',
+              'Will talk to your dog',
+              'Ask me about anything except maths',
+              'Loud laugh, sorry',
+              'Probably late',
+              'Shortest in the photo',
+              'I read more than I post',
+            ]
+          : [
+              'Here for the pictures',
+              'Bad at replying, good at soup',
+              'I read more than I post',
+              'Not as serious as my photo',
+              'Ask me about the fence',
+              'Still figuring out the settings',
+              'Tea first',
+              'Will talk to your dog',
+              'Mostly harmless',
+              'Trying to be outside more',
+              'Opinions borrowed',
+              'If found, return to the nearest bakery',
+              'Quietly winning',
+              'Doing my best, results vary',
+              'Loud laugh, sorry',
+              'Collector of tote bags',
+              p.humor > 0.6 ? 'Funnier in person. Not much funnier.' : 'Keep it kind',
+              age > 55 ? 'Learned this from the grandchildren' : 'Low battery',
+              'No, I don’t play golf',
+            ],
+      ),
     )
-  }
   const sep = r.pick(['. ', ' · ', '. ', ' | ', '. '])
   let s = bits.slice(0, 3).join(sep)
   if (sep === '. ') s += '.'

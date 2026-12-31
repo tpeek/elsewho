@@ -42,6 +42,10 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
 - Say what the line needs: `<rain,evening>`. Tests catch a line that mentions a
   partner, child or pet its author may not have. Wording tied to an hour, such as
   "tonight" or "can't sleep", is restricted automatically.
+- Members can be 13. Write `<18+>` or `<35+>` when a line needs a car, a home or a
+  memory that somebody younger can't have. Plain giveaways such as "rent" and "wine"
+  are 18+ without it. `<teen>`, `<pupil>` and, on school days, `<pupil,term>` are the
+  other way round.
 - Every ending must suit every beginning in the same line. If it doesn't, make two
   lines.
 - Comments are in `content/replies.ts`, with the replies to each below it, marked

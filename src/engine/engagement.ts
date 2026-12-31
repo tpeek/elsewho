@@ -21,6 +21,7 @@ import {
   firstSay,
   MAX_CHAIN,
   nextSay,
+  oldEnough,
   postOf,
   words,
   type Cast,
@@ -490,7 +491,9 @@ function strangerThread(post: Post, crowd: Crowd, count: number, n: number): Com
     at.push(j)
   }
   const depth = at.length - 1
-  let say = crowdSay(crowdSayings(post.content)[depth], hash3(NS_CROWD, seed, depth, 20), at[depth])
+  const { topic, general } = crowdSayings(post.content)[depth]
+  const key = hash3(NS_CROWD, seed, depth, 20)
+  let say = crowdSay({ topic, general }, key, at[depth])
   const lines: ReplyView[] = []
   for (let level = 0; level < at.length; level++) {
     const i = crowdIndex(level, at[level])
@@ -498,7 +501,10 @@ function strangerThread(post: Post, crowd: Crowd, count: number, n: number): Com
     const time = post.ref.time + inverseGrowth((i + 0.5) / crowd.comments, crowd.tau)
     const slot = crowdMember(post.ref, i, crowd.comments, time, 2)
     const r = new Rng(hash3(NS_COMMENT, seed, i, 50))
-    if (level) say = crowdAnswer(say, post.content, at.length - 1 - level, r)
+    const suits = (s: Say) => oldEnough(s, slot, time)
+    if (level) say = crowdAnswer(say, post.content, at.length - 1 - level, r, suits)
+    else if (!suits(say))
+      say = crowdSay({ topic: topic.filter(suits), general: general.filter(suits) }, key, at[depth])
     lines.push({ slot, time, tie: 'crowd', text: words(post, say, slot, null, time, r) })
   }
   return { ...lines[0], replies: lines.slice(1) }

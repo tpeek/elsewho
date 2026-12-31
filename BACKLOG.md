@@ -6,8 +6,6 @@ In priority order: consistency, then believability, then everything else.
 
 These change posts, so they would break shared links later.
 
-- **Teenagers say adult things.** Members can join at 13, and one post in fifty is by
-  someone under 18. A 14-year-old was dieting and a 16-year-old had a flatmate.
 - **New writing changes old posts.** Lines could carry the date from which they are used,
   so that the library can grow without a new version of the world. Not tried.
 
@@ -73,3 +71,8 @@ These change posts, so they would break shared links later.
   or workplace on their profile, storms were called after real hurricanes, and a famous
   songwriter was called Dmitry Medvedev. `npm run real-names` looks for more.
 - Two universities in the United States were both the University of Portland.
+- Teenagers posted about their diets, wine, mortgages and flatmates, and remembered dial-up.
+  Lines can now have an age limit, and people at school have lines of their own.
+- “There’s a armchair outside our building.”
+- On a page between phone and desktop width, a profile's name was squeezed to one word a
+  line.

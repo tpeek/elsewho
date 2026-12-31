@@ -61,3 +61,16 @@ test('a shared link has a picture and a title', async ({ page, request }) => {
     await tag('image:height').getAttribute('content'),
   ])
 })
+
+/* Regression: between a phone and a desktop the name had 111 pixels, one word to a line. */
+test('a name has room at every width', async ({ page }) => {
+  await page.goto('/#/person/130652870')
+  const name = page.locator('.hero-name')
+  await expect(name).toBeVisible()
+  for (const width of [340, 561, 640, 780, 1100]) {
+    await page.setViewportSize({ width, height: 800 })
+    const box = (await name.boundingBox())!
+    expect(box.width, `${width} wide`).toBeGreaterThan(190)
+    expect(box.height, `${width} wide`).toBeLessThan(190)
+  }
+})

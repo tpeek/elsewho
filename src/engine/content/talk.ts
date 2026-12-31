@@ -8,7 +8,7 @@ import { cityOn, getLife, hobbiesOn, low, relationOn } from '../life'
 import { COUNTRIES, homeZone } from '../partition'
 import { personalityOf } from '../personality'
 import { applyVoice, factsOf, voiceOf, type PostContent } from './compose'
-import { choose, expand, parseTemplate, type Resolver, type Template } from './grammar'
+import { AGE, choose, expand, parseTemplate, type Resolver, type Template } from './grammar'
 import { EMOJI } from './library'
 import { COMMENTS } from './replies'
 
@@ -243,7 +243,7 @@ class Speaker implements Resolver {
         )
     }
     if (about(post.content, c)) return true
-    if (!FACTS.includes(c) && !c.startsWith('~')) return false
+    if (!FACTS.includes(c) && !c.startsWith('~') && !AGE.test(c)) return false
     return (this.facts ??= factsOf(this.who, this.time)).has(c)
   }
 
@@ -364,9 +364,9 @@ export function nextSay(
 
 const NS_ROUND = namespace('crowd-round')
 
-/** Every condition is about the post, so anyone at all could say it. */
+/** Every condition is about the post, so anyone at all could say it, or anyone of that age. */
 const impersonal = (s: Say, content: PostContent): boolean =>
-  s.need.every((c) => about(content, c)) &&
+  s.need.every((c) => AGE.test(c) || about(content, c)) &&
   s.not.every((c) => (isAbout(c) ? !about(content, c) : RELATIONS.includes(c) && c !== 'near')) &&
   !s.source.includes('[a]')
 const isAbout = (c: string): boolean =>
@@ -418,8 +418,16 @@ export function crowdSay({ topic, general }: CrowdLines, key: number, turn: numb
   return from[permute(round, from.length, at < 2 * both ? Math.floor(at / 2) : at - both)]
 }
 /** One of the answers to a stranger that can itself still get `more` answers. */
-export const crowdAnswer = (said: Say, content: PostContent, more: number, r: Rng): Say =>
-  r.pick(strangersTo(said, content).filter((x) => chain(x, content) >= more))
+export const crowdAnswer = (
+  said: Say,
+  content: PostContent,
+  more: number,
+  r: Rng,
+  suits: (s: Say) => boolean,
+): Say => r.pick(strangersTo(said, content).filter((x) => chain(x, content) >= more && suits(x)))
+/** Whether a stranger is old enough for a line. Most lines suit everybody, and cost nothing. */
+export const oldEnough = (s: Say, slot: number, time: number): boolean =>
+  s.need.every((c) => !AGE.test(c) || factsOf(slot, time).has(c))
 
 /* ------------------------------------------------------------ in own words */
 

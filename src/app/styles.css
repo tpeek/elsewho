@@ -1198,14 +1198,16 @@ a.tag:hover {
 
 .hero-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: 20px;
   padding: 0 24px;
   margin-top: -48px;
 }
 
+/* Too narrow for a name and the buttons side by side: the buttons go below. */
 .hero-name {
-  flex: 1;
+  flex: 1 1 260px;
   min-width: 0;
   padding-bottom: 6px;
   padding-top: 58px;
@@ -2163,6 +2165,7 @@ summary {
   }
 
   .hero-name {
+    flex: none;
     padding-top: 0;
   }
 

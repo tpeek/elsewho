@@ -7,7 +7,7 @@ import { hash2, namespace, permute, type Rng } from '../hash'
  *   [slot]       a lexicon entry or a fact from the context. The same slot
  *                always gives the same value within one post; add a digit
  *                ([food2]) for a different draw
- *   <a,!b>       leading conditions: a must hold, b must not
+ *   <a,!b>       leading conditions: a must hold, b must not; 35+ is an age
  *
  * Templates are plain text in library.ts, one per line, so growing the world
  * is a matter of adding lines.
@@ -36,6 +36,11 @@ export const CLOCK: Record<string, [RegExp, (hour: number) => boolean]> = {
   '~dinner': [/dinner’s ready/, (h) => h >= 16 && h < 23],
   '~lunch': [/\b[Ll]unch\b/, (h) => h >= 11 && h < 20],
 }
+/** An age limit, such as 18+. */
+export const AGE = /^\d+\+$/
+/** Words that belong to a grown-up life. A line containing one is 18+ without having to say so. */
+export const GROWN =
+  /\b(work(ing)?(?! on)|(?<!post )office|(?<!“)boss|colleagues?|in a meeting|mortgage|rent|payday|bills?|bank|wine|beer|pub|drinking|diet|drove(?! me)|driving|pulled over|parking|parallel parked|satnav|my car|flatmates?|in-laws|landlord|adult(s|hood)?)\b/i
 /** Could someone write this at this hour? */
 export const timely = (text: string, hour: number): boolean =>
   Object.values(CLOCK).every(([re, ok]) => !re.test(text) || ok(hour))
@@ -52,6 +57,7 @@ export function parseTemplate(line: string): Template {
   }
   if (src.includes('[s]')) need.push('subject')
   for (const [name, [re]] of Object.entries(CLOCK)) if (re.test(src)) need.push(name)
+  if (GROWN.test(src) && !need.some((c) => AGE.test(c))) need.push('18+')
   let i = 0
   const seq = (stop: string): Node[] => {
     const nodes: Node[] = []
@@ -141,13 +147,15 @@ const PASSING = new Set([
   'trip',
   'newjob',
 ])
-const passes = (c: string): boolean => PASSING.has(c) || c === 'weekday' || c.startsWith('~')
-const weight = (t: Template): number =>
-  t.need.reduce(
-    (w, c) =>
-      w + (PASSING.has(c) ? 1.2 : c === 'subject' || c === 'known' || passes(c) ? 0.1 : 0.3),
-    1,
-  )
+const passes = (c: string): boolean =>
+  PASSING.has(c) || c === 'weekday' || c === 'term' || c.startsWith('~')
+/** Passing conditions make a line likely while they last, and so does being at school. */
+const pull = (c: string): number => {
+  if (AGE.test(c)) return 0
+  if (PASSING.has(c) || c === 'teen' || c === 'pupil') return 1.2
+  return c === 'subject' || c === 'known' || passes(c) ? 0.1 : 0.3
+}
+const weight = (t: Template): number => t.need.reduce((w, c) => w + pull(c), 1)
 
 function draw<T extends Template>(
   list: readonly T[],

@@ -172,7 +172,7 @@ Showed this to everyone here. Big hit.
 > a: {Is it though?|You’re an optimist.}
 >> c: {It’s nearer than it was.|I’ve checked. It’s still coming.}
 Well, at least you’ve got your health.
-> a: {My knee says otherwise.|I sneezed when I read that.}
+> a: <18+>{My knee says otherwise.|I sneezed when I read that.}
 >> c: {I take it back.|Most of it, then.}
 {Story of my life.|My whole week in one post.}
 > a: {I’m sorry to hear it.|We should talk.}
@@ -221,8 +221,8 @@ Could be worse.
 > a: {I’ll tell you in private.|I’m better than that. (Ask me privately.)}
 >> c: {My messages are open.|Messaging you now.}
 > x: I’ve got a list.
->> cx: Is my bank on it?
->>> x: {Twice.|Everybody’s bank is on it.}
+>> cx: Is my dentist on it?
+>>> x: {Twice.|Everybody’s dentist is on it.}
 <known>{Breathe.|Deep breaths, [a].} {In through the nose.|}
 > a: {I AM breathing.|I’ve been breathing all day.}
 >> c: {Slower.|I can hear it from here.}
@@ -376,7 +376,7 @@ Ask a taxi driver. They know everything.
 >> c: {I was here before you.|I’ll share. Half.}
 <known,!near>{I can smell it from here.|You’re making this when I visit.}
 > a: {Then visit.|When, though?}
->> c: {I’m looking at trains.|As soon as somebody lends me a car.}
+>> c: <18+>{I’m looking at trains.|As soon as somebody lends me a car.}
 <cooked>{RECIPE.|Recipe please!|Recipe or it didn’t happen.}
 > a: {There isn’t one. You just keep tasting.|It’s “some of this, some of that.”}
 >> c: {I need grams.|That’s not a recipe.}
@@ -577,7 +577,7 @@ Put that on your CV.
 > a: {I had to lie down after.|You didn’t see the end of it.}
 >> c: {That’s part of it.|Lying down counts.}
 {Proud of you.|Keep going!}
-> a: {My legs have asked me to stop.|My knees would like a word.}
+> a: <18+>{My legs have asked me to stop.|My knees would like a word.}
 >> c: {Don’t let them vote.|Never negotiate with them.}
 {I got tired|I’m out of breath} just reading this.
 > a: {That’s your cardio done.|Good. That counts.}
@@ -603,7 +603,7 @@ Don’t forget to stretch.
 Next stop, the world record.
 > a: {For slowest?|They’d have to invent the category.}
 >> c: {I’d buy a ticket.|Somebody has to be first.}
-{My knees hurt in sympathy.|My legs ache just thinking about it.}
+<18+>{My knees hurt in sympathy.|My legs ache just thinking about it.}
 > a: {Mine have filed a complaint.|Mine aren’t speaking to me.}
 >> c: {Put them up on something.|Give them a biscuit.}
 <near>I saw somebody run past earlier. Was that you?
@@ -643,7 +643,7 @@ Next stop, the world record.
 >> cx: {A weekend’s good.|I’ve still got all the gear.}
 >>> x: {Mine’s holding a door open.|It makes a nice coat stand.}
 <known,near>{Same time|You going} next week?
-> a: {If my back lets me.|Wouldn’t miss it.}
+> a: <18+>{If my back lets me.|Wouldn’t miss it.}
 >> c: {I’ll bring the flask.|I’ll save you a seat.}
 <!parenting>My uncle’s {obsessed with|mad about} [s] too.
 > a: Does it take up a whole room there as well?
@@ -753,8 +753,8 @@ What if I hate it?
 >> c: {That’s where everything’s kept.|What else is in there?}
 > x: {Same. And now I can smell it.|And now I can smell it.}
 >> x: {I can hear it.|Where does it all go in between?}
-{Those were the days.|Simpler times.} Or we were just young.
-> a: It was the knees. We had knees.
+<18+>{Those were the days.|Simpler times.} Or we were just young.
+> a: <18+>It was the knees. We had knees.
 >> c: {I miss the knees.|We did so much with them.}
 > a: {We were just young.|Bit of both.}
 > x: {It was cold, too. We forget it was cold.|Both. And it was freezing.}
@@ -762,19 +762,19 @@ What if I hate it?
 > x: My aunt says it was mostly washing.
 >> x: {Aunts remember the washing.|It’s still mostly washing.}
 >>> x: {Nobody writes songs about it.|Mine’s on the line right now.}
-<parentAlive>My mum has a whole box from back then in the attic.
+<18+,parentAlive>My mum has a whole box from back then in the attic.
 > a: {Guard that box.|Don’t let her throw it out.}
 >> c: {She’s offered it to me every year since I left home.|I’m not allowed to touch the box.}
-{Now I|Great, now I} feel old.
+<18+>{Now I|Great, now I} feel old.
 > a: Join us. There are chairs.
 >> c: {With backs?|Good. I need one with a back.}
 > x: {We’re over here, by the radiator.|Welcome. Nobody can hear the doorbell.}
 >> x: {What?|Is somebody at the door?}
-<school>Remember Mr {Novak|Silva|Baker}?
+<18+,school>Remember Mr {Novak|Silva|Baker}?
 > a: The one with the whistle?
 >> c: {I still stand up straight when I hear one.|He’s retired. I hope the whistle is too.}
 >>> x: <school>{I saw him in a supermarket. I hid.|Saw him last year. He remembered my handwriting.}
-<school>We were menaces.
+<18+,school>We were menaces.
 > a: {Speak for yourself.|You were. I was led astray.}
 >> c: You drew the map.
 >>> a: {It was a good map.|And it’s still accurate.}
@@ -789,11 +789,11 @@ What if I hate it?
 {You’ve unlocked something here.|I haven’t thought about that in years.}
 > a: {Sorry. Or you’re welcome.|It happened to me in a queue.}
 >> c: {Bit of both.|I had to put the kettle on.}
-{It was a different world.|Another life, that was.}
+<18+>{It was a different world.|Another life, that was.}
 > a: {Same one, with worse shoes.|It had fewer buttons.}
 >> c: {And better bread.|And longer summers.}
 > x: {It smelled different, too.|It’s still in there somewhere.}
-What I’d give for one more afternoon back then.
+<18+>What I’d give for one more afternoon back then.
 > a: {Just the afternoon. Not the haircut.|With the knees I had.}
 >> c: {Deal.|Where do I sign?}
 `),
@@ -1068,7 +1068,7 @@ You don’t look a day over ninety.
 > a: {There’s cake.|There’s been cake since breakfast.}
 >> c: {Good. Carry on.|Is there any left?}
 How does it feel?
-> a: {The same, but my back clicked.|Exactly like yesterday, with presents.}
+> a: <18+>{The same, but my back clicked.|Exactly like yesterday, with presents.}
 >> c: {Give it a day.|It’ll sink in.}
 {I can’t believe it’s been a year already.|Didn’t you just have one of these?}
 > a: {They come round faster now.|I thought so too. I checked.}
@@ -1505,7 +1505,8 @@ Overrated. Fine, I liked it.
 >>> x: {I’m still holding out.|I’m on my second.}
 Read this out to the whole bus. {Huge laugh.|Silence, then applause.}
 > x: I was on that bus.
->> x: {I was driving it.|So was I. I clapped.}
+>> x: I was driving it.
+>> x: So was I. I clapped.
 >>> x: {Best journey of my week.|Can we get the same bus tomorrow?}
 {The comments are|This comment section is} the best part.
 > x: {Hello from the comments.|We try.}
@@ -1534,8 +1535,10 @@ Late but hello.
 > x: {You’re not late. It’s still going.|Come in, leave the door open.}
 >> x: {Some of us never left.|There’s a chair by the window.}
 My landlord just sent me this. {Is it a message?|}
-> x: {Check your rent.|Read it again, slowly.}
->> x: {It’s always a message.|Mine sent it too. Same landlord?}
+> x: Check your rent.
+> x: Read it again, slowly.
+>> x: It’s always a message.
+>> x: Mine sent it too. Same landlord?
 All these strangers and nobody’s fighting.
 > x: {Don’t jinx it.|Give it a minute.}
 >> x: {Everybody stay calm.|I’ll fight someone if it helps.}
