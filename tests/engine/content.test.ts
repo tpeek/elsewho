@@ -104,6 +104,39 @@ describe('templates', () => {
     }
     expect([...wrong]).toEqual([])
   })
+  /* Regression: pilots wrote about the whole bus, and librarians about a cat in a tree. */
+  it('give every job at every kind of place enough of its own', () => {
+    const known = new Set(INDUSTRIES.flatMap((i) => i.places).map((p) => `at-${p.id}`))
+    const few: string[] = []
+    for (const i of INDUSTRIES) {
+      const list = templates(WORK_MOMENTS[i.id])
+      const titles = i.places.flatMap((p) => p.roles).map((r) => r.split(/[>|]/)[0].toLowerCase())
+      for (const c of list.flatMap((t) => [...t.need, ...t.not]))
+        for (const x of /^a[ts]-/.test(c) ? c.slice(3).split('/') : [])
+          expect(
+            c[1] === 't'
+              ? known.has(`at-${x}`)
+              : titles.some((t) => t.replace(/ /g, '-').includes(x)),
+            `${i.id}: ${c}`,
+          ).toBe(true)
+      for (const p of i.places)
+        for (const title of i.id === 'household' ? [] : p.roles.map((r) => r.split(/[>|]/)[0])) {
+          const suits = (c: string): boolean =>
+            c.startsWith('~') ||
+            AGE.test(c) ||
+            (/^a[ts]-/.test(c) &&
+              c
+                .slice(3)
+                .split('/')
+                .some((x) =>
+                  c[1] === 't' ? p.id === x : title.toLowerCase().replace(/ /g, '-').includes(x),
+                ))
+          const mine = list.filter((t) => t.need.every(suits) && !t.not.some(suits))
+          if (mine.length < 8) few.push(`${title} at ${p.id}: ${mine.length}`)
+        }
+    }
+    expect(few).toEqual([])
+  })
   it('give every hobby and industry enough that anyone could have written', () => {
     const everyone = (block: { text: string } | undefined, name: string) => {
       const list = block ? templates(block) : []
@@ -115,7 +148,6 @@ describe('templates', () => {
       ).toBeGreaterThanOrEqual(name === 'parenting' ? 0 : 3)
     }
     for (const i of INTERESTS) everyone(HOBBY_MOMENTS[i.id], i.id)
-    for (const i of INDUSTRIES) everyone(WORK_MOMENTS[i.id], i.id)
     expect([Object.keys(HOBBY_MOMENTS).length, Object.keys(WORK_MOMENTS).length]).toEqual([
       INTERESTS.length,
       INDUSTRIES.length,

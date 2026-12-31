@@ -4,41 +4,34 @@ In priority order: consistency, then believability, then everything else.
 
 ## Known shortcomings
 
-1. **A few strangers respond in their sleep.** Under a viral post, about one in
-   fifty of the crowd is shown as away at the moment they reacted or commented,
-   nearly always between 2 and 6 in the morning. The crowd grows as fast at night as
-   by day; it should slow down.
-2. **People don't come back to a thread.** A conversation is one line of answers: nobody
-   returns to answer an earlier comment, authors never answer a stranger, and the same
-   few hundred comments go round. Under several viral posts in a row, the general ones
-   ("I read this to the plants") are soon familiar.
-3. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
+1. **The same comments go round.** Under several viral posts in a row, the few hundred
+   general ones ("I read this to the plants") are soon familiar. An author answers at
+   most ten strangers, all among the first forty to start a thread, and strangers don't
+   come back to each other.
+2. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
    one in five is built on a line you have already met, though only one in fifty
    says the same words. `npm run repetition` measures it. The weakest are projects,
    exercise, family and food; events have barely changed.
-4. **Topic pages find posts by sampling**, so a small national topic can show few
+3. **Topic pages find posts by sampling**, so a small national topic can show few
    posts, and they take a moment.
-5. **Name search is a sample.** It reads tens of thousands of people in the right
+4. **Name search is a sample.** It reads tens of thousands of people in the right
    countries and says so, but it cannot promise to find everyone with a rare name.
    An index from name to people would need names assigned by permutation.
-6. **Search is by name or number.** There is no search in the text of posts.
+5. **Search is by name or number.** There is no search in the text of posts.
    There can't be one across trillions of posts; within one person it could work.
-
-7. **A job doesn't always fit its workplace.** A police officer can work at a library and
-   a dog groomer at a barber's: both are drawn separately within an industry.
 
 ## Worth doing
 
-8. Test in real Safari on a phone. Firefox and Playwright's WebKit are tested on every
+6. Test in real Safari on a phone. Firefox and Playwright's WebKit are tested on every
    change.
-9. Report the worker's memory on the Statistics page where browsers allow it.
-10. Work offline: a service worker would be enough, since nothing is fetched.
-11. Move saved people between devices with a link or file. They are kept in one
-    browser now.
-12. Wedding and birthday albums shared by the people who were there.
-13. Unfriending and falling out, with dates, so that friend counts can go down.
-14. Text sizes that follow the browser's default text size. They are in pixels now.
-15. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
+7. Report the worker's memory on the Statistics page where browsers allow it.
+8. Work offline: a service worker would be enough, since nothing is fetched.
+9. Move saved people between devices with a link or file. They are kept in one
+   browser now.
+10. Wedding and birthday albums shared by the people who were there.
+11. Unfriending and falling out, with dates, so that friend counts can go down.
+12. Text sizes that follow the browser's default text size. They are in pixels now.
+13. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
 
 ## Fixed, each with a test that would catch it again
 
@@ -71,3 +64,8 @@ In priority order: consistency, then believability, then everything else.
   line.
 - One new line in each list changed 96 of 100 posts already made. Lines can now carry the
   month they begin in.
+- A police officer worked at a library and a dog groomer at a barber's. Each kind of
+  workplace now has its own jobs, and posts about work fit both.
+- About one in forty strangers reacting to a viral post was shown as away, nearly always
+  at night. A crowd now grows more slowly while its country sleeps.
+- Nobody returned to an earlier comment, and authors never answered a stranger.

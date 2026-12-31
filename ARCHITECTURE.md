@@ -55,6 +55,9 @@ Sociability is a _rank_ within a time zone instead of a free random number. That
 gives a long-tailed spread of friend counts and makes "the most connected people
 in Brazil" a lookup.
 
+A workplace is of a kind (`data/work.ts`): a hospital, a clinic, a dentist. The kind
+decides its name and which jobs people have there.
+
 ## Posts
 
 This is the centre of the design (`activity.ts`). Every person belongs to one
@@ -84,7 +87,7 @@ a millisecond. Every post has a serial number with no gaps.
 On an ordinary post a reaction is something a particular friend did at a
 particular moment. Counts are the length of a list you can open. Public figures
 and the few posts that go viral each day also draw a crowd. Its size follows a
-growth curve and its members are indexed the same way as everyone else, so "the
+growth curve that slows while the author's country sleeps, and its members are indexed the same way as everyone else, so "the
 20,000th person to react" is a real member.
 
 Nobody responds while they are away. `presence.ts` decides when each person is
@@ -94,9 +97,12 @@ has just commented on, would mean building every recent post of all their friend
 
 A comment can start a conversation. The library (`content/replies.ts`) keeps each
 comment together with what may be answered to it, and what may be answered to
-that, so a conversation is one path down a tree and every line follows from the one
-before. The author, the commenter and friends of the author take turns, each on
-their next visit; it ends when a day and a half passes without one. What people say
+that, so every line follows from the one it answers. The author, the commenter and
+friends of the author take turns, each on their next visit; it ends when a day and a
+half passes without one. Up to twice, somebody comes back later and answers an earlier
+line, so each reply records which line it is to, and the page says so when that isn't
+the line above. Replies are kept in order of time, so a thread only grows at the end.
+What people say
 about themselves is checked against the same facts as their posts, at that moment.
 Replies are comments and are counted as such.
 
@@ -104,7 +110,9 @@ Strangers under a viral post answer each other too. There can be tens of thousan
 of them, so nothing is built in advance: of every 81 comments, 55 are on the post
 and 26 are answers, in fixed places, and answer _j_ belongs to number 2*j* or 2*j* + 1
 of the level above. Which comment is where, who answers it, and how many threads
-there are can each be worked out directly.
+there are can each be worked out directly. The author answers up to ten of the first
+forty threads, and those strangers may answer back. That is few enough to build, so
+these replies are counted one by one, on top of the crowd.
 
 The page receives a post's _moments_ rather than its counts, and works out the
 numbers for the current time itself. Counters move without asking the engine.

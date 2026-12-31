@@ -11,7 +11,7 @@ import {
   viralRank,
 } from '../../src/engine/engagement'
 import { friendsOn } from '../../src/engine/graph'
-import { countsOf } from '../../src/engine/live'
+import { arrival, countsOf, growth } from '../../src/engine/live'
 import { ZONES } from '../../src/engine/partition'
 import { isOnline, lastSeen } from '../../src/engine/presence'
 import { DAY, NOW } from './helpers'
@@ -44,24 +44,61 @@ describe('reactions and comments', () => {
       }
     }
   })
+  // Regression: crowds grew as fast at four in the morning as at eight in the
+  // evening, so one in thirty-six of their reactions came from people asleep.
   it('come from strangers who are here at that moment, too', () => {
     let here = 0
     let all = 0
-    for (const zone of [0, 20, 40, 60, 100]) {
-      const ref = viralPost(zone, sample[0].day, 0)!
-      const people = [
-        ...reactorsAt(ref, NOW, 0, 40),
-        ...commentsAt(ref, NOW, 0, 40)
-          .items.filter((c) => c.tie === 'crowd')
-          .flatMap((c) => [c, ...c.replies]),
-      ]
-      for (const x of people) {
-        all++
-        if (isOnline(x.slot, seatOf(x.slot), x.time)) here++
+    for (const zone of [0, 10, 20, 30, 40, 60, 80, 100, 120])
+      for (const rank of [0, 5]) {
+        const ref = viralPost(zone, sample[0].day, rank)!
+        const total = momentsOf(ref).crowd!.reactions
+        const people = [
+          ...Array.from({ length: 25 }, (_, i) =>
+            reactorsAt(ref, NOW, Math.floor((total * i) / 26), 2),
+          ).flat(),
+          ...commentsAt(ref, NOW, 0, 20)
+            .items.filter((c) => c.tie === 'crowd')
+            .flatMap((c) => [c, ...c.replies]),
+        ]
+        for (const x of people) {
+          expect(x.time).toBeGreaterThan(ref.time)
+          all++
+          if (isOnline(x.slot, seatOf(x.slot), x.time)) here++
+        }
       }
+    expect(all).toBeGreaterThan(1200)
+    expect(here / all).toBeGreaterThan(0.995)
+  })
+  it('come more slowly while the country sleeps, and no slower over a whole day', () => {
+    for (const zone of [0, 40, 100]) {
+      const crowd = momentsOf(viralPost(zone, sample[0].day, 0)!).crowd!
+      const { hours } = crowd
+      expect(hours).toHaveLength(49)
+      expect([hours[0], hours[48]]).toEqual([0, 24])
+      const pace = hours.slice(1).map((h, i) => (h - hours[i]) * 2)
+      const local = (hour: number) =>
+        pace[Math.floor(((((hour - ZONES[zone].offset) % 24) + 24) % 24) * 2)]
+      expect(local(4)).toBeLessThan(0.35)
+      expect(local(20)).toBeGreaterThan(1.4)
+      /* From any hour, a day adds the same. */
+      const from = NOW - 3 * DAY
+      const a = growth(crowd, from, from + DAY)
+      for (const later of [5, 11, 17])
+        expect(growth(crowd, from + later * 3_600_000, from + DAY + later * 3_600_000)).toBeCloseTo(
+          a,
+          9,
+        )
     }
-    expect(all).toBeGreaterThan(300)
-    expect(here / all).toBeGreaterThan(0.95)
+  })
+  it('come at the moment they are counted', () => {
+    const { crowd, posted } = momentsOf(viralPost(40, sample[0].day, 0)!)
+    for (const i of [0, 1, 40, 2000, crowd!.reactions - 2]) {
+      const time = arrival(crowd!, posted, i, crowd!.reactions)
+      const count = (now: number) => Math.floor(crowd!.reactions * growth(crowd!, posted, now))
+      expect(count(time - 2)).toBeLessThanOrEqual(i)
+      expect(count(time + 2)).toBeGreaterThanOrEqual(i + 1)
+    }
   })
   it('never have the same stranger in a crowd twice', () => {
     for (const zone of [0, 40, 100]) {

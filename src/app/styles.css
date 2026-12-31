@@ -1160,6 +1160,14 @@ a.tag:hover {
   margin-left: 7px;
 }
 
+.answering {
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .top-post {
   position: relative;
 }

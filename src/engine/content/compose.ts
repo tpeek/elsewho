@@ -223,6 +223,15 @@ class Context implements Resolver {
     const h = this.hour
     const w = this.weather
     if (CLOCK[c]) return CLOCK[c][1](h)
+    /* Where someone works, and as what: <at-fire/police>, <as-nurse>. See data/work.ts. */
+    if (/^a[ts]-/.test(c)) {
+      const j = jobOn(this.life, this.day)
+      const title = j ? j.title.toLowerCase().replace(/ /g, '-') : ''
+      return c
+        .slice(3)
+        .split('/')
+        .some((x) => (c[1] === 't' ? j?.place.kind.id === x : title.includes(x)))
+    }
     switch (c) {
       case 'morning':
         return h >= 5 && h < 11
@@ -295,13 +304,14 @@ class Context implements Resolver {
         return this.pets.some((x) => x.species === c)
       case 'job':
         return jobOn(this.life, this.day) !== null && this.day < this.life.retires
-      /* Somewhere to go, with other people in it: not self-employed, not a homemaker. */
+      /* Somewhere to go, with other people in it and somebody in charge of them. */
       case 'boss': {
         const j = jobOn(this.life, this.day)
         return (
           !!j &&
           this.day < this.life.retires &&
-          !['home', 'household'].includes(j.place.industry.id)
+          !['home', 'household'].includes(j.place.industry.id) &&
+          !/owner$|^Farmer$/.test(j.title)
         )
       }
       case 'student':

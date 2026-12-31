@@ -289,9 +289,14 @@ function Comment({ c, author }: { c: CommentItem; author: PersonCard }) {
       <Said x={c} author={author} size={34} />
       {c.replies.length > 0 && (
         <ol className="replies" aria-label={`Replies to ${c.author.name}`}>
-          {c.replies.map((x) => (
-            <li key={x.time} className="comment">
-              <Said x={x} author={author} size={26} />
+          {c.replies.map((x, i) => (
+            <li key={`${x.author.id}.${x.time}`} className="comment">
+              <Said
+                x={x}
+                author={author}
+                size={26}
+                to={x.to === i ? undefined : x.to ? c.replies[x.to - 1] : c}
+              />
             </li>
           ))}
         </ol>
@@ -300,8 +305,18 @@ function Comment({ c, author }: { c: CommentItem; author: PersonCard }) {
   )
 }
 
-/** One line of a conversation: who, what and when. */
-function Said({ x, author, size }: { x: ReplyItem; author: PersonCard; size: number }) {
+/** One line of a conversation: who, what and when, and to what if that isn’t the line above. */
+function Said({
+  x,
+  author,
+  size,
+  to,
+}: {
+  x: ReplyItem
+  author: PersonCard
+  size: number
+  to?: ReplyItem
+}) {
   const t = useNow(30_000)
   const href = personHref(x.author.id)
   return (
@@ -322,6 +337,11 @@ function Said({ x, author, size }: { x: ReplyItem; author: PersonCard; size: num
                 {author.first}’s {x.tie}
               </em>
             )
+          )}
+          {to && (
+            <p className="answering" dir="auto">
+              To {to.author.first}: “{to.text}”
+            </p>
           )}
           <p dir="auto">
             <RichText text={x.text} />

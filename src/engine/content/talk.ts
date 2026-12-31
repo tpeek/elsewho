@@ -25,7 +25,7 @@ import { COMMENTS } from './replies'
  * What people say to each other under a post. The words are in replies.ts, as
  * trees: a comment, what may be answered to it, what may be answered to that.
  * This file decides which lines suit the people involved. Who speaks, and when,
- * is decided in engagement.ts.
+ * is decided in conversations.ts.
  */
 
 /* ------------------------------------------------------------------- trees */
@@ -151,7 +151,8 @@ export const postOf = (ref: PostRef, content: PostContent): Post => ({
 
 export interface Person {
   slot: number
-  tie: Tie
+  /** How they know the author, or that they don't. */
+  tie: Tie | 'crowd'
 }
 /** The people in one conversation so far. */
 export interface Cast {
@@ -225,7 +226,7 @@ class Speaker implements Resolver {
     const { commenter, other } = this.cast
     switch (c) {
       case 'known':
-        return true
+        return link.tie !== 'crowd'
       case 'kin':
         return link.tie === 'family'
       case 'coworker':
@@ -233,7 +234,7 @@ class Speaker implements Resolver {
       case 'school':
         return link.tie === 'school'
       case 'near':
-        return cityOn(getLife(link.slot), post.day) === post.content.city
+        return link.tie !== 'crowd' && cityOn(getLife(link.slot), post.day) === post.content.city
       case 'both':
         return !!other && other.tie === commenter.tie && /^(family|school)$/.test(other.tie)
       case 'them':
@@ -353,7 +354,7 @@ export function firstSay(
   return choose(lines(bank), r, ctx)
 }
 
-/** What someone in the conversation answers, if anything suits them at that moment. */
+/** What someone in the conversation answers, if anything suits them at that moment and nobody has said it. */
 export function nextSay(
   post: Post,
   said: Say,
@@ -361,11 +362,14 @@ export function nextSay(
   who: number,
   cast: Cast,
   time: number,
+  answered: ReadonlySet<Say>,
   r: Rng,
 ): Say | null {
   const ctx = new Speaker(post, who, cast, time)
   return choose(
-    said.replies.filter((s) => s.who === role || (s.who === 'cx' && role === 'c')),
+    said.replies.filter(
+      (s) => (s.who === role || (s.who === 'cx' && role === 'c')) && !answered.has(s),
+    ),
     r,
     ctx,
   )

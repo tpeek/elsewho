@@ -6,6 +6,7 @@ import { postSeed, localDay } from './activity'
 import { eventsIn, intensity, type WorldEvent } from './events'
 import { hash3, namespace, within } from './hash'
 import { CITIES, COUNTRIES, ZONES } from './partition'
+import { rhythmOf } from './presence'
 
 export interface Topic {
   event: WorldEvent
@@ -128,10 +129,14 @@ export function topPosts(
       for (let rank = 0; rank < Math.min(deep, viralSlots(z.idx)); rank++) {
         const ref = viralPost(z.idx, e, rank)
         if (!ref || ref.time > time) continue
-        const age = time - ref.time
         const full = viralReach(z.idx, rank, postSeed(ref), e)
-        const g = growth(age, 12)
-        found.push({ ref, reactions: full * g, rising: growth(age + 3_600_000, 12) - g > 0.045 })
+        const pace = { tau: 12, hours: rhythmOf(z.country) }
+        const g = growth(pace, ref.time, time)
+        found.push({
+          ref,
+          reactions: full * g,
+          rising: growth(pace, ref.time, time + 3_600_000) - g > 0.045,
+        })
       }
     }
   }

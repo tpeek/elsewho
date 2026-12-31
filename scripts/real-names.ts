@@ -75,7 +75,7 @@ const r = new Rng(5)
 const surnames = new Set(
   COUNTRIES.flatMap((c) => Array.from({ length: 1500 }, () => surname(c.cultures[0].name, r))),
 )
-const patterns = [...new Set(INDUSTRIES.flatMap((i) => i.names))]
+const patterns = [...new Set(INDUSTRIES.flatMap((i) => i.places).flatMap((p) => p.names))]
 const fill = (mark: string, words: Iterable<string>): string[] =>
   patterns.filter((p) => p.includes(mark)).flatMap((p) => [...words].map((w) => p.replace(mark, w)))
 const lists: Record<string, Iterable<string>> = {

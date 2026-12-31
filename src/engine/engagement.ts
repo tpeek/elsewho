@@ -10,6 +10,7 @@ import {
   CLASS_COUNT,
   postAt,
   type PostRef,
+  type Seat,
 } from './activity'
 import { Lru } from './cache'
 import { LAUNCH_DAY } from './config'
@@ -19,7 +20,7 @@ import { hash2, hash3, namespace, permute, unit1, unit2, unit3, unpermute } from
 import {
   countsOf,
   growth,
-  inverseGrowth,
+  arrival,
   MIX,
   REACTIONS,
   type Counts,
@@ -28,7 +29,7 @@ import {
 } from './live'
 import { followersOn, notableOf } from './notables'
 import { BLOCK, COUNTRIES, ZONES } from './partition'
-import { nextVisit, visiting } from './presence'
+import { nextVisit, rhythmOf, VISIT, visiting } from './presence'
 
 /**
  * Engagement.
@@ -144,6 +145,7 @@ export function crowdOf(ref: PostRef, quality: number): Crowd | null {
     comments: Math.floor(reactions * talk),
     shares: Math.floor(reactions * spread),
     tau: viral >= own ? tau : tau * 0.5,
+    hours: rhythmOf(ZONES[zone].country),
   }
 }
 
@@ -274,9 +276,10 @@ function audience(ref: PostRef): { start: number; size: number } {
 
 /**
  * The i-th person of a crowd of `size`: a member of the same country who had
- * joined by then and is here at that moment. Everyone in the crowd has their
- * own candidates, so nobody is in it twice. In the small hours all of them may
- * be asleep; then it is the first who had joined.
+ * joined by then and is here at that moment, or was within the last `patience`
+ * minutes, and then did it at the end of that visit. Everyone in the crowd has
+ * their own candidates, so nobody is in it twice. Now and then all of them are
+ * away; then it is the first who had joined.
  */
 export function crowdMember(
   ref: PostRef,
@@ -284,20 +287,27 @@ export function crowdMember(
   size: number,
   time: number,
   purpose: number,
-): number {
+  patience = 0,
+): Act {
   const a = audience(ref)
   const key = hash3(NS_CROWD, postSeed(ref), purpose, 0)
-  const candidates = Math.max(8, Math.min(512, Math.floor(a.size / size)))
-  let asleep = -1
+  const count = Math.max(8, Math.min(512, Math.floor(a.size / size)))
+  const candidates: { slot: number; seat: Seat }[] = []
   let slot = 0
-  for (let k = 0; k < candidates; k++) {
-    slot = a.start + permute(key, a.size, (i * candidates + k) % a.size)
+  for (let k = 0; k < count; k++) {
+    slot = a.start + permute(key, a.size, (i * count + k) % a.size)
     const seat = seatOf(slot)
     if (slot === ref.slot || joinedOn(seat) >= LAUNCH_DAY + ref.day) continue
-    if (visiting(slot, seat, time)) return slot
-    if (asleep < 0) asleep = slot
+    if (visiting(slot, seat, time)) return { slot, time }
+    candidates.push({ slot, seat })
   }
-  return asleep < 0 ? slot : asleep
+  for (let ago = VISIT; ago <= patience * 60_000; ago += VISIT) {
+    const end = Math.floor(time / VISIT) * VISIT + VISIT - ago - 1
+    if (end <= ref.time) break
+    const c = candidates.find((x) => visiting(x.slot, x.seat, end))
+    if (c) return { slot: c.slot, time: end }
+  }
+  return { slot: candidates[0]?.slot ?? slot, time }
 }
 
 export interface Person {
@@ -313,12 +323,11 @@ export function reactorsAt(ref: PostRef, now: number, offset: number, limit: num
   const friends = e.reactions.filter((x) => x.time <= now).reverse()
   const out: Person[] = friends.slice(offset, offset + limit)
   if (e.crowd && out.length < limit) {
-    const n = Math.floor(e.crowd.reactions * growth(now - ref.time, e.crowd.tau))
+    const n = Math.floor(e.crowd.reactions * growth(e.crowd, ref.time, now))
     for (let i = n - 1 - Math.max(0, offset - friends.length); i >= 0 && out.length < limit; i--) {
-      const time = ref.time + inverseGrowth((i + 0.5) / e.crowd.reactions, e.crowd.tau)
+      const time = arrival(e.crowd, ref.time, i, e.crowd.reactions)
       out.push({
-        slot: crowdMember(ref, i, e.crowd.reactions, time, 1),
-        time,
+        ...crowdMember(ref, i, e.crowd.reactions, time, 1, 30),
         type: reactionFor(mood, unit3(NS_CROWD, postSeed(ref), i, 4)),
       })
     }

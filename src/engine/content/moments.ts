@@ -650,95 +650,187 @@ My doubles partner is {seventy-four|sixty-nine}. {I do the running, she does the
 `),
 }
 
-/** By industry id, see data/work.ts. */
+/**
+ * By industry id, see data/work.ts. In these, <at-fire/police> is for people at
+ * those kinds of place, and <as-nurse/doctor> for jobs with either in the title,
+ * hyphens for spaces. Anything about a ward, a bus or a haircut needs one.
+ */
 export const WORK_MOMENTS: Record<string, { text: string }> = {
   health: b(`
 Patient told me I have “{kind elbows|a trustworthy neck}.” Adding it to my CV.
-Twelve hours on my feet and the vending machine ate my money.
-Someone brought the night shift a tray of pastries and I nearly proposed.
+<at-hospital>Twelve hours on my feet and the vending machine ate my money.
+<at-hospital>Someone brought the night shift a tray of pastries and I nearly proposed.
 Every time I say “it’s been quiet today” I am punished for it.
-An old man on the ward asked for my number so he could “keep an eye on me.” He’s 91.
-{Three|Two} double shifts this week. My shoes have filed a complaint.
-Good news on the ward today. The kind you don’t get to talk about but carry home anyway.
+<at-hospital>An old man on the ward asked for my number so he could “keep an eye on me.” He’s 91.
+<at-hospital>{Three|Two} double shifts this week. My shoes have filed a complaint.
+<at-hospital>Good news on the ward today. The kind you don’t get to talk about but carry home anyway.
 {Found|I found} {four|three} pens in my hair. {None of them mine.|One of them works.}
 A patient’s {granddaughter|little boy} drew me. {I’ve got wings and a very big watch.|It’s on my locker. I look tired in it. Fair.}
 Ate lunch at {half past four|ten to five}. {In a cupboard. It was a nice cupboard.|Half of it.}
-Someone I looked after last {winter|year} came back just to say hello. {Walked in. WALKED.|I had to go and count bandages for a minute.}
+<at-hospital/clinic,!as-clerk/reception>Someone I looked after last {winter|year} came back just to say hello. {Walked in. WALKED.|I had to go and count bandages for a minute.}
 “Is it meant to be this colour?” {Every day. Someone asks me every single day.|No. No, it isn’t.}
+<at-clinic>Three generations in the waiting room and one cough between them. {It’s been handed down.|The grandmother’s winning.}
+<at-clinic>The waiting room fish {gets more post than I do|has had a birthday card}. {Signed by two families.|Somebody’s told him about their hip.}
+<at-clinic>A boy brought his {bear|rabbit} in to be weighed first. {Four hundred grams. In perfect health.|The toy was very brave. The boy, less so.}
+<at-clinic>“While I’m here…” {There are four more things. There are always four more things.|He had a list. The list had a second page.}
+<at-dentist,!as-reception>Asked him about his holiday with both hands in his mouth. {He told me. All of it.|I’ll never learn.}
+<at-dentist>“I floss every day.” {Nobody has ever said that and kept eye contact.|We both knew. We moved on.}
+<at-dentist>A little girl left {a note for the tooth fairy|her tooth} at the front desk. {She’d like it passed on. We’ve passed it on.|She’d put a price on it.}
+<at-dentist>Somebody fell asleep in the chair today. {Mid-filling. I’ve never been so flattered.|Snored. We all whispered till he woke up.}
+<at-dentist>We give out stickers. {A man of fifty asked for two.|A retired colonel took the dinosaur.}
 `),
   school: b(`
 A student asked if I was alive when they invented colour. Colour.
-Marking {90|60|120} essays. {Seventy|Fifty} of them begin with “Since the dawn of time.”
-<longjob>One of my old students just served me coffee and remembered my name.
-Kid handed in homework with a bite taken out of it. {No dog. He just got hungry.|I’ve given it seven out of ten.}
-<rain>It rained so it was indoor break. That is all I have the strength to say.
-Had a kid read out loud in class for the first time all year today. Pretended I had something in my eye.
-Parents’ evening tonight. {Pray for me.|I’ve got two pens and a flask.}
-Someone called me “mum” in front of the whole class. {He’s fifteen. We’ll never speak of it.|I said “yes, love” without thinking. Now there’s two of us.}
-Glue. {Everywhere. I’ve got glue on my GLASSES.|We had eleven glue sticks this morning. Now we have lids.}
-{Confiscated|I confiscated} a {frog|whoopee cushion|very realistic spider}. {It’s in my drawer. I’m weirdly attached.|The whole class is behaving, so now I’m worried.}
-{Confiscated|I confiscated} a love letter. {The spelling was better than in the essay.|I gave it back. I’m not a monster.}
-“Is this going to be on the test?” {It’s a fire drill, Marcus.|We were looking at a rainbow.}
-{Lost my voice.|My voice went by third period.} {I’ve been running the room on eyebrows.|Quietest they’ve ever been. I should’ve thought of it years ago.}
+<as-teacher/lectur,!at-primary,!as-maths/music/pe/art>Marking {90|60|120} essays. {Seventy|Fifty} of them begin with “Since the dawn of time.”
+<longjob,as-teach/lectur/counsel>One of my old students just served me coffee and remembered my name.
+<as-teach,!at-college>Kid handed in homework with a bite taken out of it. {No dog. He just got hungry.|I’ve given it seven out of ten.}
+<rain,!at-college>It rained so it was indoor break. That is all I have the strength to say.
+<as-teach,!at-college,!as-maths/music/pe>Had a kid read out loud in class for the first time all year today. Pretended I had something in my eye.
+<as-teach,!at-college>Parents’ evening tonight. {Pray for me.|I’ve got two pens and a flask.}
+<as-teach/counsel,at-secondary>Someone called me “mum” in front of the whole class. {He’s fifteen. We’ll never speak of it.|I said “yes, love” without thinking. Now there’s two of us.}
+<at-primary>Glue. {Everywhere. I’ve got glue on my GLASSES.|We had eleven glue sticks this morning. Now we have lids.}
+<as-teach,!at-college>{Confiscated|I confiscated} a {frog|whoopee cushion|very realistic spider}. {It’s in my drawer. I’m weirdly attached.|The whole class is behaving, so now I’m worried.}
+<as-teach,at-secondary>{Confiscated|I confiscated} a love letter. {The spelling was better than in the essay.|I gave it back. I’m not a monster.}
+<as-teach/lectur,!at-primary>“Is this going to be on the test?” {It’s a fire drill, Marcus.|We were looking at a rainbow.}
+<as-teach,!at-college>{Lost my voice.|My voice went by third period.} {I’ve been running the room on eyebrows.|Quietest they’ve ever been. I should’ve thought of it years ago.}
+Lost property has {nine left shoes|a wedding ring|a trombone} in it. {Nobody’s come. Nobody ever comes.|There’s a story there and nobody will tell it.}
+The photocopier knows when it’s {Monday|exam week}. {It can smell it.|We’ve started saying good morning to it.}
+Somebody has drawn a very good horse on the {whiteboard|fire door}. {We’re not cleaning it off.|Whoever it was: see me. I’d like to buy it.}
+The corridor’s gone quiet. {Too quiet.|That’s never good news.}
+The bell went {four|eleven} minutes early. {Nobody corrected it.|I’ve never seen a building empty so fast.}
+There was cake in the staff room at ten. {There was no cake in the staff room at ten past.|I was in a meeting. I’ll never forgive that meeting.}
+<!at-college>Found a note in a {library book|coat pocket}: “don’t tell Miss.” {I haven’t told Miss.|I’ve been wondering about it all day.}
+<as-secretary,!at-college>“He forgot his lunch.” {Fourth one today. I’m running a restaurant.|It was a whole melon.}
+<as-secretary,!at-college>Rang home about a temperature. {Grandad came, in slippers, running.|Mum, dad and two aunts turned up.}
+<as-librar>A book came back today that was due in {1998|2003}. {With an apology.|There’s a bus ticket in it from another country.}
+<as-librar>“It’s got a blue cover and somebody dies.” {Found it in four minutes.|I’ve never felt so alive.}
+<as-librar>Two of them were whispering so quietly the whole room was listening. {It was about crisps.|I moved closer as well.}
+<as-pe>Eleven children, one ball, no rules by the end. {Final score: one nosebleed and a draw.|The whistle’s up a tree.}
+<as-pe>He forgot his kit, so he ran it in his school shoes. {He won.|He’s asked if he can keep doing that.}
+<as-music>Thirty recorders. {I can still hear it. I’m at home.|I’d like it noted that I asked for ukuleles.}
+<as-music,at-secondary>One of the sopranos came back from the holidays a bass. {Nobody warned me.|He’s as surprised as I am.}
+<as-maths>“When will I ever use this?” {She was splitting a pizza bill three ways by lunch.|I’ve got a speech for that. They know the speech.}
+<as-caretaker>Got two footballs, a shoe and somebody’s homework off the roof. {The homework was good.|There’s a wasp up there. We have an understanding.}
+<as-caretaker>I’ve got a hundred and four keys. {One of them opens nothing. I’ve tried.|I know them all by feel. It’s my party trick.}
+<at-college>My oldest student is {seventy-nine|eighty-two}. {She’s the only one who does the reading.|He sits at the back and passes notes.}
+<at-college>Last class of the day. {Six people, four coats still on, one of them brilliant.|The heating went off at eight and nobody left.}
+<at-college>A student fell asleep in the second row. {He’d been up since four, baking. We let him sleep.|Everyone lowered their voice. It was very sweet.}
+<at-college>Somebody’s mum came to her first class today. {Her son dropped her off. He took a photo at the gate.|She’d sharpened six pencils.}
 `),
   retail: b(`
-Customer asked if the “back” was a real place or just something we say.
-If it doesn’t scan, it is not free. You are the {ninth|sixth|twelfth} person today.
-Inventory day. If anyone needs me I’ll be counting {mugs|socks|light bulbs} until I die.
-Somebody returned a kettle with water still in it.
-We closed at nine. A man knocked at nine-oh-four and pointed at his wrist like I was late.
+<!at-market>Customer asked if the “back” was a real place or just something we say.
+<!at-market>If it doesn’t scan, it is not free. You are the {ninth|sixth|twelfth} person today.
+<!at-market>Inventory day. If anyone needs me I’ll be counting {mugs|socks|light bulbs} until I die.
+<at-store>Somebody returned a kettle with water still in it.
+<!at-market>We closed at nine. A man knocked at nine-oh-four and pointed at his wrist like I was late.
 A little girl paid for her mum’s present entirely in coins and told me to keep the change. It was two cents.
-They’ve moved the seasonal aisle again. Nobody can find anything, including us.
-A man asked me to help choose a tie for his first date. {He came back to tell us it went well. We all cheered.|He’s sixty-eight. We went with the blue.}
-A lady asked me to guess her size. {No. I’ve been doing this too long.|There’s no right answer and she knew it.}
-Same {song|playlist} for {eleven|nine} weeks. {I hear it in the bath.|I know what the saxophone is going to do and I can’t stop it.}
+<at-store>They’ve moved the seasonal aisle again. Nobody can find anything, including us.
+<at-store>A man asked me to help choose a tie for his first date. {He came back to tell us it went well. We all cheered.|He’s sixty-eight. We went with the blue.}
+<at-store>A lady asked me to guess her size. {No. I’ve been doing this too long.|There’s no right answer and she knew it.}
+<!at-market>Same {song|playlist} for {eleven|nine} weeks. {I hear it in the bath.|I know what the saxophone is going to do and I can’t stop it.}
 “I’m just looking.” {So am I, madam. So are all of us.|Three hours, they looked.}
-Dropped a whole {tray of eggs|shelf of jam}. {It went on for longer than you’d think.|Everyone went “wheyyy.” Including the manager.}
-Somebody left a birthday cake at the till. {She came back running. We’d put a candle on it.|We’re guarding it like a crown.}
+<!at-market>Dropped a whole {tray of eggs|shelf of jam}. {It went on for longer than you’d think.|Everyone went “wheyyy.” Including the manager.}
+<!at-market>Somebody left a birthday cake at the till. {She came back running. We’d put a candle on it.|We’re guarding it like a crown.}
+<at-market>Set up in the dark. {Home by two with one turnip.|The pigeons were here first.}
+<at-market>I swap whatever’s left with the flower stall at closing. {My kitchen looks like a wedding.|Nobody in my street has ever been short of tulips.}
+<as-fish>“Is it fresh?” {It was in the sea this morning, madam. It had plans.|It’s fresher than I am.}
+<at-market>The wind took {the awning|all my price signs} at nine. {Everything was one price till lunch.|Three of us ran after it.}
+<at-market>A dog had half a {cheese|sausage} off the next stall. {He looked so proud.|His owner bought the other half. Good man.}
+<at-market>Same woman every morning, same three {tomatoes|lemons}. {Today she took four. I didn’t ask.|She picks them like she’s hiring them.}
+<at-market>My voice has gone. {The bananas haven’t.|At home I asked for the salt and they heard me next door.}
+<at-market>Somebody haggled with me for twenty minutes over one {onion|lemon}. {I gave it to him. He’d earned it.|He paid full price in the end and shook my hand.}
+<at-market>Eleven months of the year I know everybody’s dog and nobody’s name. {In the twelfth they all bring cards.|The dogs don’t mind.}
 `),
   food: b(`
-Table of {twelve|fourteen}, separate bills, one of them paid in vouchers from another restaurant.
-<morning>Up at 3:40 to do the dough. The street is so quiet you can hear the traffic lights change.
-Someone sent back the {soup because it was “too wet.”|ice cream because it was “very cold.”}
-The dishwasher broke on {a Saturday|the busiest night of the year}. {I will not be taking questions.|My hands are prunes.}
-A couple came back for their anniversary. I served them on their first date. Didn’t tell them.
-Dropped a full tray and the whole room clapped. Thank you, you’ve been a wonderful audience.
-New menu goes live tomorrow and I’ve eaten nothing but {test risotto|trial custard} for four days.
-“We’ll just have tap water and {the bread|a look at the menu}.” {For three hours.|They left me a drawing instead of a tip. It’s a good drawing.}
-Regular’s usual, before he’s sat down. {He looked at me like I’d done magic.|Today he wanted something else. We’re all shaken.}
-Smell of {onions|frying oil} is in my {hair|coat|pillow} for good. {The dogs on my street adore me.|I noticed someone on the bus breathing in.}
-Kitchen’s {38|41} degrees. {The butter’s given up. So has Luis.|I stood in the walk-in fridge and thought about my choices.}
-{He proposed|A man proposed} at table {six|nine}. {She said yes, and then the lights went out. Unrelated. Nobody believed us.|The ring was in the tiramisu. She was very nearly fast enough to eat it.}
+<at-kitchen/cafe>Table of {twelve|fourteen}, separate bills, one of them paid in vouchers from another restaurant.
+<morning,at-bakery>Up at 3:40 to do the dough. The street is so quiet you can hear the traffic lights change.
+<at-kitchen>Someone sent back the {soup because it was “too wet.”|ice cream because it was “very cold.”}
+<!at-bakery>The dishwasher broke on {a Saturday|the busiest night of the year}. {I will not be taking questions.|My hands are prunes.}
+<at-kitchen,as-waiter/owner/manager>A couple came back for their anniversary. I served them on their first date. Didn’t tell them.
+<at-kitchen/cafe>Dropped a full tray and the whole room clapped. Thank you, you’ve been a wonderful audience.
+<at-kitchen/cafe>New menu goes live tomorrow and I’ve eaten nothing but {test risotto|trial custard} for four days.
+<at-kitchen/cafe>“We’ll just have tap water and {the bread|a look at the menu}.” {For three hours.|They left me a drawing instead of a tip. It’s a good drawing.}
+<at-kitchen/cafe>Regular’s usual, before he’s sat down. {He looked at me like I’d done magic.|Today he wanted something else. We’re all shaken.}
+<at-kitchen>Smell of {onions|frying oil} is in my {hair|coat|pillow} for good. {The dogs on my street adore me.|I noticed someone on the bus breathing in.}
+<at-kitchen>Kitchen’s {38|41} degrees. {The butter’s given up. So has Luis.|I stood in the walk-in fridge and thought about my choices.}
+<at-kitchen>{He proposed|A man proposed} at table {six|nine}. {She said yes, and then the lights went out. Unrelated. Nobody believed us.|The ring was in the tiramisu. She was very nearly fast enough to eat it.}
+<at-cafe>“Just a normal coffee.” {We have eleven. None of them is called that.|I gave him what I drink. He nodded.}
+<at-cafe>A man’s been writing his novel at table four since {spring|last year}. {One tea a day. I’m in it now. I’ve got a limp.|He asked me for a word for “sad, but with a hat.”}
+<at-cafe>Wrote “{Brain|Clove|Moth}” on somebody’s cup. {It’s loud in here, all right.|They’ve kept it.}
+<at-cafe>The milk steamer has started singing. {Two customers hummed along.|It’s nearly a tune. We’ve called someone.}
+<at-bakery>Sold out of {the round ones|buns} by half past seven. {There was nearly an incident.|A man asked if there were any in the back. There’s flour in the back.}
+<at-bakery>Wedding cake went out in the van today. {Four tiers, eleven speed bumps.|We all stood in the road and held our breath.}
+<at-bakery>There’s flour in my {ears|phone|shoes}. {It’s structural now.|I’ve stopped asking how.}
+<at-bakery>A little boy pressed his whole face on the glass and said “that one.” {It was the display one. It’s cardboard.|It was the biggest. Obviously it was the biggest.}
+<at-bakery>The oven’s got a cold corner. {We put the ugly ones there. The ugly ones sell first.|We don’t talk about it in front of the oven.}
+<at-bakery>They spelled the name for me down the phone, for the cake. {I iced what I heard.|“Happy Birthday Bee For Bravo.”}
+<at-bakery>Smelled of bread on the bus again. {A woman leaned in. We didn’t speak of it.|Somebody asked where I’d been, as if it was somewhere wonderful.}
+<at-bakery>The starter’s older than the apprentice. {It’s better behaved.|It’s got its own shelf and, I’m told, opinions.}
+<at-hotel>A guest asked for a room away from the lift, the stairs and the street. {I’ve put him in the garden.|I gave him the same room and said it was special.}
+<at-hotel>Left behind this week: {a trumpet|one ski|a set of teeth}. {Nobody’s rung.|It’s at the desk. It’s nice to have company.}
+<at-hotel>An old couple checked in today. Same room, same week, since {1979|1984}. {We don’t let anybody else have it.|They’ve got their own mugs in the cupboard.}
+<as-housekeep>Forty sheets by {eleven|noon}. {I fold in my sleep.|I can do a swan. Nobody asked for a swan. They’re getting swans.}
+<at-hotel>“What time is breakfast till?” {Ten. It’s nine fifty-nine and he’s on the stairs.|Ten. Same man every morning, one minute past.}
+<at-hotel>Fire alarm at {three|four} in the morning. It was toast. {Thirty people in the car park getting to know each other.|I’ve now seen everybody’s pyjamas.}
+<at-hotel>Somebody’s written “{the pillows understood me|smells of my aunt, five stars}” in the guest book. {I’m framing it.|I’ve read it out to the whole staff.}
+<at-hotel>A guest asked what there is to do round here. {I drew her a map. It’s mostly bakeries.|“Nothing,” I said, “and it’s lovely.”}
+<at-hotel>The key for room {nine|six} came back in the post. {With a card. “Sorry. Lovely beds.”|It’s better travelled than I am.}
 `),
   build: b(`
 Whoever wired this house in the {eighties|seventies} had a sense of humour.
-Client changed his mind about the wall. The wall is finished. {The wall was always going to be finished.|He’d like it “a bit more left.”}
-<old>Drove past a place I built in my twenties. Still standing. Slowed down and everything.
+<at-site>Client changed his mind about the wall. The wall is finished. {The wall was always going to be finished.|He’d like it “a bit more left.”}
+<old,at-site/roof>Drove past a place I built in my twenties. Still standing. Slowed down and everything.
 Measured twice, cut once, still wrong.
 Found a newspaper from {1961|1954|1972} behind a panel today. {The weather was bad then too.|Someone had done the crossword.}
-<rain>Rain stopped work at ten so we played cards in the van till {lunch|three}.
+<rain,at-site/roof>Rain stopped work at ten so we played cards in the van till {lunch|three}.
 First day on the new site. Somebody has already lost the good ladder.
 Client’s gran brought us tea on the hour, every hour. {Best site I’ve ever worked on.|I’ve had eleven. I can see through walls.}
 Client’s little girl wore a hard hat all day and told us where we’d gone wrong. {She had a point about the door.|She’s got a clipboard. I called her “boss.”}
 “While you’re here, could you just…” {It’s been two weeks.|I’ve now fixed a gate, a bike and a cuckoo clock.}
 Wrote my name on the inside of the wall before we closed it up. {I always do.|Next to somebody else’s from 1948.}
-{The radio|Our radio} only gets {the farming news|one station}. {I could tell you the price of barley.|Six grown men, whole chorus, up a scaffold.}
+<at-site/roof>{The radio|Our radio} only gets {the farming news|one station}. {I could tell you the price of barley.|Six grown men, whole chorus, up a scaffold.}
 Lost my tape measure. {It was on my belt.|It’s in the wall. It’s staying in the wall.}
 `),
   transport: b(`
-Kid on the {7:15|8:05} has been showing me a new drawing every day this week. Today I was in it.
-Six hours of motorway and the radio only gets one station and it is all {polka|panpipes}.
-Delivered a {wardrobe|piano stool|fridge} to the fourth floor. The lift works. They told me after.
-Somebody left a single {crutch|roller skate|wedding shoe} on the bus. I have so many questions.
-Sunrise from the cab this morning made up for the 4am start. Mostly.
-My passenger fell asleep and I drove round the block once so he could finish the dream.
-The sat nav sent me down a farm track again. {The farmer waved. We’re basically friends.|He’s put up a sign. It’s got my number plate on it.}
-“Leave it with a neighbour.” {The neighbour was a goat.|Which one? They all came out. They all wanted it.}
-“Leave it somewhere safe.” {I put it in the kennel. The dog signed for it, more or less.|It’s in the wheelbarrow, under a cabbage. I left a map.}
-Whole bus sang happy birthday to {an old lady|a woman in a paper crown}. {I did an extra lap of the roundabout.|I’m not supposed to use the microphone for that. I used the microphone for that.}
-Nineteen boxes. {Address says “the blue door.” They’re all blue.|The one at the very back is the first drop. Every time.}
-Night run. {Just me, the cat’s eyes and a flask.|There’s a fox at the same junction at the same time. I flash the lights for him.}
-Delayed by {a swan|a bull|a very old tortoise}. {You should see the form for that.|He would not be hurried.}
+<at-bus/rail,as-driver/conductor>Kid on the {7:15|8:05} has been showing me a new drawing every day this week. Today I was in it.
+<as-lorry>Six hours of motorway and the radio only gets one station and it is all {polka|panpipes}.
+<at-haulage/courier,as-driver,!as-fork>Delivered a {wardrobe|piano stool|fridge} to the fourth floor. The lift works. They told me after.
+<at-bus>Somebody left a single {crutch|roller skate|wedding shoe} on the bus. I have so many questions.
+<as-lorry/bus-driver/taxi/train-driver>Sunrise from the cab this morning made up for the 4am start. Mostly.
+<as-taxi>My passenger fell asleep and I drove round the block once so he could finish the dream.
+<as-lorry/delivery/taxi>The sat nav sent me down a farm track again. {The farmer waved. We’re basically friends.|He’s put up a sign. It’s got my number plate on it.}
+<as-delivery>“Leave it with a neighbour.” {The neighbour was a goat.|Which one? They all came out. They all wanted it.}
+<as-delivery>“Leave it somewhere safe.” {I put it in the kennel. The dog signed for it, more or less.|It’s in the wheelbarrow, under a cabbage. I left a map.}
+<as-bus-driver>Whole bus sang happy birthday to {an old lady|a woman in a paper crown}. {I did an extra lap of the roundabout.|I’m not supposed to use the microphone for that. I used the microphone for that.}
+<as-delivery/lorry>Nineteen boxes. {Address says “the blue door.” They’re all blue.|The one at the very back is the first drop. Every time.}
+<as-lorry>Night run. {Just me, the cat’s eyes and a flask.|There’s a fox at the same junction at the same time. I flash the lights for him.}
+<!at-air>Delayed by {a swan|a bull|a very old tortoise}. {You should see the form for that.|He would not be hurried.}
+<at-bus/rail/air>The board says on time. {The board hasn’t looked outside.|The board’s an optimist.}
+My {flask|soup}’s leaked all over my bag. {My sandwiches are a stew now. I’ve eaten worse.|I found out by sitting down.}
+Up at {ten to four|half past three}. {Me and one very confused blackbird.|The whole city asleep and me looking for my other sock.}
+The vending machine at work gave me two. {I told nobody. I’m telling you.|Best thing that’s happened since the new seats.}
+Whoever had my locker before me {ate a lot of nuts|had a very long beard}. {We’ve never met. I know everything about him.|I find new evidence every week.}
+<at-bus/rail/taxi>Somebody rang to ask where we are. {We’d like to know too.|I could see him from the window. He waved.}
+<at-bus/rail>New timetable’s out. {It was written by somebody who’s never met a hill.|It assumes nobody ever needs the toilet.}
+<at-bus/rail/air/taxi>Lost property today: {a cello|one crutch|a birthday cake with a bite out of it}. {How has nobody rung about it.|It’s on the desk. We say good morning to it.}
+<at-bus/rail>Somebody’s retiring after {thirty-one|forty} years. {We got him a clock. He’s spent his whole life looking at a clock.|His whole family came along on the last run.}
+<at-rail,as-conductor/attendant>“Does this train stop at…” {It does now.|He was on the one going the other way. We waved.}
+<at-rail>A little boy knows more about the engine than I do. {He corrected me, politely, in front of everyone.|He’s six. I’ve asked when he can start.}
+<at-air>A {pink suitcase|cardboard box} went round {nine|eleven} times today. {How has nobody claimed it.|It looked lonelier every lap.}
+<at-air>A little girl waves at the planes from the fence. {She’s there every Sunday. We look for her now.|Everybody waves back. Everybody.}
+<as-pilot/flight>Woke up and had to look at the {curtains|light switch} to see which country it was. {It was mine.|Wrong twice.}
+<as-pilot/flight>Somebody clapped when we landed. {One man. Very slowly.|I nearly bowed.}
+<as-flight>“Can you open a window?” {We’re quite high up, sir.|Third one this month.}
+<as-check/baggage>Weighed a bag for a man who’d packed {a whole cheese|two bricks|an anvil}. {He was very calm about it.|We don’t ask.}
+<as-dispatch>“I’m outside the big tree.” {Found him. To be fair, it was a very big tree.|There are nine hundred trees.}
+<as-dispatch>Three radios, two phones and one of me. {I answered a banana at lunch.|Somebody’s gone to the right street in the wrong town.}
+<as-dispatch,longjob>I’ve talked to one of the drivers on the radio for years. Met him today. {He’s TALL.|We didn’t know what to say without the crackle.}
+<at-haulage/courier>{Four|Nine} hundred boxes marked fragile. {One marked “not very.”|The one we dropped was cushions. Somebody up there likes us.}
+<at-haulage/courier>We’ve got a crate of {garden gnomes|trophies|left gloves} with no address on it. {They’ve been here a month. They’re staff now.|We’ve all had a guess.}
+<at-haulage,!as-lorry>Everything in here beeps. {I heard it when I reversed out of bed.|You learn which one means move.}
+<at-haulage,!as-lorry>Nobody’s been up to shelf {nineteen|forty-one} since the last manager. {There’s a box that just says “MAYBE.”|We found a Christmas tree. Decorated.}
+<at-courier>It’s always the smallest box that weighs the most. {I don’t know what’s in it. I know how my knees feel.|“Careful, it’s heavy,” she said, after.}
+<at-courier>Somebody ordered {forty rubber ducks|one single spoon}. {Next-day delivery. It’s urgent, then.|I’d love to know. I’m not allowed to ask.}
 `),
   office: b(`
 We had a meeting to prepare for the meeting. {The meeting was then cancelled.|There’ll be a meeting about how it went.}
@@ -774,132 +866,274 @@ The new machine beeps in the exact key of a song I hate.
 Night shift, week {three|two}. I have forgotten what vegetables are.
 We hit the target a day early and they gave us cake. {It was good cake.|One cake. There are ninety of us.}
 Line went down for two hours and we solved everybody’s love life while we waited.
-Forty years the old press ran. Switched it off for the last time today. Somebody saluted.
-My jacket smells of machine oil no matter what I do. {The dog next door likes it.|People give me space on the bus. I don’t mind.}
+<at-works>Forty years the old press ran. Switched it off for the last time today. Somebody saluted.
+<!at-foods>My jacket smells of machine oil no matter what I do. {The dog next door likes it.|People give me space on the bus. I don’t mind.}
 Found a {smiley face|love heart|fish} drawn in the dust on top of unit {4|7}. {Nobody goes up there. Who goes up there.|It’s been there longer than me.}
 Earplugs in for eight hours and I {still had the song stuck in my head|heard my own thoughts. Mostly soup}.
-{Saw|I saw} something we made in {a shop window|a film} {today|last night}. {I told the whole row. “That’s OURS.”|That’s my weld. I’d know it anywhere.}
+{Saw|I saw} something we made in {a shop window|a film} {today|last night}. {I told the whole row. “That’s OURS.”|I’d know it anywhere. I nearly went in.}
 Somebody’s painted {eyes|a moustache} on the forklift. {It’s called Brenda now. It works better.|Morale has never been higher.}
 Boxes. {Then more boxes. Then a different size of box, for a treat.|Two thousand and six of them. I counted, to stay awake.}
+<at-textiles>Eleven miles of {blue|curtain} today. {I dream in stripes.|My own curtains don’t fit.}
+<at-textiles>Saw a stranger in one of ours at the {bus stop|market}. {I wanted to check the hem. I didn’t check the hem.|She’d put the buttons in the wrong holes. It looked better.}
+<at-foods>Nine thousand {pies|dumplings} today. {I had toast for dinner.|One of them was shaped like a duck. We stopped the line.}
+<at-foods>Hairnet and beard net. {My own cousin walked past me.|It’s not a look. It’s two looks.}
 `),
   farm: b(`
-One of the goats has worked out the gate. {The others are being briefed.|He came to the kitchen window to tell me.}
-<rain>First decent rain in five weeks. Stood out in it like an idiot.
-Calf at {2am|half past three}, both doing well, I am not.
-You can’t rush {tomatoes|pumpkins}. I’ve tried.
-The bees are in a mood today and frankly so am I.
-Prices are down again. {The cows have not been informed.|The tractor needs a part. The part’s in another country.}
-<morning>Boat out at four, back by nine, asleep by nine fifteen.
-One sheep on the wrong side of the fence. {Always the same sheep.|I put her back. She was out again before I’d shut the gate.}
-{Lost|I lost} a boot in the mud by the {trough|bottom gate}. {Hopped home.|It’s gone. It belongs to the field now.}
-{Scarecrow’s|The scarecrow’s} got a {crow|pigeon} on it. {Asleep.|We’ve had a talk about his performance.}
-<winter>Broke the ice on the troughs [n2] times {today|since dawn}. {They all watch me do it and none of them help.|My hands are somewhere in these gloves.}
-Hens laid {eleven|nine}. {There are twelve hens. Nobody’s saying anything.|One of them’s green. I’ve been smiling all day.}
-<summer>{Hay’s in.|Got the hay in.} {Forty minutes before the storm. I’ll sleep for a week.|Neighbours came with forks and nobody had to ask.}
+<at-animals>One of the goats has worked out the gate. {The others are being briefed.|He came to the kitchen window to tell me.}
+<rain,at-animals/crops>First decent rain in five weeks. Stood out in it like an idiot.
+<at-animals/vet>Calf at {2am|half past three}, both doing well, I am not.
+<at-crops>You can’t rush {tomatoes|pumpkins}. I’ve tried.
+<at-crops>The bees are in a mood today and frankly so am I.
+<at-animals>Prices are down again. {The cows have not been informed.|The tractor needs a part. The part’s in another country.}
+<morning,as-fisherman/deckhand>Boat out at four, back by nine, asleep by nine fifteen.
+<at-animals>One sheep on the wrong side of the fence. {Always the same sheep.|I put her back. She was out again before I’d shut the gate.}
+<at-animals>{Lost|I lost} a boot in the mud by the {trough|bottom gate}. {Hopped home.|It’s gone. It belongs to the field now.}
+<at-crops>{Scarecrow’s|The scarecrow’s} got a {crow|pigeon} on it. {Asleep.|We’ve had a talk about his performance.}
+<winter,at-animals>Broke the ice on the troughs [n2] times {today|since dawn}. {They all watch me do it and none of them help.|My hands are somewhere in these gloves.}
+<at-animals>Hens laid {eleven|nine}. {There are twelve hens. Nobody’s saying anything.|One of them’s green. I’ve been smiling all day.}
+<summer,at-animals>{Hay’s in.|Got the hay in.} {Forty minutes before the storm. I’ll sleep for a week.|Neighbours came with forks and nobody had to ask.}
+<cold,at-crops>Frost coming. {Up all night with blankets for the trees. Yes, the trees.|I’ve tucked in nine hundred of them.}
+<at-crops>One {marrow|pumpkin} got away from us under the leaves. {It’s the size of a dog.|It took two of us. We’ve named it.}
+<at-crops>Something’s been eating the {lettuces|strawberries}. {I sat up with a torch. It was next door’s tortoise.|It leaves me the ones it doesn’t like.}
+<at-crops>A wasp and I disagreed about a {pear|plum}. {The wasp made its point.|It can have it.}
+<at-crops>Picking since {five|six}. {My back’s a question mark.|One for every crate, that’s the rule. I’m very full.}
+<at-crops>People came out from the city to pick their own. {They picked four. They took sixty photos.|A little boy asked where we make them.}
+<at-crops>The greenhouse is nicer than my house. {I’ve moved a chair in.|I had lunch in there with the cucumbers.}
+<at-fish>{Nothing|Nothing at all} today. {One boot. Size nine. Good boot.|Even the seals looked sorry for us.}
+<at-fish>There’s a gull that only likes me. {He waits on the rail. I’ve stopped pretending I don’t bring extra.|Everybody’s noticed. It’s getting awkward.}
+<at-fish>Mended nets all {afternoon|morning}. {My hands do it and my head goes off on its own.|There’s one knot nobody will own up to.}
+<at-fish>They say I smell of fish. {I can’t smell it. That’s the problem.|I get the whole bench to myself on the bus.}
+<at-fish>Something came up today that none of us could name. {We said sorry and put it back.|It looked at us like we were the strange ones.}
+<at-fish>Flat calm out there. {You could hear somebody laughing two boats away.|Nobody spoke. Nobody wanted to be the one.}
+<at-fish>We weighed the big one. {The scales said four kilos. We’re saying six.|There’s a photo. There’s only a photo. We ate it.}
+<at-fish>The ice machine’s given up. {We’ve borrowed the café’s.|Everybody’s being very brave about the smell.}
+<at-vet>A cat came in for a check-up. {Eleven scratches, and that’s just me.|She examined us.}
+<at-vet>“He’s never bitten anyone.” {He has now.|Three kilos, and he held the whole room.}
+<at-vet>A boy brought in a {snail|worm|moth} in a matchbox. {Full examination. Fit as a fiddle.|He’s to have one leaf, twice a day.}
+<at-vet>A dog came in who’d eaten {a sock|a whole candle|somebody’s wedding ring}. {They always come out.|He’s very pleased with himself.}
+<at-vet>Waiting room: {two parrots, both shouting|a goose, a cat and a man holding his breath}. {Nobody’s looking at anybody.|It’s gone quiet since the python came in.}
+<at-vet>Somebody rang at {two|four} in the morning because the hamster “looked sad.” {The hamster’s fine.|He’s nocturnal. He was having a lovely time.}
+<at-vet>The old dog from number nine walked out of here on his own four legs. {Everybody came out to see.|There wasn’t a dry eye at the desk.}
+<at-animals>One of the cows has learned to open the feed store. {She isn’t sorry.|She let three friends in.}
+<at-animals>The new {calf|kid} won’t stop following me. {I went to the post office. We went to the post office.|I’ve been headbutted with love all day.}
+<at-animals>The rooster’s {an hour early|about forty minutes off}. {Nobody’s had the heart to tell him.|The whole valley’s up.}
 `),
   public: b(`
-<longjob>Cat in a tree. An actual cat in an actual tree. [jobyears] years I’ve waited.
-Form 11B has been replaced by form 11C, which is the same, but {blue|sideways}.
-A dog on my route has started bringing me its own post.
-Someone wrote to the council to say thank you for the new bench. We’ve framed it.
-Someone rang to report a suspicious goose. {It was, to be fair, very suspicious.|We sent a car. We’ve got a goose.}
-Bin day after a bank holiday. If you know you know.
-Public consultation {tonight|this week}. {Two hundred chairs, four people, one very strong opinion about ducks.|A man spoke for forty minutes about a lamp post. He made some good points.}
-{Found|We found} the keys to {the old clock tower|a room nobody knew about}. {It’s full of chairs. Hundreds of chairs.|Someone had left a calendar up. 1987.}
-A boy asked if I was “a real one.” {I said yes. I stood up straighter for the rest of the day.|I let him try the hat.}
-Somebody’s knitted a {scarf|hat} for the {statue|bollard} outside. {There’s no form for that. We’re leaving it.|We’ve had complaints that the other one hasn’t got one.}
-Pothole reported. Pothole filled. {Same man rang to report it’s “too smooth.”|He sent a photo of it with a flower in. Before AND after.}
+<longjob,at-fire>Cat in a tree. An actual cat in an actual tree. [jobyears] years I’ve waited.
+<at-council/police/post>Form 11B has been replaced by form 11C, which is the same, but {blue|sideways}.
+<as-postal>A dog on my route has started bringing me its own post.
+<at-council/parks>Someone wrote to the council to say thank you for the new bench. We’ve framed it.
+<at-police>Someone rang to report a suspicious goose. {It was, to be fair, very suspicious.|We sent a car. We’ve got a goose.}
+<as-refuse>Bin day after a bank holiday. If you know you know.
+<at-council>Public consultation {tonight|this week}. {Two hundred chairs, four people, one very strong opinion about ducks.|A man spoke for forty minutes about a lamp post. He made some good points.}
+<at-council>{Found|We found} the keys to {the old clock tower|a room nobody knew about}. {It’s full of chairs. Hundreds of chairs.|Someone had left a calendar up. 1987.}
+<as-police/firefighter>A boy asked if I was “a real one.” {I said yes. I stood up straighter for the rest of the day.|I let him try the hat.}
+<at-council/parks>Somebody’s knitted a {scarf|hat} for the {statue|bollard} outside. {There’s no form for that. We’re leaving it.|We’ve had complaints that the other one hasn’t got one.}
+<at-council>Pothole reported. Pothole filled. {Same man rang to report it’s “too smooth.”|He sent a photo of it with a flower in. Before AND after.}
+<!at-parks>Somebody came in just to get warm. {We’ve got a chair for that.|We had a good long talk about soup.}
+A class of {six|seven}-year-olds sent us a drawing. {It’s on the door. It’s staying on the door.|We’re all in it. I’m the one with the enormous hands.}
+The kettle here is older than the building. {It’s listed.|Nobody’s allowed to clean it. We think that’s what holds it together.}
+Phone rang. “Is that the pizza place?” {We’re one digit out. I know their opening hours by heart.|I took the order. I don’t know what came over me.}
+<as-refuse>A little girl waves at the lorry every {Tuesday|Thursday}. {We do the horn for her.|She was ill last week. We slowed down anyway.}
+<as-refuse>Somebody put a {rocking horse|piano stool} out with the bins. {I knocked. She’d changed her mind.|It’s in the cab. It’s ours now.}
+<at-fire>Open day. {Nineteen children in one engine.|Somebody’s gran slid down the pole. Twice.}
+<at-fire>Called out to a {smoking toaster|man stuck in a swing}. {It’s fine. We’ve been asked to keep it quiet.|We stayed for tea.}
+<at-fire>My turn to cook for the shift. {They run into burning buildings and not one of them will eat a courgette.|The alarm went as I put it on the plates. It always does.}
+<at-fire>Checked {forty|sixty} smoke alarms in one street. {One of them was a doorbell.|One lady’s is called Gerald.}
+<at-fire>Rolled hose for an hour. {It’s never the same length twice.|My arms have gone somewhere else.}
+<at-police>Handed in at the desk today: {a wooden leg|a single glove|a very calm hen}. {He described where he found it for nineteen minutes.|It’s got a label and a shelf.}
+<at-police>A lady rang because next door’s music was “too good.” {We went round. She had a point.|She wanted to know what it was called.}
+<at-police>A lost boy had a go of the radio till his mum came. {He didn’t want to leave.|He’s reported us all for having no biscuits.}
+<at-police>A man came in to confess. {He’s had a library book since 1991.|He’s been moving his neighbour’s gnome. A little, every night, for eleven years.}
+<as-police>Pulled over a {tractor|mobility scooter} for speeding. {He was delighted.|He asked for it in writing, to show his friends.}
+<at-post>Parcel, terribly wrapped, obviously a {bicycle|guitar}. {“It’s a surprise,” she said.|I’ve told nobody.}
+<at-post>Addressed to “{the lady with the red door|Grandad, up the hill}.” {It got there.|I knew exactly who.}
+<at-post>Queue out of the door and a man choosing one stamp. {He chose for a long time.|He went with the bird. Good choice.}
+<at-post>A postcard turned up that was posted in {1987|1994}. {“Weather lovely.” I’m sure it was.|We took it round ourselves.}
+<at-post>Somebody posted their own {keys|sandwich} in the box outside. {He was very polite about it.|It happens about once a month.}
+<at-parks>The ducks have taken the small island. {We’re in talks.|It’s theirs now. We’ve moved the sign.}
+<at-parks,autumn>Planted {four|six} hundred bulbs. {The squirrels watched the whole thing.|Come back in spring and act surprised.}
+<at-parks>There’s a {tent|picnic table|deckchair} up a tree. {No, we don’t know either.|We’ll need the bigger ladder.}
+<at-parks>The old oak by the gate’s come through another year. {I patted it. Don’t tell anyone.|There’s a man who checks on it too. We nodded.}
+<at-parks>Someone asked what time the hill closes. {I said six.|I’m still thinking about it.}
+<at-parks,autumn>Moved the leaves. {They’ve come back.|There’s a hedgehog in the pile. It’s his pile now.}
+<at-parks>A man asked if the {statue|pond} was “always there.” {I said it was new. Let him have that.|He’s been coming for thirty years.}
+<at-library>“It had a blue cover and somebody died.” {Found it in four minutes.|There are nine hundred. We’re starting at A.}
+<at-library>A book came back that was due in {1983|1996}. {She brought flowers with it.|He’d been walking the long way round us for years.}
+<at-library>Found in a returned book: {a rasher of bacon|a pressed flower|half a love letter}. {It’s in the drawer with the others.|We’ve all read that page to see why.}
+<at-library>Story time. {Thirty children, one dragon, and I’m the dragon.|A dad at the back asked for the dragon again.}
+<at-library>Had to ask the {chess club|knitting group} to keep it down. {Again.|It’s always the quiet ones.}
+<at-library>An old man reads us the weather out of the paper every day. {We’ve got a window. We’d never say.|He does a different voice for wind.}
+<at-library>Helped a lady send her first email. {It was to her sister. She cried, I cried, the printer jammed.|It said “HELLO IT IS ME.”}
 `),
   finance: b(`
-Claim form today: “Cause of damage: {brother-in-law|a confident squirrel|pride}.”
+<at-insurance>Claim form today: “Cause of damage: {brother-in-law|a confident squirrel|pride}.”
 Quarter end. {See you all in a week.|I’ve got crisps in the drawer and I’m not ashamed.}
-Lady comes in every Friday to check her money is still there. It is. We have a nice chat.
+<at-bank>Lady comes in every Friday to check her money is still there. It is. We have a nice chat.
 I explained compound interest to a teenager and watched the light leave his eyes.
-Someone tried to deposit a jar of {buttons|very old foreign coins}.
-Out by {four cents|one cent}. {We found it at ten to eight. I’ve never been so happy about four cents.|Nobody’s going home. It’s the principle.}
-A man took out his savings to buy {a boat|a llama|a very small vineyard}. {He showed us a picture. We all shook his hand.|I advised against it. I also asked if I could come and see it.}
-Pen on a chain. {Someone’s taken the chain.|The pen’s gone. We have a chain.}
-First home loan I’ve ever got through for someone who’d been told no {twice|four times}. {She hugged the plant.|We both did a small dance on either side of the glass.}
+<at-bank>Someone tried to deposit a jar of {buttons|very old foreign coins}.
+<at-bank>Out by {four cents|one cent}. {We found it at ten to eight. I’ve never been so happy about four cents.|Nobody’s going home. It’s the principle.}
+<at-bank>A man took out his savings to buy {a boat|a llama|a very small vineyard}. {He showed us a picture. We all shook his hand.|I advised against it. I also asked if I could come and see it.}
+<at-bank>Pen on a chain. {Someone’s taken the chain.|The pen’s gone. We have a chain.}
+<at-bank>First home loan I’ve ever got through for someone who’d been told no {twice|four times}. {She hugged the plant.|We both did a small dance on either side of the glass.}
 Column B doesn’t match column F. {Column F is lying. I can feel it.|I’ve printed it out and I’m looking at it from further away.}
+<at-insurance>“It was like that when I got here.” {That’s the whole statement.|There was a diagram. The diagram didn’t help.}
+<at-insurance>Went out to look at a {roof|garden wall}. {There’s a cow on it. Nobody had mentioned the cow.|“That’s not the bit that fell down,” he said, as it fell down.}
+<at-insurance>Photo attached to today’s claim: {somebody’s thumb|a dog, looking sorry}. {Approved.|I’ve asked for a second angle.}
+<at-insurance>A man asked if he’s covered for {geese|being wrong}. {I checked. He isn’t.|It’s on page forty. Nobody’s ever got to page forty.}
+<at-insurance>Both drivers say the other one was “parked, but fast.” {I’ve read it out to everyone here.|There are two drawings. They’re of different roads.}
+<at-insurance>She rang to say the lost ring had turned up. {In the flour. We all cheered.|She could’ve kept quiet. She rang.}
 `),
   media: b(`
-Client wants it “the same but completely different.”
+<at-studio/print>Client wants it “the same but completely different.”
 File is called {final_FINAL_v9_use_this_one|final2_REAL_ok_new|untitled_7_LAST}. It was not the one.
-Interviewed a man who has collected {4,000 spoons|900 kettles|every bus ticket since 1971}. Best hour of my month.
-Can you make the logo bigger. Can you make it smaller. Can you make it round.
+<at-press/radio,!as-photographer>Interviewed a man who has collected {4,000 spoons|900 kettles|every bus ticket since 1971}. Best hour of my month.
+<at-studio/print>Can you make the logo bigger. Can you make it smaller. Can you make it round.
 Deadline moved forward two days. Coffee has been informed.
-Saw a stranger reading something I {wrote|made} on the train. Sat very still.
-“Can it pop more?” {It’s a funeral notice.|I moved it two pixels. They cried with joy.}
-We printed {“Bored of Directors”|“Happy Brithday”}. {Four of us read it. FOUR.|To be fair, letters have never been so numerous.}
-{Went out|We went out} for one shot of an empty street. {Nobody told the parade.|There’s a man waving in every single frame.}
-{Cut|We cut} it from four hours to {nine minutes|ninety seconds}. {My favourite bit went first. It always does.|It’s better. I hate that it’s better.}
-Picked the green. {Then the slightly other green. It’s been a long meeting.|There were sixty-one greens.}
+<at-press/studio>Saw a stranger reading something I {wrote|made} on the train. Sat very still.
+<at-studio/print>“Can it pop more?” {It’s a funeral notice.|I moved it two pixels. They cried with joy.}
+<at-press/print>We printed {“Bored of Directors”|“Happy Brithday”}. {Four of us read it. FOUR.|To be fair, letters have never been so numerous.}
+<at-film>{Went out|We went out} for one shot of an empty street. {Nobody told the parade.|There’s a man waving in every single frame.}
+<at-film>{Cut|We cut} it from four hours to {nine minutes|ninety seconds}. {My favourite bit went first. It always does.|It’s better. I hate that it’s better.}
+<at-studio/print>Picked the green. {Then the slightly other green. It’s been a long meeting.|There were sixty-one greens.}
+Somebody’s taken my good chair. {I can hear him leaning back in it.|There’s a notice up. It’s very well designed.}
+“It’ll only take five minutes.” {It’s dark now.|He’s gone home. I’m on hour six.}
+<at-press>Correction, page nine: the man is a baker, not “a bother.” {He’s been very good about it.|The correction had a mistake in it.}
+<at-press>Letters page: nine about bins, one about love. {Guess which one went at the top.|The one about love mentions bins.}
+<at-press>Slow news day. {Someone’s been sent to look at a big marrow.|The front page is a duck. It’s a good duck.}
+<at-press>Paperboy asked for {my autograph|a copy with him in it}. {He’s in the background, on his bike, page four.|He’s got me to sign the crossword.}
+<at-radio>Ninety seconds of silence, live on air. {Somebody had unplugged us to charge a phone.|Eleven people rang to say it was the best bit.}
+<at-radio>The same man rings in every night. {He’s never been on topic. He’s never been wrong either.|Last week he didn’t, so we rang him. He was at his sister’s.}
+<at-radio>A lady asked for “the one with the trumpet and the sad bit.” {We found it. She’d danced to it in 1966.|Six of us humming in a corridor. Got it on the fourth try.}
+<at-radio>Somebody sneezed during the {news|weather}. {We’ve blamed the microphone.|Bless you, said four thousand people.}
+<at-radio>The red light’s on when we’re live. {It’s been on since Tuesday. It’s broken. We’re all being very polite.|I’ve started whispering when I see a kettle.}
+<as-presenter>I’ve got a cold and everybody says I’ve “never sounded better.” {I’m keeping it.|I’m gargling gravel tomorrow.}
+<at-film>We’re on take {thirty-one|nineteen}. {The dog’s been perfect every time.|It’s a man walking through a door.}
+<at-film>{Held|I held} an umbrella over a {lamp|camera} for {five|six} hours. {Nobody held one over me.|I’m in the credits.}
+<at-film>The man at the back of the shot keeps eating the fruit. {It’s wax. He hasn’t noticed.|He’s the best thing in it.}
+<at-film>Fake snow all day. {It’s in my ears. I’ll be finding it for a year.|The neighbours came out and started a snowball fight.}
 `),
   care: b(`
-She said “just a trim” and then cried. In a good way. I think.
-Groomed a dog today that was {60% dog, 40% leaf|mostly knot}.
-I know more secrets than any priest in this city.
-New client said he “doesn’t really do stairs.” The {gym|studio} is upstairs.
-Fully booked till Thursday and my wrists know it.
-Boy fell asleep halfway through his first haircut. Finished it very, very quietly.
-“Do whatever you like,” she said. {I have waited years for those words.|She did not mean it.}
-{Four|Three} generations in one chair {today|this week}. {Same ears, all of them.|Great-grandad went last and got the boldest one.}
-Someone asked for “the one from the film.” {They wouldn’t say which film.|We watched the clip nine times. We got there.}
-Regular of mine is {moving away|getting married on Saturday}. {She booked the last slot so we’d have longer to talk.|I gave her the good scissors treatment and the good biscuits.}
-Hair {in my tea|in my shoes|behind the light switch}. {None of it mine.|It’s how they’ll identify me.}
-Told someone it’d grow back. {It’s an EYEBROW, but it will.|It did. She sent a photo. Phew.}
+<as-hair>She said “just a trim” and then cried. In a good way. I think.
+<as-groom>Groomed a dog today that was {60% dog, 40% leaf|mostly knot}.
+<at-salon/barber>I know more secrets than any priest in this city.
+<at-gym>New client said he “doesn’t really do stairs.” The {gym|studio} is upstairs.
+<!at-nursery>Fully booked till Thursday and my wrists know it.
+<as-hair/barber>Boy fell asleep halfway through his first haircut. Finished it very, very quietly.
+<as-hair/nail>“Do whatever you like,” she said. {I have waited years for those words.|She did not mean it.}
+<at-barber>{Four|Three} generations in one chair {today|this week}. {Same ears, all of them.|Great-grandad went last and got the boldest one.}
+<as-hair/barber>Someone asked for “the one from the film.” {They wouldn’t say which film.|We watched the clip nine times. We got there.}
+<at-salon/barber>Regular of mine is {moving away|getting married on Saturday}. {She booked the last slot so we’d have longer to talk.|I gave her the good scissors treatment and the good biscuits.}
+<as-hair/barber/groom>Hair {in my tea|in my shoes|behind the light switch}. {None of it mine.|It’s how they’ll identify me.}
+<as-beautician>Told someone it’d grow back. {It’s an EYEBROW, but it will.|It did. She sent a photo. Phew.}
+Somebody’s left {an umbrella|one shoe} by the door. {Day three.|We know whose. We’re waiting to see if she dares.}
+Somebody brought us {mangoes|a cake} today, for no reason. {The best kind of reason.|We closed for six minutes.}
+Phone went {eleven|fourteen} times before nine. {Twice it was the same lady, checking it was still us.|Everybody wants Saturday. There’s only one Saturday.}
+<at-salon>Three hours under the dryer. {She’s read every magazine and proposed two marriages.|She came in for the company. The hair’s a bonus.}
+<as-nail>{Tiny|Very tiny} {lemons|daisies}, all ten of them. {I had to stop breathing for the last two.|She’s waving at everyone. That’s the job done.}
+<as-beautician/nail>She told me the whole divorce between the left hand and the right. {I can’t say. But the RIGHT hand.|She felt better by the thumb.}
+<at-barber>He took his hat off and we both looked at it for a while. {“Can you save it?” I’m a barber, not a priest.|He’d done it himself. In the dark, he said.}
+<at-barber>Dad and son, same cut, same chair. {Same face when I got the clippers out.|The little one gave me the tip. In marbles.}
+<at-gym>“Is this the beginners’ class?” {It is now.|He’s eighty-one and he can touch the floor with his elbows.}
+<at-gym>I said “and breathe out.” {Somebody’s stomach answered.|Somebody snored. There’s no higher compliment.}
+<at-gym>The new mirrors have arrived. {Nobody can stop looking. It’s not helping.|We’re all in better shape just standing near them.}
+<at-gym>I said “last one” {four|six} times. {They’ve started counting.|There’s a mug with it on now.}
+<at-gym>She did her first {press-up|handstand} today. {We rang the bell. We haven’t got a bell. We hit a bottle.|She went straight out and told a stranger.}
+<at-gym>The music stopped and eleven people froze mid-lunge. {Nobody wanted to be the first to move.|Longest nine seconds of my career.}
+<at-nursery>Somebody’s put {porridge|a raisin} in my pocket. {“For later,” she said.|It’s not the worst thing I’ve found in there.}
+<at-nursery>Nap time. {All fourteen of them, at once. I’m scared to sit down.|Thirteen asleep and one telling me about trains.}
+<at-nursery>There’s been a wedding in the sandpit. {The groom left to look at a digger.|I cried. The cake was a bucket.}
+<at-nursery>I’ve been a {horse|shop|bridge} since {nine|ten} o’clock. {Business is good.|My knees would like a word.}
+<at-nursery>“My daddy’s got a bald bit.” {He was standing right there.|She drew it. It’s going home in her bag.}
+<at-nursery>Hand painting. {Painted wall, painted door, painted me.|Somebody did the guinea pig. He looks wonderful.}
+<at-nursery>He let go of his mum’s hand and walked in by himself today. {She watched through the window for ten minutes.|He came back out to tell her she could go.}
+<at-dogs>Six dogs, six leads, one squirrel. {I’ve seen the whole park now.|My arm’s longer than it was this morning.}
+<at-dogs>“He hates baths.” {He slept through it.|He does. I’m wearing most of it.}
+<at-dogs>Every dog goes home with a bandana. {One of them took his off, folded it and sat on it.|The enormous one chose pink.}
+<at-dogs>There’s a {poodle|terrier} who walks himself here. {Every Thursday. He knows the way and he knows there’s ham.|We ring his owner. She says “tell him five o’clock.”}
 `),
   arts: b(`
-Played to nine people tonight. Eight clapped. One was the barman.
-School group today. One asked if the {dinosaur was “still mad about it.”|statue was “allowed to be like that.”}
-Opening night. I have been sick twice and I only do the lights.
-A man stood in front of one painting for forty minutes. Then he said “huh” and left.
-Rehearsal ran {four|three} hours over and nobody noticed until the cleaner came in.
-The {door|staircase} on stage came off in my hand. {I said “typical” and it got the biggest laugh of the night.|I carried it for the rest of the scene.}
-Someone sneezed in the quietest bar of the whole piece. {In the right key.|The cellist lost it completely.}
-A visitor asked where the toilets were and then stayed {two hours|till closing}. {That’s how it starts.|He’s bought a membership.}
-Found {a sandwich|a shoe} inside {the tuba|a suit of armour}. {We don’t know. We’re not asking.|It’s in the catalogue now.}
-Understudy went on tonight. {She was sick with nerves and then she was astonishing.|We all stood in the wings and forgot to breathe.}
-Moved a {vase|harp|two-tonne lion} today. {I’ve aged. The vase hasn’t.|Six of us, eleven steps, no talking.}
+<at-orchestra,!as-manager>Played to nine people tonight. Eight clapped. One was the barman.
+<at-museum/gallery>School group today. One asked if the {dinosaur was “still mad about it.”|statue was “allowed to be like that.”}
+<as-technician>Opening night. I have been sick twice and I only do the lights.
+<at-museum/gallery>A man stood in front of one painting for forty minutes. Then he said “huh” and left.
+<at-theatre/orchestra>Rehearsal ran {four|three} hours over and nobody noticed until the cleaner came in.
+<as-actor>The {door|staircase} on stage came off in my hand. {I said “typical” and it got the biggest laugh of the night.|I carried it for the rest of the scene.}
+<at-orchestra>Someone sneezed in the quietest bar of the whole piece. {In the right key.|The cellist lost it completely.}
+<at-museum/gallery>A visitor asked where the toilets were and then stayed {two hours|till closing}. {That’s how it starts.|He’s bought a membership.}
+<at-museum>Found {a sandwich|a shoe} inside a suit of armour. {We don’t know. We’re not asking.|It’s in the catalogue now.}
+<at-orchestra>Found {a sandwich|a shoe} inside the tuba. {We don’t know. We’re not asking.|It explains the last two concerts.}
+<at-theatre>Understudy went on tonight. {She was sick with nerves and then she was astonishing.|We all stood in the wings and forgot to breathe.}
+<at-museum/gallery>Moved a {vase|two-tonne lion} today. {I’ve aged. It hasn’t.|Six of us, eleven steps, no talking.}
+<at-orchestra>Took a harp up a spiral staircase. {I’ve aged. The harp hasn’t.|Six of us, no talking.}
+The café here does better business than we do. {It’s the cake.|I can’t blame anyone. I’ve had the cake.}
+The heating’s off again. {Everybody’s in coats. It’s quite atmospheric.|We’re calling it part of the experience.}
+The posters are up and the date’s wrong. {We’re doing it on the wrong date now. It’s easier.|Four hundred of them. Four HUNDRED.}
+The letter about the money came. {It’s a maybe. We framed the maybe.|Nobody’s opened it. It’s on the windowsill.}
+A little boy asked if we all live here. {“Mostly,” I said.|I’ve been thinking about it since lunch.}
+<at-gallery>Somebody left an umbrella on the floor of room two. {There’s a crowd round it.|Eleven people have taken its picture.}
+<at-theatre>There was a ghost in the third row again. {It’s the caretaker, asleep.|We leave him a programme.}
+<at-theatre>The costume doesn’t do up. {It did up on Tuesday. What happened on Wednesday.|Nine safety pins and a lot of hope.}
 `),
   science: b(`
-{Eighteen|Thirty} months of data and the answer is “it depends.”
-Our sample freezer has a name and a birthday.
-The model works! Nobody touch anything. Nobody breathe.
-Reviewer 2 has struck again. {“Interesting, but why?” Good question. Rude, but good.|He wants a whole new winter of data.}
-We tested it to destruction. It took longer than expected. We’re so proud.
-Field day. {Mud in places mud shouldn’t be.|The equipment’s fine. I fell in.}
-Unexpected result. {Cleaned the lens. Expected result.|Nobody’s saying it out loud yet. We’re just all standing near it.}
-The {centrifuge|spectrometer} is making {a new noise|its noise}. {We’ve written it down. That’s what we do.|It stopped when the engineer arrived. Obviously.}
-Someone labelled {a tube|a whole tray} “{???|mystery|DO NOT (ask Priya)}.” {It’s from 2018.|I asked Priya. Priya won’t say.}
-Explained my job to {a taxi driver|a seven-year-old} in one sentence. {They understood it better than the committee.|“So you look at mud.” Yes. I look at mud.}
-A decimal point. {One. It was a bridge in one column and a teaspoon in the other.|That’s what the last nine days have been about.}
+<!at-architects>{Eighteen|Thirty} months of data and the answer is “it depends.”
+<at-lab>Our sample freezer has a name and a birthday.
+<at-lab>The model works! Nobody touch anything. Nobody breathe.
+<at-lab>Reviewer 2 has struck again. {“Interesting, but why?” Good question. Rude, but good.|He wants a whole new winter of data.}
+<at-engineering>We tested it to destruction. It took longer than expected. We’re so proud.
+<as-geolog/environ/survey>Field day. {Mud in places mud shouldn’t be.|The equipment’s fine. I fell in.}
+<!at-architects>Unexpected result. {Cleaned the lens. Expected result.|Nobody’s saying it out loud yet. We’re just all standing near it.}
+<at-lab>The {centrifuge|spectrometer} is making {a new noise|its noise}. {We’ve written it down. That’s what we do.|It stopped when the engineer arrived. Obviously.}
+<at-lab>Someone labelled {a tube|a whole tray} “{???|mystery|DO NOT (ask Priya)}.” {It’s from 2018.|I asked Priya. Priya won’t say.}
+<at-lab/engineering>Explained my job to {a taxi driver|a seven-year-old} in one sentence. {They understood it better than the committee.|“So you look at mud.” Yes. I look at mud.}
+<!at-lab>A decimal point. {One. It was a bridge in one column and a teaspoon in the other.|That’s what the last nine days have been about.}
+<at-engineering>“Can you make it lighter, stronger and cheaper?” {Pick two. He picked four.|I drew him a cloud.}
+<at-engineering>It’s not supposed to hum. {It’s a nice hum, though.|We’ve all had our ears against it.}
+<at-engineering>The drawing says clockwise. The thing says otherwise. {I’m with the thing.|We’ve turned the drawing round.}
+<at-engineering>One screw left over. {Nobody’s saying anything.|It’s gone in the jar with the others. It runs fine.}
+<at-architects>Client wants more light and fewer windows. {I’ve gone for a walk.|I’ve drawn a hole. He loves the hole.}
+<at-architects>The little model’s finished. {Somebody’s put a tiny dog in the lobby. It’s staying.|I dropped it on the stairs. It’s open-plan now.}
+<at-architects>They built it the wrong way round. {It’s better. Nobody needs to know.|The bathroom has a wonderful view of the bay.}
+<at-architects>Stood across the road from one of ours today. {A man was eating his lunch against it. Best review we’ve had.|They’ve painted the door blue. I’ve decided to live with it.}
+<at-architects>“Where do the stairs go?” {Excellent question. Late, but excellent.|We all looked at the drawing. It went very quiet.}
+<at-architects>{Eleven|Nine} versions of one {roof|staircase}. {He’s gone back to the first.|My favourite’s number six. Nobody asked.}
+<at-architects>The planning meeting lasted {four|five} hours. {It was about a hedge.|They loved the tree. The tree isn’t ours.}
+<at-architects>Measured an old house today. {Not one corner of it is square. I’ve never liked a house more.|There’s a cupboard that’s bigger inside. I did it three times.}
+<at-architects>The big printer’s out of everything but pink. {It’s a very cheerful car park.|He likes it. He LIKES it.}
 `),
   law: b(`
 Witness today, asked to describe the man: “{sort of man-shaped|taller than a chair}.”
 {Four|Six} hundred pages by Monday. Kettle’s on.
-Won one today for someone who really needed it. Walked home the long way.
-Two neighbours, one hedge, eleven years. We settled at five past four. {They shook hands. I had to look at the ceiling.|They went for a drink. TOGETHER.}
+<as-lawyer>Won one today for someone who really needed it. Walked home the long way.
+<at-firm>Two neighbours, one hedge, eleven years. We settled at five past four. {They shook hands. I had to look at the ceiling.|They went for a drink. TOGETHER.}
 “Hereinafter.” {I said it at dinner. Out loud. To a child.|I’ve typed it forty times today and it’s stopped being a word.}
 Judge’s phone went off {in closing|mid-sentence}. {It was the {cha-cha|theme from a cartoon}. Nobody moved.|Nobody looked at anybody.}
 The new chairs in court three squeak. {The most serious morning of the year, and every time he moved: a duck.|We’re all sitting very, very still.}
-Contract with a typo that gives him {the sheep instead of the shop|a lease of 9,999 years}. {He’s keeping it.|Both sides laughed. Then both sides stopped laughing.}
-Client brought {a photo album|a cake|his own chair} as evidence. {Admissible, in my view.|I’ve seen weaker cases.}
-Read clause {14(b)|9(c)} so many times I {dreamed about it|could sing it}. {It wins, though. It’s always the boring one that wins.|It’s got a sort of tune.}
+<at-firm>Contract with a typo that gives him {the sheep instead of the shop|a lease of 9,999 years}. {He’s keeping it.|Both sides laughed. Then both sides stopped laughing.}
+<at-firm>Client brought {a photo album|a cake|his own chair} as evidence. {Admissible, in my view.|I’ve seen weaker cases.}
+<at-firm>Read clause {14(b)|9(c)} so many times I {dreamed about it|could sing it}. {It wins, though. It’s always the boring one that wins.|It’s got a sort of tune.}
+<at-court>His name was called three times. {He was asleep behind the pillar.|He was in the wrong room, giving evidence about a cow.}
+<at-court>The jury’s out. {They’ve asked for biscuits and a bigger table.|They’ve asked what counts as a shed.}
+<at-court>“All rise.” {There was a dog at the back. The dog rose.|One man had been standing the whole time. He sat down.}
+<at-court>The lost property shelf here has {a stuffed owl|a wedding dress|one crutch} on it. {“Exhibit C,” says the label.|Nobody’s appealed.}
+<at-court>He swore to tell the whole truth. {It took till lunch.|There was a LOT of it.}
 `),
   home: b(`
 The worst thing about working for yourself is that the boss knows all your excuses.
-Invoice paid only {74|61|90} days late. Growth.
-Sold out by noon!! Sorry to everyone who came after, more tomorrow.
-<cat>Working from the kitchen table again. My colleague is a cat and she does nothing.
+<at-service>Invoice paid only {74|61|90} days late. Growth.
+<at-seller>Sold out by noon!! Sorry to everyone who came after, more tomorrow.
+<cat,as-freelance/translat/tutor>Working from the kitchen table again. My colleague is a cat and she does nothing.
 New customer found me because {her aunt’s neighbour|a man at the bus stop} talks. Best marketing there is.
 Gave myself the afternoon off. {Rang myself at three to ask where that thing was.|Spent it worrying. Worst boss I’ve ever had.}
 “Can you do it cheaper?” {I can do it worse.|I said no. Out loud. Then I lay down.}
 {Employee of the month:|Staff meeting today:} {me again.|I brought biscuits. I ate the biscuits.}
-A customer sent {a photo|a card} of it in {her kitchen|its new home}. {I’ve looked at it more than I’ve looked at my own family today.|It’s on the wall above the invoices.}
+<at-seller,!as-market/street>A customer sent {a photo|a card} of it in {her kitchen|its new home}. {I’ve looked at it more than I’ve looked at my own family today.|It’s on the wall above the invoices.}
 Busy, busy, nothing for {nine|six} days, then {everyone at once|three calls in the shower}. {I’ve said yes to all of it. I’m an idiot.|That’s the whole business model.}
 Shoebox of receipts. {It’s {March|April|that time} again.|One of them’s just a leaf.}
-Pitched up next to {the honey man|a woman who sells whistles}. {We’ve swapped stock.|I’ve heard every whistle. I’ve got a favourite.}
+<as-market/street/craft>Pitched up next to {the honey man|a woman who sells whistles}. {We’ve swapped stock.|I’ve heard every whistle. I’ve got a favourite.}
+<at-service>“It’s only a small job.” {I’ve cancelled Thursday.|It’s got a sequel.}
+<at-seller>A woman picked one up, put it down, walked off and came back. {Four times. She took two.|I pretended I hadn’t been watching.}
+<as-tutor>He got it. {Six weeks, one fraction, and he shouted so loud his mum came in.|I went round the corner before I did my little dance.}
 `),
   household: b(`
 Folded everything. Sat down. Someone walked in with a wet towel.

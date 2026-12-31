@@ -50,8 +50,8 @@ export interface ReplyItem {
   byAuthor: boolean
 }
 export interface CommentItem extends ReplyItem {
-  /** The conversation so far; each line answers the one before. */
-  replies: ReplyItem[]
+  /** The conversation so far, in order of time. `to` is the line each answers: 0 is the comment. */
+  replies: (ReplyItem & { to: number })[]
 }
 
 export interface LifeEvent {
