@@ -1,3 +1,4 @@
+import { dayNumber } from '../calendar'
 import { hash2, namespace, permute, type Rng } from '../hash'
 
 /**
@@ -8,10 +9,16 @@ import { hash2, namespace, permute, type Rng } from '../hash'
  *                always gives the same value within one post; add a digit
  *                ([food2]) for a different draw
  *   <a,!b>       leading conditions: a must hold, b must not; 35+ is an age
+ *   <2027-03>    the month from which the line is used. Posts from before then
+ *                never see it, so the library can grow under old posts
  *
  * Templates are plain text in library.ts, one per line, so growing the world
  * is a matter of adding lines.
  */
+/** A list as it is written in the library, one line to an entry. */
+export interface Block {
+  text: string
+}
 export type Node = string | { alt: Node[][] } | { slot: string }
 export interface Template {
   need: string[]
@@ -41,9 +48,67 @@ export const AGE = /^\d+\+$/
 /** Words that belong to a grown-up life. A line containing one is 18+ without having to say so. */
 export const GROWN =
   /\b(work(ing)?(?! on)|(?<!post )office|(?<!“)boss|colleagues?|in a meeting|mortgage|rent|payday|bills?|bank|wine|beer|pub|drinking|diet|drove(?! me)|driving|pulled over|parking|parallel parked|satnav|my car|flatmates?|in-laws|landlord|adult(s|hood)?)\b/i
-/** Could someone write this at this hour? */
-export const timely = (text: string, hour: number): boolean =>
-  Object.values(CLOCK).every(([re, ok]) => !re.test(text) || ok(hour))
+/* ---------------------------------------------------------------- editions */
+
+const MONTH = /\b(\d{4})-(\d\d)\b/
+/** The start of any line: how deep a reply it is, who says it, and its conditions. */
+const HEAD = /^(>*) ?(?:(?:a|cx|c|x): )?(?:<([^>]*)>)?/
+
+/** The day from which a line is used; 0 if it was always there. */
+function startOf(conditions = ''): number {
+  const m = MONTH.exec(conditions)
+  if (!m) return 0
+  const month = Number(m[2])
+  if (month < 1 || month > 12) throw new Error(`There is no month ${m[0]}.`)
+  return dayNumber(Number(m[1]), month, 1)
+}
+
+/** The days on which a list changed, and the list from each of them on. */
+interface Editions {
+  from: number[]
+  lists: Block[]
+}
+const editions = new WeakMap<Block, Editions>()
+
+export function editionsOf(block: Block): Editions {
+  let e = editions.get(block)
+  if (e) return e
+  const lines = block.text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((text) => {
+      const [, marks, conditions] = HEAD.exec(text)!
+      return { text, depth: marks.length, from: startOf(conditions) }
+    })
+  const from = [...new Set([0, ...lines.map((l) => l.from)])].sort((a, b) => a - b)
+  const on = (day: number): Block => {
+    // What is said below a comment goes with it.
+    let without = Infinity
+    const text = lines.filter((l) => {
+      if (l.depth > without) return false
+      without = l.from > day ? l.depth : Infinity
+      return l.from <= day
+    })
+    return { text: text.map((l) => l.text).join('\n') }
+  }
+  e = { from, lists: from.map((day, i) => (i === from.length - 1 ? block : on(day))) }
+  editions.set(block, e)
+  return e
+}
+
+/**
+ * A list as it stood on a day. Which line someone gets depends on every other
+ * line in the list, so posts must only ever see the list of their own day.
+ */
+export function edition(block: Block, day: number): Block {
+  const { from, lists } = editionsOf(block)
+  let i = from.length - 1
+  while (i > 0 && from[i] > day) i--
+  return lists[i]
+}
+
+/* ----------------------------------------------------------------- parsing */
 
 export function parseTemplate(line: string): Template {
   let src = line.trim()
@@ -52,7 +117,7 @@ export function parseTemplate(line: string): Template {
   if (src.startsWith('<')) {
     const end = src.indexOf('>')
     for (const c of src.slice(1, end).split(','))
-      (c.startsWith('!') ? not : need).push(c.replace('!', '').trim())
+      if (!MONTH.test(c)) (c.startsWith('!') ? not : need).push(c.replace('!', '').trim())
     src = src.slice(end + 1).trim()
   }
   if (src.includes('[s]')) need.push('subject')
@@ -93,9 +158,9 @@ export function parseTemplate(line: string): Template {
   return { need, not, nodes: seq(''), source: line }
 }
 
-const cache = new WeakMap<object, Template[]>()
+const cache = new WeakMap<Block, Template[]>()
 /** Parse a block of templates (one per line) once. Replies, which start with >, are left out: see talk.ts. */
-export function templates(block: { text: string }): Template[] {
+export function templates(block: Block): Template[] {
   let t = cache.get(block)
   if (!t) {
     t = block.text

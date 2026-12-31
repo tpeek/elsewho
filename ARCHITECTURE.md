@@ -159,6 +159,16 @@ The page knows the types in `engine/views.ts` and a few constants, and calls `ap
 typed message channel. If workers are unavailable the same engine loads on the
 page's thread.
 
+The engine comes in two downloads. `api.ts` and everything it needs is enough to show
+posts. `later.ts` adds what people say under them, about a sixth of the whole, and is
+fetched when the first post asks how many comments it has. Until then a post shows no
+number of comments, which is not the same as none. Two consequences:
+
+- How many comments there are depends on what is said, because an answer needs something
+  to answer. So the home feed ranks posts by reactions and by how many friends comment,
+  not by how long they went on.
+- The words of posts can't wait in the same way, because the first screen needs them.
+
 ## Decisions and what they cost
 
 | Decision                                  | Why                                                                       | Cost                                                                                       |
@@ -188,3 +198,11 @@ page's thread.
 `tests/engine/golden.json` holds a fingerprint of the current world, and a test
 fails if any change alters it by accident. The same fingerprint has been compared
 between V8 (Chrome) and JavaScriptCore (Safari) and is identical.
+
+The library can grow without a new version. A line can carry the month it begins in, and
+`edition` in `grammar.ts` gives each post the list as it stood on its own local day, so
+the shuffle that deals lines to people is the same for every older post. Everything under
+a post uses the edition of the post's day too, however late people join in. The
+fingerprint has a digest of every list for each month in which it grew, because the
+sample of posts could miss a small change. `npm run golden` compares them with the date
+and refuses to alter a month that has begun.

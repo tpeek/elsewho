@@ -21,7 +21,8 @@ the same results in different browser engines.
 ## Next
 
 1. **Publish the site.** The code is public; the site isn’t yet. The build and workflow
-   are ready. Publishing fixes the world: after that, changes to people or posts need a new version.
+   are ready. Publishing fixes the world: after that, new lines need a month to begin in, and
+   other changes to people or posts need a new version.
 2. **More writing.** The library has more than doubled, and is still the main limit on
    believability. See the backlog.
 3. **Conversations with a history.** Threads are conversations now, but each one stands
@@ -47,8 +48,8 @@ with these differences:
 - **Oxlint instead of ESLint.** It was already here, reads TypeScript and is much faster.
 - **A larger script budget.** The template allows 200 KiB of scripts. Here the world is
   code, so the page has 400 KiB and the engine 512 KiB, unpacked, within the template's
-  1 MiB in all. The engine had 480 KiB until conversations were added. Less than
-  1 KiB of the new budget is left, so the next addition to the library needs another
-  answer, such as loading part of it later.
+  1 MiB in all. The engine had 480 KiB until conversations were added. Comments
+  now load after the first posts, with 128 KiB of their own, which leaves about 90 KiB for
+  more lines, over a third of what the library of posts takes now.
 - **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
   component, and the rule would reorder it by selector.

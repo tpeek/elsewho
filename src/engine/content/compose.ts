@@ -37,14 +37,15 @@ import { portraitOn } from '../visuals/portrait'
 import type { SceneSpec } from '../visuals/scenes'
 import {
   AGE,
+  type Block,
   choose,
   CLOCK,
+  edition,
   expand,
-  GROWN,
+  fits,
   type Resolver,
   type Template,
   templates,
-  timely,
 } from './grammar'
 import {
   BIRTHDAY,
@@ -651,6 +652,8 @@ function compose(ref: PostRef): PostContent {
   const c = new Context(life, day, hour, city, r, p)
   const topics = hobbiesOn(life, day).map((h) => h.topic)
 
+  /** The library as it was that day. */
+  const lines = (block: Block): Template[] => templates(edition(block, day))
   let category: Category = 'everyday'
   let pool: readonly Template[] = []
   let text = ''
@@ -702,7 +705,7 @@ function compose(ref: PostRef): PostContent {
     ) {
       milestone = top
       category = 'news'
-      pool = templates(NEWS[top.kind])
+      pool = lines(NEWS[top.kind])
       c.vars.name = top.name ?? ''
       if (top.kind === 'moved') c.vars.newcity = top.city!.name
       if (top.kind === 'project') c.vars.name = top.text.charAt(0).toLowerCase() + top.text.slice(1)
@@ -732,7 +735,7 @@ function compose(ref: PostRef): PostContent {
     const own = anniversary(m.birth, y)
     if ((day === own || day === own + 1) && r.chance(0.8) && firstSince(ref, m.seat, own)) {
       category = 'birthday'
-      pool = templates(BIRTHDAY.own)
+      pool = lines(BIRTHDAY.own)
       c.subject = 'birthday'
     } else {
       const close = c.kin.filter(
@@ -746,7 +749,7 @@ function compose(ref: PostRef): PostContent {
       if (close.length && r.chance(0.6) && firstSince(ref, m.seat, day)) {
         const k = r.pick(close)
         category = 'birthday'
-        pool = templates(k.kind === 'child' && r.chance(0.6) ? BIRTHDAY.child : BIRTHDAY.kin)
+        pool = lines(k.kind === 'child' && r.chance(0.6) ? BIRTHDAY.child : BIRTHDAY.kin)
         setWho(k.member.first, k.member.gender, k.member)
         c.vars.rel =
           k.kind === 'spouse' && !c.married
@@ -774,7 +777,7 @@ function compose(ref: PostRef): PostContent {
       if (!hit || !firstSince(ref, m.seat, hit.day)) continue
       category = 'news'
       milestone = hit
-      pool = templates(KIN_NEWS[hit.kind])
+      pool = lines(KIN_NEWS[hit.kind])
       setWho(k.member.first, k.member.gender, k.member)
       c.vars.rel = kinLabel(k.kind, k.member.gender)
       c.subject = k.member.first
@@ -791,7 +794,7 @@ function compose(ref: PostRef): PostContent {
   if (holiday && r.chance(holiday.pull)) {
     category = 'holiday'
     const own = HOLIDAY[holiday.id]
-    pool = own ? (r.chance(0.8) ? templates(own) : templates(HOLIDAY.any)) : templates(HOLIDAY.any)
+    pool = own ? (r.chance(0.8) ? lines(own) : lines(HOLIDAY.any)) : lines(HOLIDAY.any)
     c.vars.holiday = holiday.name
     c.subject = holiday.name
     if (['christmas', 'xmaseve'].includes(holiday.id) && c.weather.temp < 20) scene = 'snowhouse'
@@ -799,7 +802,7 @@ function compose(ref: PostRef): PostContent {
   }
   if (!pool.length && c.trip && r.chance(0.72)) {
     category = 'travel'
-    pool = templates(POSTS.travel)
+    pool = lines(POSTS.travel)
     c.subject = c.trip.city.name
     scene =
       Math.abs(c.trip.city.lat) < 34 && r.chance(0.5)
@@ -818,7 +821,7 @@ function compose(ref: PostRef): PostContent {
       const hit = near.find((x) => (acc -= x.w) <= 0) ?? near[near.length - 1]
       event = hit.event
       category = 'event'
-      pool = templates(EVENT[event.kind])
+      pool = lines(EVENT[event.kind])
       Object.assign(c.vars, event.vars, { oddcity: event.vars.city ?? city.name })
       if (event.who !== undefined) {
         const star = getLife(event.who).member
@@ -844,7 +847,7 @@ function compose(ref: PostRef): PostContent {
       c.vars.stage = x < 0.25 ? 'early' : x < 0.75 ? 'middle' : 'late'
       c.vars.projecting = PROJECT_WORDS[project.kind.id]
       c.subject = project.kind.id === 'licence' ? 'driving' : 'project'
-      pool = templates(POSTS.project)
+      pool = lines(POSTS.project)
       scene =
         {
           garden: 'garden',
@@ -895,11 +898,11 @@ function compose(ref: PostRef): PostContent {
     if (category === 'hobby' || (category === 'exercise' && sporty && r.chance(0.5))) {
       const mine =
         category === 'exercise' ? topics.filter((x) => INTERESTS[x].group === 'sport') : topics
-      const lines = mine.flatMap((x) => templates(HOBBY_MOMENTS[INTERESTS[x].id]))
-      const t = choose(lines, r, c, turn)
+      const all = mine.flatMap((x) => lines(HOBBY_MOMENTS[INTERESTS[x].id]))
+      const t = choose(all, r, c, turn)
       if (t) {
         const about =
-          INTERESTS[mine.find((x) => templates(HOBBY_MOMENTS[INTERESTS[x].id]).includes(t))!]
+          INTERESTS[mine.find((x) => lines(HOBBY_MOMENTS[INTERESTS[x].id]).includes(t))!]
         write(t)
         c.subject = low(about.label)
         scene = about.scene
@@ -909,18 +912,18 @@ function compose(ref: PostRef): PostContent {
       const industry = jobOn(life, day)!.place.industry.id
       const t =
         industry === 'household' || r.chance(0.62)
-          ? choose(templates(WORK_MOMENTS[industry]), r, c, turn)
+          ? choose(lines(WORK_MOMENTS[industry]), r, c, turn)
           : null
       if (t) write(t)
       c.subject = 'work'
-      pool = templates(POSTS.work)
+      pool = lines(POSTS.work)
     } else {
-      pool = templates(POSTS[category as keyof typeof POSTS])
+      pool = lines(POSTS[category as keyof typeof POSTS])
     }
   }
 
   if (!text) {
-    write(choose(pool, r, c, turn) ?? choose(templates(POSTS.everyday), r, c, turn)!)
+    write(choose(pool, r, c, turn) ?? choose(lines(POSTS.everyday), r, c, turn)!)
   }
 
   /* Second beats: storytellers say more, the terse stop here. */
@@ -930,12 +933,9 @@ function compose(ref: PostRef): PostContent {
     text.length < 150 &&
     r.chance(0.02 + 0.2 * p.verbosity * p.verbosity)
   ) {
-    const tail = r.pick(
-      ['', ...(TAILS[category] ?? (mood === 'sad' ? [] : TAILS['*']))].filter((x, _, all) =>
-        x === '' ? all.length === 1 : timely(x, hour) && (c.has('18+') || !GROWN.test(x)),
-      ),
-    )
-    if (mood !== 'sad' && tail) text += `${/[\p{L}\d]$/u.test(text) ? '.' : ''} ${tail}`
+    const tail = r.pick(lines(TAILS[category] ?? TAILS['*']).filter((t) => fits(t, c)))
+    if (mood !== 'sad' && tail)
+      text += `${/[\p{L}\d]$/u.test(text) ? '.' : ''} ${expand(tail.nodes, r, c)}`
   }
 
   /* Pictures and links. */
@@ -945,13 +945,15 @@ function compose(ref: PostRef): PostContent {
   const imageSeed = r.u32()
   if (category === 'article') {
     c.vars.city = city.name
-    const h = choose(templates(HEADLINES), r, c)!
+    const h = choose(lines(HEADLINES), r, c)!
     link = { title: expand(h.nodes, r, c), source: r.pick(SOURCES) }
     c.subject = 'article'
   } else if (category === 'meme') {
-    const [top, bottom, pic] = r.pick(
-      c.has('18+') ? MEME_IMAGES : MEME_IMAGES.filter((x) => !GROWN.test(x.join(' '))),
+    // Only the age matters: a caption about tonight is not said tonight.
+    const caption = r.pick(
+      lines(MEME_IMAGES).filter((t) => t.need.every((n) => !AGE.test(n) || c.has(n))),
     )
+    const [top, bottom, pic] = expand(caption.nodes, r, c).split('|')
     image = {
       scene: 'meme',
       seed: imageSeed,

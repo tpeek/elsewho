@@ -8,7 +8,16 @@ import { cityOn, getLife, hobbiesOn, low, relationOn } from '../life'
 import { COUNTRIES, homeZone } from '../partition'
 import { personalityOf } from '../personality'
 import { applyVoice, factsOf, voiceOf, type PostContent } from './compose'
-import { AGE, choose, expand, parseTemplate, type Resolver, type Template } from './grammar'
+import {
+  AGE,
+  type Block,
+  choose,
+  edition,
+  expand,
+  parseTemplate,
+  type Resolver,
+  type Template,
+} from './grammar'
 import { EMOJI } from './library'
 import { COMMENTS } from './replies'
 
@@ -28,8 +37,8 @@ export interface Say extends Template {
   replies: Say[]
 }
 
-const trees = new WeakMap<object, Say[]>()
-export function sayings(block: { text: string }): Say[] {
+const trees = new WeakMap<Block, Say[]>()
+export function sayings(block: Block): Say[] {
   let roots = trees.get(block)
   if (roots) return roots
   roots = []
@@ -330,16 +339,18 @@ export function firstSay(
     milestone && relative === null && SHARED.includes(milestone.kind) && ctx.has('spouseof')
   const bank = ours ? 'ours' : bankFor(post.content)
   const any = !SERIOUS.includes(bank) && r.f() < (who.tie === 'family' ? 0.3 : 0.12)
+  /* A thread belongs to its post: what is written later never changes it, however late people come. */
+  const lines = (b: string) => sayings(edition(COMMENTS[b], post.day))
   const banks = any ? ['any', bank] : SERIOUS.includes(bank) ? [bank] : [bank, 'any']
   for (const b of banks) {
     const say = choose(
-      sayings(COMMENTS[b]).filter((s) => !used.has(s)),
+      lines(b).filter((s) => !used.has(s)),
       r,
       ctx,
     )
     if (say) return say
   }
-  return choose(sayings(COMMENTS[bank]), r, ctx)
+  return choose(lines(bank), r, ctx)
 }
 
 /** What someone in the conversation answers, if anything suits them at that moment. */
@@ -387,13 +398,13 @@ export interface CrowdLines {
 }
 const crowds = new WeakMap<PostContent, CrowdLines[]>()
 /** The comments that can get 0, 1, 2 and 3 answers in a row. */
-export function crowdSayings(content: PostContent): CrowdLines[] {
+export function crowdSayings({ content, day }: Post): CrowdLines[] {
   let lists = crowds.get(content)
   if (!lists) {
     const bank = bankFor(content)
     const by = (b: string) => {
       const out: Say[][] = Array.from({ length: MAX_CHAIN + 1 }, () => [])
-      for (const s of sayings(COMMENTS[b]))
+      for (const s of sayings(edition(COMMENTS[b], day)))
         if (impersonal(s, content)) out[Math.min(MAX_CHAIN, chain(s, content))].push(s)
       return out
     }

@@ -104,6 +104,41 @@ test('comments open into conversations, and the numbers add up', async ({ page }
   }).toPass()
 })
 
+test('a browser that refuses to start a worker shows the same world', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        throw new Error('No workers here')
+      }
+    } as unknown as typeof Worker
+  })
+  await page.goto('/#/trending?at=2026-03-03T12:00:00Z')
+  const post = page.locator('article.post').first()
+  const button = post.locator('.post-counts button', { hasText: 'comments' })
+  await expect(button).toHaveText(/\dK?comments/)
+  await button.click()
+  await expect(post.locator('.thread .comment').first()).toBeVisible()
+})
+
+test('comments that fail to load can be asked for again', async ({ page }) => {
+  let blocked = true
+  await page
+    .context()
+    .route('**/later-*.js', (route) => (blocked ? route.abort() : route.continue()))
+  await page.goto('/#/trending?at=2026-03-03T12:00:00Z')
+  const post = page.locator('article.post').first()
+  const button = post.locator('.post-counts button', { hasText: /comments/i })
+  // The rest of the post is there, and nothing claims that nobody commented.
+  await expect(post.locator('.post-counts button[aria-label*="reactions"]')).toBeVisible()
+  await expect(button).toHaveText('Comments')
+  await button.click()
+  await expect(post.getByRole('alert')).toContainText('The comments didn’t load')
+  blocked = false
+  await post.getByRole('button', { name: 'Try again' }).click()
+  await expect(post.locator('.thread .comment').first()).toBeVisible()
+  await expect(button).toHaveText(/\dK?comments/)
+})
+
 test('the time machine takes the whole site into the past and back', async ({ page }) => {
   await page.goto('/#/time')
   await page.getByRole('button', { name: 'New Year 2012' }).click()

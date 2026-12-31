@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GENERATOR_VERSION } from '../../src/engine/config'
 import { cos, exp, log, magnitude, pow, sin } from '../../src/engine/exact'
-import { fingerprint } from './fingerprint'
+import { fingerprint, libraryPrint } from './fingerprint'
 import golden from './golden.json'
 
 describe('exact mathematics', () => {
@@ -48,12 +48,34 @@ describe('exact mathematics', () => {
 })
 
 /**
- * People have links to this world. If this fails and you did not mean to change
- * it, you have a bug. If you did, raise GENERATOR_VERSION and run
- * `npm run golden`; see AGENTS.md.
+ * People have links to this world. If this fails after you added lines, run
+ * `npm run golden`: it records them if no older post changes, and says why if one
+ * does. If you added nothing, you have a bug. See AGENTS.md.
  */
 describe(`world version ${GENERATOR_VERSION}`, () => {
   it('is still the same world', () => {
-    expect({ version: GENERATOR_VERSION, ...fingerprint() }).toEqual(golden)
+    expect({ version: GENERATOR_VERSION, ...fingerprint(), library: libraryPrint() }).toEqual(
+      golden,
+    )
+  })
+})
+
+describe('the first download', () => {
+  /** Every file that loads along with one, following imports that are more than types. */
+  const loads = (file: URL, seen = new Set<string>()): Set<string> => {
+    if (seen.has(file.href)) return seen
+    seen.add(file.href)
+    const code = readFileSync(file, 'utf8')
+    for (const [, names, path] of code.matchAll(/^(?:import|export)\s([^'"]*?)from '(\..*?)'/gms))
+      if (!/^type\s/.test(names)) loads(new URL(`${path}.ts`, file), seen)
+    return seen
+  }
+  const src = (path: string) => new URL(`../../src/${path}.ts`, import.meta.url)
+  it('has no words of comments in it', () => {
+    const first = loads(src('worker/engine.worker'))
+    expect(first).toContain(src('engine/content/library').href)
+    for (const part of ['later', 'conversations', 'content/talk', 'content/replies'])
+      expect(first, part).not.toContain(src(`engine/${part}`).href)
+    expect(loads(src('engine/later'))).toContain(src('engine/content/replies').href)
   })
 })

@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { Api, Facets } from '../engine/api'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { Facets } from '../engine/api'
+import type { PostView } from '../engine/views'
+import type { Questions } from '../worker/answer'
 import { call } from './client'
 
 /** Answers kept for instant back-navigation. Bounded. */
@@ -16,12 +18,12 @@ export interface Loaded<T> {
  * Ask the engine something. While a new answer is on its way the previous one
  * stays, unless `identity` (who or what is being looked at) has changed.
  */
-export function useQuery<K extends keyof Api>(
+export function useQuery<K extends keyof Questions>(
   identity: string,
   method: K | null,
-  args: Parameters<Api[K]>,
-): Loaded<Awaited<ReturnType<Api[K]>>> {
-  type T = Awaited<ReturnType<Api[K]>>
+  args: Parameters<Questions[K]>,
+): Loaded<Awaited<ReturnType<Questions[K]>>> {
+  type T = Awaited<ReturnType<Questions[K]>>
   const key = method === null ? '' : `${method}${JSON.stringify(args)}`
   const [state, setState] = useState<{
     identity: string
@@ -61,6 +63,35 @@ export function useQuery<K extends keyof Api>(
     error: mine ? state.error : null,
     loading: state.key !== key,
   }
+}
+
+/* --------------------------------------------------------------- comments */
+
+/** Kept for as long as the post is, so a card that scrolls back has its number at once. */
+const spoken = new WeakMap<PostView, number[]>()
+export interface Spoken {
+  /** When people comment on the post; null until that is known, which is not the same as nobody. */
+  times: number[] | null
+  failed: boolean
+  retry(): void
+}
+/** The words of comments, which decide how many there are, load after the first posts. */
+export function useSpoken(post: PostView): Spoken {
+  const [failed, setFailed] = useState(false)
+  const [, redraw] = useState(0)
+  const ask = useCallback(() => {
+    if (spoken.has(post)) return
+    setFailed(false)
+    call('commentTimes', post.key).then(
+      (times) => {
+        spoken.set(post, times)
+        redraw((n) => n + 1)
+      },
+      () => setFailed(true),
+    )
+  }, [post])
+  useEffect(ask, [ask])
+  return { times: spoken.get(post) ?? null, failed, retry: ask }
 }
 
 /* ------------------------------------------------------ fixed world facts */

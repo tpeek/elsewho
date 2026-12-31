@@ -31,11 +31,12 @@ out the worker, which Chromium does not report here.
 | ------------- | ---------- |
 | Page          | 126 kB     |
 | Styles        | 7 kB       |
-| Engine worker | 218 kB     |
+| Engine worker | 184 kB     |
+| Comments      | 34 kB      |
 | Font (Latin)  | 46 kB      |
 
-The benchmark worker and the engine's fallback copy, about the same size as the
-engine, load only when needed.
+The comments load after the first posts. The benchmark worker and the engine's fallback
+copy, about the same size as the engine, load only when needed.
 
 The engine was 137 kB until 30 December 2026, when the library of posts grew. From a
 local server the first post took as long as before: 841 ms with either, medians of
@@ -46,6 +47,18 @@ reactions and comments 2 to 3% slower to build.
 Invented names, and the list of public figures to leave out, added 4 kB more, and age
 limits with lines for teenagers another 3 kB. Reading every line in the library now takes
 24 ms instead of 22, once.
+
+Comments became a download of their own on 31 December 2026, which takes 34 kB out of
+the way of the first post. Medians of alternating visits, before and after:
+
+| Connection   | First post before | After    | Comments there |
+| ------------ | ----------------- | -------- | -------------- |
+| 1.6 Mbit/s   | 2,834 ms          | 2,650 ms | 3,092 ms       |
+| Local server | 269 ms            | 269 ms   | not measured   |
+
+When a list grows, everybody's lines are shuffled again once. With a tenth more lines,
+5.9% of the first posts afterwards were built on a line from the same person's last 20;
+in the other months it was between 3.6% and 7.0%.
 
 ## The engine on one core
 

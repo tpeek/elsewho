@@ -13,6 +13,7 @@ import {
   FACTS,
   MAX_CHAIN,
   RELATIONS,
+  postOf,
   sayings,
   SERIOUS,
   type Say,
@@ -20,12 +21,12 @@ import {
 import {
   answered,
   commentsAt,
+  conversationsOf,
   crowdIndex,
   crowdThreads,
-  engagementOf,
   LEVELS,
-  viralPost,
-} from '../../src/engine/engagement'
+} from '../../src/engine/conversations'
+import { viralPost } from '../../src/engine/engagement'
 import { getMember, kinOf } from '../../src/engine/family'
 import { friendsOn } from '../../src/engine/graph'
 import { ZONES } from '../../src/engine/partition'
@@ -34,7 +35,7 @@ import { DAY, NOW } from './helpers'
 
 const day = postWindow(NOW - 16 * DAY, NOW - 15 * DAY)
 const refs = Array.from({ length: 3000 }, (_, i) => day.at((i * 48_271_973_111) % day.total))
-const under = refs.map((ref) => ({ ref, comments: engagementOf(ref).comments }))
+const under = refs.map((ref) => ({ ref, comments: conversationsOf(ref) }))
 const talks = under.flatMap(({ ref, comments }) => comments.map((c) => ({ ref, c })))
 
 const walk = (list: Say[], path: Say[] = []): { say: Say; path: Say[] }[] =>
@@ -207,11 +208,12 @@ describe('conversations among strangers', () => {
       const bank = bankFor(content)
       if (seen.has(bank)) continue
       seen.add(bank)
-      const lists = crowdSayings(content).map((x) => [...x.topic, ...x.general])
+      const crowd = crowdSayings(postOf(ref, content))
+      const lists = crowd.map((x) => [...x.topic, ...x.general])
       expect(lists.flat().length, bank).toBeGreaterThanOrEqual(45 - (bank === 'sad' ? 25 : 0))
       for (const list of lists) expect(list.length, bank).toBeGreaterThanOrEqual(3)
       for (const s of lists.flat()) expect(s.need.some((c) => FACTS.includes(c))).toBe(false)
-      crowdSayings(content).forEach((x, k) => {
+      crowd.forEach((x, k) => {
         const round = lists[k].map((_, turn) => crowdSay(x, 7, turn))
         expect(new Set(round).size).toBe(lists[k].length)
       })

@@ -7,6 +7,7 @@
 import { postsUpTo, postWindow } from '../src/engine/activity'
 import { api } from '../src/engine/api'
 import { bench, type BenchKind } from '../src/engine/bench'
+import { later } from '../src/engine/later'
 
 const now = Date.UTC(2026, 11, 28, 15)
 const kinds = (
@@ -45,6 +46,10 @@ if (!process.argv[2]) {
     postWindow(now + i * 1e7, now + i * 1e7 + 1000).at(5),
   )
   time('open a profile (cold)', 120, (i) => api.person(1 + ((i * 16_777_213) % 2_000_000_000), now))
-  time('open a post with its counts (cold)', 120, (i) => api.post(api.randomPost(i, now), now))
+  time('open a post with its counts (cold)', 120, (i) => {
+    const key = api.randomPost(i, now)
+    api.post(key, now)
+    later.commentTimes(key)
+  })
   time('build a page of the feed', 25, (i) => api.feed(now - i * 1e8, now - i * 1e8, 10, null))
 }

@@ -1,11 +1,10 @@
-import type { Api } from '../engine/api'
-import type { Request, Response } from '../worker/engine.worker'
+import type { Questions, Request, Response } from '../worker/answer'
 
 /**
  * Typed calls into the engine worker, with measured latency. If workers are
  * unavailable the engine is loaded on the main thread instead.
  */
-type Result<K extends keyof Api> = Awaited<ReturnType<Api[K]>>
+type Result<K extends keyof Questions> = Awaited<ReturnType<Questions[K]>>
 interface Pending {
   resolve(v: unknown): void
   reject(e: Error): void
@@ -57,24 +56,13 @@ try {
 
 const queue = new Map<number, Request>()
 async function local(q: Request): Promise<void> {
-  const { api } = await import('../engine/api')
-  const start = performance.now()
-  try {
-    const f = api[q.method] as (...a: unknown[]) => unknown
-    settle({ id: q.id, ok: true, value: f(...q.args), ms: performance.now() - start })
-  } catch (error) {
-    settle({
-      id: q.id,
-      ok: false,
-      error: error instanceof Error ? error.message : String(error),
-      ms: performance.now() - start,
-    })
-  }
+  const { answer } = await import('../worker/answer')
+  settle(await answer(q))
 }
 
-export function call<K extends keyof Api>(
+export function call<K extends keyof Questions>(
   method: K,
-  ...args: Parameters<Api[K]>
+  ...args: Parameters<Questions[K]>
 ): Promise<Result<K>> {
   const id = ++seq
   const q: Request = { id, method, args }

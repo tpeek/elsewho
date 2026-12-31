@@ -27,10 +27,24 @@ believability, explorability, speed, looks, variety.
 ## Changing what the world contains
 
 Any change to generated output, even one new line in `library.ts`, changes posts
-people may have linked to. `tests/engine/exact.test.ts` will fail. If you meant
-it, run `npm run golden`. Once the site is public, also raise
-`GENERATOR_VERSION` in `config.ts`, which replaces the whole world, so collect
-such changes and release them together.
+people may have linked to: which line a post gets depends on all the others in its
+list. `tests/engine/exact.test.ts` will fail. There are two ways on:
+
+- **Add lines from a later month.** Start each one with the month it begins in, such as
+  `<2027-03>` or `<2027-03,rain>`, and choose a month that starts after the next release.
+  Posts from before then, and the comments under them, never see it. Run
+  `npm run golden`, which records the change, or refuses and says which older posts it
+  would alter. This works for posts, comments, replies, headlines, afterthoughts and
+  memes. New words for a line can go in a list of their own in `LEX`.
+- **Replace the world**, for anything else: a new list, a hobby, a food, a changed name.
+  Run `npm run golden -- replace`. Once the site is public, also raise
+  `GENERATOR_VERSION` in `config.ts`, so collect such changes and release them together.
+
+Until the site is public, no month is needed and the world may be replaced freely.
+
+Comments and their words load after the first posts. The rest of the engine must not
+import `later.ts`, `conversations.ts`, `content/talk.ts` or `content/replies.ts`; a test
+checks.
 
 ## Writing posts
 
@@ -75,7 +89,8 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 | `src/engine/activity.ts`                        | The timeline: who posts when, and all counting                      |
 | `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                                      |
 | `src/engine/life.ts`                            | Biographies                                                         |
-| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                                         |
+| `src/engine/engagement.ts`, `live.ts`           | Who reacts, comments and shares, and when                           |
+| `src/engine/conversations.ts`, `later.ts`       | What comments say; loaded after the first posts                     |
 | `src/engine/content/`                           | Grammar, library, voice, comments and replies                       |
 | `src/engine/visuals/`                           | Faces and pictures                                                  |
 | `src/app/pages/`                                | One file per area of the site                                       |

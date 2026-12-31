@@ -1136,42 +1136,59 @@ Scale of one to [meme], how’s everyone’s {week|[weekday]}?
 }
 
 /** Optional second beats, keyed by post category; '*' fits anywhere. */
-export const TAILS: Record<string, string[]> = {
-  '*': [
-    'Anyway.',
-    'That’s all.',
-    'Anyway, how are you all?',
-    'As you were.',
-    'Carry on.',
-    'Not sure why I’m telling you this.',
-    'Tomorrow will be better.',
-    'Right. Tea.',
-    'Mad.',
-    'Life, eh.',
-    'Right then.',
-    'I’ve said it now.',
-    'Make of that what you will.',
-    'More on this as it develops.',
-    'I just wanted someone to know.',
-    'Back to it.',
-  ],
-  complaint: [
-    'Rant over.',
-    'Thank you for listening.',
-    'I’ll be fine by Thursday.',
-    'Honestly.',
-    'I’m going for a walk.',
-  ],
-  food: [
-    'Recipe on request.',
-    'I’ll be thinking about it all week.',
-    'Leftovers tomorrow.',
-    'My stomach has no complaints.',
-  ],
-  family: ['Love them.', 'Wouldn’t change a thing.', 'Send wine.', 'My lot.'],
-  joke: ['I’ll get my coat.', 'Sorry.', 'Not sorry.', 'I’m here all week.'],
-  question: ['Thanks in advance!', 'Asking for a friend.', 'Be honest.'],
-  reflection: ['Goodnight all.', 'Look after yourselves.'],
+export const TAILS: Record<string, { text: string }> = {
+  '*': b(`
+Anyway.
+That’s all.
+Anyway, how are you all?
+As you were.
+Carry on.
+Not sure why I’m telling you this.
+Tomorrow will be better.
+Right. Tea.
+Mad.
+Life, eh.
+Right then.
+I’ve said it now.
+Make of that what you will.
+More on this as it develops.
+I just wanted someone to know.
+Back to it.
+`),
+  complaint: b(`
+Rant over.
+Thank you for listening.
+I’ll be fine by Thursday.
+Honestly.
+I’m going for a walk.
+`),
+  food: b(`
+Recipe on request.
+I’ll be thinking about it all week.
+Leftovers tomorrow.
+My stomach has no complaints.
+`),
+  family: b(`
+Love them.
+Wouldn’t change a thing.
+Send wine.
+My lot.
+`),
+  joke: b(`
+I’ll get my coat.
+Sorry.
+Not sorry.
+I’m here all week.
+`),
+  question: b(`
+Thanks in advance!
+Asking for a friend.
+Be honest.
+`),
+  reflection: b(`
+Goodnight all.
+Look after yourselves.
+`),
 }
 
 export const LEX: Record<string, string[]> = {
@@ -1335,33 +1352,33 @@ What we {lose|gain} when we {stop knocking on doors|walk everywhere|eat lunch al
 Inside the {world championship|secret world} of {competitive ploughing|stone skimming|egg decorating|bus spotting|very small gardens}
 `)
 
-/** [top text, bottom text, picture] */
-export const MEME_IMAGES: [string, string, string][] = [
-  ['me: early night tonight', 'also me, 2:47am:', 'cat'],
-  ['nobody:', 'my dad at every airport:', 'goose'],
-  ['when the food arrives', 'and it’s for the next table', 'dog'],
-  ['“quick call?”', 'three hours later', 'cat'],
-  ['day 1 of the diet', 'day 1, 4pm', 'dog'],
-  ['my last two brain cells', 'at 3pm on a Tuesday', 'goose'],
-  ['me explaining the plot', 'to someone who didn’t ask', 'goose'],
-  ['saves recipe', 'eats toast', 'cat'],
-  ['the group project', 'the group:', 'dog'],
-  ['“we should do this more often”', 'see you in four years', 'cat'],
-  ['mum: we’re leaving in 5 minutes', 'mum, 45 minutes later:', 'goose'],
-  ['one (1) minor inconvenience', 'me:', 'cat'],
-  ['when you wave back', 'and they weren’t waving at you', 'dog'],
-  ['adulthood is just', 'looking for the good scissors', 'cat'],
-  ['my phone at 40%', 'my phone four seconds later', 'dog'],
-  ['told myself I’d be productive', 'reorganised one drawer', 'goose'],
-  ['how I sleep', 'knowing I left it till tomorrow', 'dog'],
-  ['“it’s not that cold”', 'narrator: it was that cold', 'goose'],
-  ['when someone sits next to you', 'on an empty bus', 'cat'],
-  ['plans: cancelled', 'joy: unlimited', 'dog'],
-  ['me: I’m a calm person', 'the printer:', 'cat'],
-  ['the recipe: serves 6', 'me, alone:', 'dog'],
-  ['Sunday, 7pm', 'the feeling:', 'goose'],
-  ['when the wifi drops', 'and you meet your family', 'cat'],
-]
+/** Top text, bottom text and picture. */
+export const MEME_IMAGES = b(`
+me: early night tonight|also me, 2:47am:|cat
+nobody:|my dad at every airport:|goose
+when the food arrives|and it’s for the next table|dog
+“quick call?”|three hours later|cat
+day 1 of the diet|day 1, 4pm|dog
+my last two brain cells|at 3pm on a Tuesday|goose
+me explaining the plot|to someone who didn’t ask|goose
+saves recipe|eats toast|cat
+the group project|the group:|dog
+“we should do this more often”|see you in four years|cat
+mum: we’re leaving in 5 minutes|mum, 45 minutes later:|goose
+one (1) minor inconvenience|me:|cat
+when you wave back|and they weren’t waving at you|dog
+adulthood is just|looking for the good scissors|cat
+my phone at 40%|my phone four seconds later|dog
+told myself I’d be productive|reorganised one drawer|goose
+how I sleep|knowing I left it till tomorrow|dog
+“it’s not that cold”|narrator: it was that cold|goose
+when someone sits next to you|on an empty bus|cat
+plans: cancelled|joy: unlimited|dog
+me: I’m a calm person|the printer:|cat
+the recipe: serves 6|me, alone:|dog
+Sunday, 7pm|the feeling:|goose
+when the wifi drops|and you meet your family|cat
+`)
 
 export const EMOJI: Record<string, string[]> = {
   everyday: ['😅', '🙃', '☕', '🫠', '😌', '🤷'],
