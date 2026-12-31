@@ -144,9 +144,7 @@ describe('a second thought', () => {
     const tails = Object.values(TAILS).flat()
     for (const { text } of said)
       for (const tail of tails)
-        if (text.includes(` ${tail}`))
-          expect(text, tail).not.toMatch(
-            new RegExp(`[\\p{L}\\d] ${tail.replace(/[.?]/g, '\\$&')}$`, 'u'),
-          )
+        if (text.endsWith(` ${tail}`))
+          expect(text.slice(0, -tail.length - 1), tail).not.toMatch(/[\p{L}\d]$/u)
   })
 })
