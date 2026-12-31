@@ -60,11 +60,14 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
   memory that somebody younger can't have. Plain giveaways such as "rent" and "wine"
   are 18+ without it. `<teen>`, `<pupil>` and, on school days, `<pupil,term>` are the
   other way round.
+- A line about work can name the kind of workplace or the job: `<at-fire/police>` uses the
+  ids in `data/work.ts`, and `<as-nurse/doctor>` matches part of the job's title.
 - Every ending must suit every beginning in the same line. If it doesn't, make two
   lines.
 - Comments are in `content/replies.ts`, with the replies to each below it, marked
   with `>`. A reply must suit every version of the line it answers. The top of the
-  file explains who can speak; `content/talk.ts` lists the conditions.
+  file explains who can speak; `content/talk.ts` lists the conditions. The commenter may be
+  a stranger to the author: write `<known>` when only a friend would say it.
 - After adding lines, read a few hundred real posts, not only the templates, and
   run `npm run repetition`.
 

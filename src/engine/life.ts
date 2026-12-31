@@ -259,7 +259,7 @@ function jobsOf(m: Member, moves: Move[]): { jobs: Job[]; retires: number } {
     const local = city.idx === home.idx
     const place = local ? workCellOf(m.slot, stage) : adoptedWorkplace(m.slot, stage, city)
     const r = new Rng(hash3(NS_CAREER, m.slot, stage, 1))
-    const roles = place.industry.roles.map((x) => {
+    const roles = place.kind.roles.map((x) => {
       const [t, min] = x.split('|')
       const [title, later] = t.split('>')
       return { title, later: later ?? null, min: Number(min) }

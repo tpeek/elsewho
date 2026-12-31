@@ -6,7 +6,8 @@ import type { Mood } from './content/compose'
  * of a post into counts at an instant. Kept free of world data so the main
  * thread can animate counters without loading the engine.
  */
-const HOUR = 3_600_000
+const DAY = 86_400_000
+const HALF_HOUR = 1_800_000
 
 export const REACTIONS = ['like', 'love', 'laugh', 'wow', 'sad', 'angry'] as const
 export type Reaction = (typeof REACTIONS)[number]
@@ -27,18 +28,42 @@ export interface Crowd {
   reactions: number
   comments: number
   shares: number
-  /** Hours for the curve to reach 63%. */
+  /** Hours for the curve to reach 63%, as the crowd lives them. */
   tau: number
+  /**
+   * Those hours: how many have passed at each half hour from midnight UTC, from
+   * 0 to 24. While most of a country is asleep they hardly pass at all.
+   */
+  hours: readonly number[]
+}
+type Pace = Pick<Crowd, 'tau' | 'hours'>
+
+/** Hours lived since 1970, 24 a day. */
+function lived(hours: readonly number[], time: number): number {
+  const day = Math.floor(time / DAY)
+  const x = (time - day * DAY) / HALF_HOUR
+  const i = Math.floor(x)
+  return day * 24 + hours[i] + (x - i) * (hours[i + 1] - hours[i])
+}
+/** The moment by which that many hours have been lived. */
+function momentOf(hours: readonly number[], total: number): number {
+  const day = Math.floor(total / 24)
+  const rest = total - day * 24
+  let i = 0
+  while (i < 47 && hours[i + 1] <= rest) i++
+  return day * DAY + (i + (rest - hours[i]) / (hours[i + 1] - hours[i])) * HALF_HOUR
 }
 
-/** Share of the final crowd that has arrived `age` ms after posting. */
-export function growth(age: number, tau: number): number {
-  if (age <= 0) return 0
-  const x = age / HOUR / tau
-  return 1 - exp(-pow(x, 1.35))
+/** Share of the final crowd that has arrived by an instant. */
+export function growth({ tau, hours }: Pace, posted: number, now: number): number {
+  if (now <= posted) return 0
+  return 1 - exp(-pow((lived(hours, now) - lived(hours, posted)) / tau, 1.35))
 }
-export const inverseGrowth = (p: number, tau: number): number =>
-  tau * HOUR * pow(-log(1 - p), 1 / 1.35)
+/** When number `i` of a crowd of `size` arrives: the first moment at which it counts i + 1. */
+export function arrival({ tau, hours }: Pace, posted: number, i: number, size: number): number {
+  const share = Math.min((i + 1) / size, 1 - 1e-12)
+  return Math.floor(momentOf(hours, lived(hours, posted) + tau * pow(-log(1 - share), 1 / 1.35)))
+}
 
 /** Every moment something happened to a post, in time order. Comments are told separately. */
 export interface Moments {
@@ -67,7 +92,7 @@ export function countsOf(m: Moments, said: readonly number[], now: number): Coun
   let shares = 0
   while (shares < m.shares.length && m.shares[shares] <= now) shares++
   if (m.crowd) {
-    const g = growth(now - m.posted, m.crowd.tau)
+    const g = growth(m.crowd, m.posted, now)
     const n = Math.floor(m.crowd.reactions * g)
     const mix = MIX[m.mood]
     let given = 0

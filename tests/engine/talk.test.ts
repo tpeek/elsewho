@@ -25,6 +25,7 @@ import {
   crowdIndex,
   crowdThreads,
   LEVELS,
+  type CommentView,
 } from '../../src/engine/conversations'
 import { viralPost } from '../../src/engine/engagement'
 import { getMember, kinOf } from '../../src/engine/family'
@@ -69,21 +70,50 @@ describe('conversations under a post', () => {
       'a commenter answers back',
     ).toBe(true)
   })
-  it('follow from line to line', () => {
+  it('follow from the line they answer, and nobody answers one twice or answers themselves', () => {
     for (const { ref, c } of talks) {
       const lists = [COMMENTS[bankFor(contentOf(ref))], COMMENTS.any, COMMENTS.ours]
       expect(lists.flatMap(sayings)).toContain(c.say)
-      let last = c.say
-      for (const x of c.replies) {
-        expect(last.replies).toContain(x.say)
-        last = x.say
-      }
+      const lines = [c, ...c.replies]
+      expect(c.to).toBeNull()
+      const answers = new Set<string>()
+      c.replies.forEach((x, i) => {
+        const to = lines.indexOf(x.to!)
+        expect(to).toBeGreaterThanOrEqual(0)
+        expect(to).toBeLessThanOrEqual(i)
+        expect(lines[to].say.replies).toContain(x.say)
+        expect(x.slot).not.toBe(lines[to].slot)
+        for (const key of [`${to} ${x.slot}`, `${to} ${x.say.source}`]) {
+          expect(answers.has(key)).toBe(false)
+          answers.add(key)
+        }
+      })
     }
+  })
+  // Regression: every conversation was one line of answers, and nobody came back to it.
+  it('are something people come back to', () => {
+    const long = talks.filter((t) => t.c.replies.length > 1)
+    const back = long.filter(({ c }) =>
+      c.replies.some((x, i) => x.to !== [c, ...c.replies][i] && c.replies.length > 1),
+    )
+    expect(back.length / long.length).toBeGreaterThan(0.2)
+    expect(back.length / long.length).toBeLessThan(0.6)
+    /* Somebody who had already spoken, returning to an earlier line. */
+    const returned = back.filter(({ c }) =>
+      c.replies.some(
+        (x, i) =>
+          x.to !== [c, ...c.replies][i] &&
+          [c, ...c.replies.slice(0, i)].some((y) => y.slot === x.slot),
+      ),
+    )
+    expect(returned.length).toBeGreaterThan(4)
+    const pause = returned.flatMap(({ c }) => c.replies.map((x) => x.time - x.to!.time))
+    expect(Math.max(...pause)).toBeGreaterThan(10 * 3_600_000)
   })
   it('are between the author, the commenter and friends of the author, each when they are here', () => {
     for (const { ref, c } of talks) {
       const friends = new Set(friendsOn(ref.slot, LAUNCH_DAY + ref.day).map((f) => f.slot))
-      let last = { slot: c.slot, time: c.time }
+      let last = c.time
       for (const x of c.replies) {
         const who = x.say.who === 'cx' ? 'c' : x.say.who
         if (who === 'a') expect([x.slot, x.tie]).toEqual([ref.slot, null])
@@ -92,10 +122,10 @@ describe('conversations under a post', () => {
           expect(friends.has(x.slot)).toBe(true)
           expect([ref.slot, c.slot]).not.toContain(x.slot)
         }
-        expect(x.slot).not.toBe(last.slot)
-        expect(x.time).toBeGreaterThan(last.time)
+        expect(x.time).toBeGreaterThanOrEqual(last)
+        expect(x.time).toBeGreaterThan(x.to!.time)
         expect(isOnline(x.slot, seatOf(x.slot), x.time)).toBe(true)
-        last = x
+        last = x.time
       }
     }
   })
@@ -189,16 +219,80 @@ describe('conversations among strangers', () => {
   it('are between different people, one after the other', () => {
     const { items } = commentsAt(big, NOW, 0, 200)
     const strangers = items.filter((x) => x.tie === 'crowd')
-    const lines = strangers.flatMap((x) => [x, ...x.replies])
+    const lines = strangers.flatMap((x) => [x, ...x.replies.filter((y) => !hosted(x).includes(y))])
     expect(new Set(lines.map((x) => x.slot)).size).toBe(lines.length)
-    expect(strangers.filter((x) => x.replies.length).length / strangers.length).toBeGreaterThan(0.3)
-    expect(strangers.some((x) => x.replies.length === MAX_CHAIN)).toBe(true)
+    const answeredOnes = strangers.filter((x) => x.replies.length > hosted(x).length)
+    expect(answeredOnes.length / strangers.length).toBeGreaterThan(0.3)
+    expect(strangers.some((x) => x.replies.length - hosted(x).length === MAX_CHAIN)).toBe(true)
     for (const x of strangers) {
-      let last = x.time
-      for (const y of x.replies) {
-        expect(y.time).toBeGreaterThan(last)
-        last = y.time
+      const all = [x, ...x.replies]
+      x.replies.forEach((y, i) => {
+        expect(y.time).toBeGreaterThanOrEqual(all[i].time)
+        expect(y.to).toBeLessThanOrEqual(i)
+        expect(y.time).toBeGreaterThan(all[y.to].time)
+      })
+    }
+  })
+  /** What the author says in a stranger's thread, and what the stranger says back. */
+  const hosted = (x: CommentView) => {
+    const all = [x, ...x.replies]
+    return x.replies.filter((y) => y.tie === null || all[y.to].tie === null)
+  }
+  // Regression: authors never answered a stranger, however many wrote to them.
+  it('include the author, who answers some of the first, and hears back', () => {
+    let threads = 0
+    let authors = 0
+    let back = 0
+    const zones = ZONES.filter((z) => z.blocks > 60_000).slice(0, 30)
+    for (const z of zones) {
+      const ref = viralPost(z.idx, refs[0].day, 3)!
+      const items = commentsAt(ref, NOW, 0, 60).items.filter((x) => x.tie === 'crowd')
+      const talk = items.filter((x) => hosted(x).length)
+      threads += talk.length
+      if (talk.length) authors++
+      expect(talk.length).toBeLessThanOrEqual(10)
+      for (const x of talk)
+        for (const y of hosted(x)) {
+          expect([x.slot, ref.slot]).toContain(y.slot)
+          expect(isOnline(y.slot, seatOf(y.slot), y.time)).toBe(true)
+          if (y.slot === x.slot) back++
+        }
+    }
+    expect(authors / zones.length).toBeGreaterThan(0.7)
+    expect(threads / zones.length).toBeGreaterThan(2)
+    expect(back).toBeGreaterThan(10)
+  })
+  it('only ever get longer, with every line in its place', () => {
+    for (const z of ZONES.filter((x) => x.blocks > 60_000).slice(0, 6)) {
+      const ref = viralPost(z.idx, refs[0].day, 5)!
+      const at = (hours: number) => commentsAt(ref, ref.time + hours * 3_600_000, 0, 60).items
+      let before = at(0.5)
+      for (const hours of [2, 6, 13, 30, 80]) {
+        const now = at(hours)
+        /* Friends come first, so a thread is found by who started it. */
+        for (const x of before) {
+          const later = now.find((y) => y.slot === x.slot && y.time === x.time)
+          if (!later) continue // Pushed off the page by more friends.
+          expect(later.replies.slice(0, x.replies.length)).toEqual(x.replies)
+          expect(later.text).toBe(x.text)
+        }
+        before = now
       }
+    }
+  })
+  it('never have a stranger talk as a friend would', () => {
+    const known = library.filter((x) => x.say.need.includes('known')).map((x) => x.say.source)
+    expect(known.length).toBeGreaterThan(20)
+    for (const { bank, say, path } of library) {
+      const root = path[0]
+      if (!root || say.who === 'x' || !path.concat(say).some((x) => x.who === 'a')) continue
+      if (root.need.some((c) => RELATIONS.includes(c)) || say.need.includes('known')) continue
+      if (path.some((x) => x.who === 'x' || x.need.some((c) => RELATIONS.includes(c)))) continue
+      if (say.need.some((c) => RELATIONS.includes(c))) continue
+      for (const text of readings(say.nodes))
+        expect(text, `${bank}: ${say.source}`).not.toMatch(
+          /\b(ring me|call me|come over|at yours|my place|see you (on|at)|last time you|you rang)\b/i,
+        )
     }
   })
   it('have enough to say under any post', () => {

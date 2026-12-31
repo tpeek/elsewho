@@ -1,5 +1,5 @@
 import { cardOf, kinWord, publicText, refOf } from './api'
-import { commentsAt, commentTimes, type ReplyView } from './conversations'
+import { commentsAt, commentTimes, type CommentView, type ReplyView } from './conversations'
 import type { CommentItem, ReplyItem } from './views'
 
 /**
@@ -22,7 +22,7 @@ export const later = {
     const ref = refOf(key)
     if (!ref) return { items: [], threads: 0 }
     const c = commentsAt(ref, time, offset, limit)
-    const item = (x: ReplyView): ReplyItem => ({
+    const item = (x: ReplyView | CommentView): ReplyItem => ({
       author: cardOf(x.slot, time),
       time: x.time,
       text: publicText(x.text),
@@ -31,7 +31,10 @@ export const later = {
     })
     return {
       threads: c.threads,
-      items: c.items.map((x) => ({ ...item(x), replies: x.replies.map(item) })),
+      items: c.items.map((x) => ({
+        ...item(x),
+        replies: x.replies.map((y) => ({ ...item(y), to: y.to })),
+      })),
     }
   },
 }

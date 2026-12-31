@@ -38,7 +38,7 @@ describe('names of things', () => {
     expect(names.size).toBeGreaterThan(300)
     expect([...names].filter(mentionsCity)).toEqual([])
     // Families may be called Medina, so workplaces are checked by what they are made of.
-    for (const i of INDUSTRIES) expect(i.names.join()).not.toContain('{C}')
+    for (const p of INDUSTRIES.flatMap((i) => i.places)) expect(p.names.join()).not.toContain('{C}')
     expect([...PLACES, ...COMPANY_WORDS].filter(mentionsCity)).toEqual([])
     const works = CITIES.flatMap((c) =>
       [...Array(60).keys()].map((n) => workplace(c, n % 4, n).name),

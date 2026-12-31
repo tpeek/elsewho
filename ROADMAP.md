@@ -49,7 +49,7 @@ with these differences:
 - **A larger script budget.** The template allows 200 KiB of scripts. Here the world is
   code, so the page has 400 KiB and the engine 512 KiB, unpacked, within the template's
   1 MiB in all. The engine had 480 KiB until conversations were added. Comments
-  now load after the first posts, with 128 KiB of their own, which leaves about 90 KiB for
-  more lines, over a third of what the library of posts takes now.
+  now load after the first posts, with 128 KiB of their own. That leaves about 50 KiB for
+  more posts and 28 KiB for more comments.
 - **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
   component, and the rule would reorder it by selector.

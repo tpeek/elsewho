@@ -732,12 +732,18 @@ select.block {
   background: #2fa36b;
 }
 
-.pill {
+/* Takes no room, so the posts below don't move when it appears. */
+.pill-place {
   position: sticky;
-  top: 104px;
+  top: 124px;
   z-index: 6;
+  height: 0;
+}
+
+.pill {
   display: block;
-  margin: 0 auto 10px;
+  margin: 0 auto;
+  transform: translateY(-50%);
   padding: 9px 18px;
   border-radius: 20px;
   background: var(--brand);
@@ -1158,6 +1164,14 @@ a.tag:hover {
   font-size: 12.5px;
   color: var(--muted);
   margin-left: 7px;
+}
+
+.answering {
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .top-post {
@@ -2092,8 +2106,8 @@ summary {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .pill {
-    top: 128px;
+  .pill-place {
+    top: 146px;
   }
 }
 

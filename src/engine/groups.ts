@@ -1,6 +1,6 @@
 import { pow } from './exact'
 import { INTERESTS } from './data/interests'
-import { COMPANY_WORDS, PLACES, INDUSTRIES, type Industry } from './data/work'
+import { COMPANY_WORDS, PLACES, INDUSTRIES, type Industry, type PlaceKind } from './data/work'
 import { bucket, cumulative, hash2, hash3, namespace, permute, Rng, unit2, unpermute } from './hash'
 import { surname } from './names'
 import {
@@ -110,27 +110,32 @@ const NS_WORK = namespace('workplace')
 export const WORK_CELL = 90
 export const WORK_STAGES = 4
 const industryCum = cumulative(INDUSTRIES.map((i) => i.weight))
+const kindCum = new Map(INDUSTRIES.map((i) => [i, cumulative(i.places.map((p) => p.weight))]))
 
 export interface Workplace {
   city: City
   stage: number
   cell: number
   industry: Industry
+  /** What sort of place it is, and so who works there. */
+  kind: PlaceKind
   name: string
 }
 
 export function workplace(city: City, stage: number, cell: number): Workplace {
   const r = new Rng(hash3(NS_WORK ^ city.idx, stage, cell, 1))
   const industry = INDUSTRIES[bucket(industryCum, r.f() * industryCum[industryCum.length - 1])]
+  const cum = kindCum.get(industry)!
+  const kind = industry.places[bucket(cum, r.f() * cum[cum.length - 1])]
   const culture = COUNTRIES[city.country].cultures[0].name
   const name = r
-    .pick(industry.names)
+    .pick(kind.names)
     .replace('{S2}', surname(culture, r))
     .replace('{S}', surname(culture, r))
     .replace('{W}', r.pick(COMPANY_WORDS))
     .replace('{P}', r.pick(PLACES))
     .replace('{F}', r.pick(['Anne', 'Luca', 'Marie', 'Clara', 'Vera', 'Rita', 'Thomas', 'Nina']))
-  return { city, stage, cell, industry, name }
+  return { city, stage, cell, industry, kind, name }
 }
 
 export function workCellOf(slot: number, stage: number): Workplace {

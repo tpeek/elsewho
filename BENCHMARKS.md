@@ -31,8 +31,8 @@ out the worker, which Chromium does not report here.
 | ------------- | ---------- |
 | Page          | 126 kB     |
 | Styles        | 7 kB       |
-| Engine worker | 184 kB     |
-| Comments      | 34 kB      |
+| Engine worker | 198 kB     |
+| Comments      | 38 kB      |
 | Font (Latin)  | 46 kB      |
 
 The comments load after the first posts. The benchmark worker and the engine's fallback
@@ -55,6 +55,12 @@ the way of the first post. Medians of alternating visits, before and after:
 | ------------ | ----------------- | -------- | -------------- |
 | 1.6 Mbit/s   | 2,834 ms          | 2,650 ms | 3,092 ms       |
 | Local server | 269 ms            | 269 ms   | not measured   |
+
+Jobs that fit their workplace, with posts to match, then added 14 kB to the engine, and
+people returning to a thread 3 kB to the comments. The time to the first post was not
+measured again. Opening a profile, a post or a page of the feed takes as long as before.
+Counting the comments of a viral post went from 2.1 ms to 2.3 ms, because the author's
+answers are built for it.
 
 When a list grows, everybody's lines are shuffled again once. With a tenth more lines,
 5.9% of the first posts afterwards were built on a line from the same person's last 20;
@@ -93,17 +99,17 @@ and on screen.
 
 ## How soon posts repeat
 
-`npm run repetition`, 30 December 2026. "Line" counts two posts made from one line of
+`npm run repetition`, 31 December 2026. "Line" counts two posts made from one line of
 the library, even if the words differ. "Words" counts posts that read the same.
 Captions and memes are left out.
 
 | Share of posts that repeat an earlier one     | Line before  | Line now | Words before | Words now |
 | --------------------------------------------- | ------------ | -------- | ------------ | --------- |
-| 400 posts from the world, about an hour       | 40.7%        | 20.1%    | 3.5%         | 1.9%      |
-| 400 posts of the home feed                    | 38.8%        | 18.6%    | 4.0%         | 1.3%      |
-| One person who posts most days, last 40 posts | 12.6%        | 4.7%     | 3.4%         | 0.8%      |
-| The same person, within 10 posts              | 7.6%         | 2.1%     | 1.9%         | 0.4%      |
-| One person who posts now and then, last 40    | not measured | 3.1%     | 3.2%         | 0.5%      |
+| 400 posts from the world, about an hour       | 40.7%        | 20.4%    | 3.5%         | 1.9%      |
+| 400 posts of the home feed                    | 38.8%        | 20.9%    | 4.0%         | 1.9%      |
+| One person who posts most days, last 40 posts | 12.6%        | 4.9%     | 3.4%         | 0.9%      |
+| The same person, within 10 posts              | 7.6%         | 2.2%     | 1.9%         | 0.4%      |
+| One person who posts now and then, last 40    | not measured | 3.4%     | 3.2%         | 0.5%      |
 | The same person, within 10 posts              | not measured | 1.2%     | 1.6%         | 0.2%      |
 
 Choosing among more lines costs about 0.1 ms of CPU per post (0.55 before, 0.68
@@ -134,8 +140,8 @@ Differences of around 10% are noise here. The download grew by about 0.5 kB.
 
 | Per post  | Target | Measured    |
 | --------- | ------ | ----------- |
-| Reactions | 2.5    | 2.44 ± 0.07 |
-| Comments  | 0.25   | 0.26        |
+| Reactions | 2.5    | 2.57 ± 0.07 |
+| Comments  | 0.25   | 0.24        |
 
 Posts average 40,000 a second over 2026, by exact count (a test checks it). The
 rate at any moment follows the clock: 54,600 a second at 15:00 UTC on 28

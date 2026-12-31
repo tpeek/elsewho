@@ -483,7 +483,11 @@ export const api = {
         a.label < b.label ? -1 : 1,
       ),
       occupations: [
-        ...new Set(INDUSTRIES.flatMap((i) => i.roles.map((r) => r.split('|')[0].split('>')[0]))),
+        ...new Set(
+          INDUSTRIES.flatMap((i) => i.places)
+            .flatMap((p) => p.roles)
+            .map((r) => r.split('|')[0].split('>')[0]),
+        ),
       ].sort(),
       tiers: TIERS.map((t, id) => ({ id, name: t.name, about: t.about })),
       traits: TRAITS.map((t) => ({ ...t })),
