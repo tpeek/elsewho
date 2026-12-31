@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { postWindow } from '../../src/engine/activity'
 import { api } from '../../src/engine/api'
 import { contentOf, plainText } from '../../src/engine/content/compose'
-import { expand, templates, type Node } from '../../src/engine/content/grammar'
+import { AGE, expand, templates, type Node } from '../../src/engine/content/grammar'
 import * as library from '../../src/engine/content/library'
+import { LEX } from '../../src/engine/content/library'
 import { HOBBY_MOMENTS, WORK_MOMENTS } from '../../src/engine/content/moments'
 import { COMMENTS } from '../../src/engine/content/replies'
 import { INTERESTS } from '../../src/engine/data/interests'
@@ -108,7 +109,8 @@ describe('templates', () => {
       const list = block ? templates(block) : []
       expect(list.length, name).toBeGreaterThanOrEqual(7)
       expect(
-        list.filter((t) => t.need.every((n) => n.startsWith('~')) && !t.not.length).length,
+        list.filter((t) => t.need.every((n) => n.startsWith('~') || AGE.test(n)) && !t.not.length)
+          .length,
         name,
       ).toBeGreaterThanOrEqual(name === 'parenting' ? 0 : 3)
     }
@@ -118,6 +120,21 @@ describe('templates', () => {
       INTERESTS.length,
       INDUSTRIES.length,
     ])
+  })
+  /* Regression: “There’s a armchair outside our building” and “what a electrical engineer does”. */
+  it('say “an” where it is needed', () => {
+    const wrong = new Set<string>()
+    for (const { where, t } of banks)
+      for (let i = 0; i < 30; i++) {
+        const text = expand(t.nodes, new Rng(i * 7919 + 1), {
+          has: () => true,
+          slot: (x) => (x === 'job' || x === 'thing' ? 'apple' : `[${x}]`),
+        })
+        const hit = /\ba (?!one\b|eu|uni|us)[aeiou]\w*/.exec(text)
+        if (hit) wrong.add(`${where} “${hit[0]}”: ${t.source}`)
+      }
+    expect([...wrong]).toEqual([])
+    for (const x of LEX.thing) expect(x).not.toMatch(/[^s]s$/)
   })
   it('have balanced brackets', () => {
     for (const { where, t } of banks) {

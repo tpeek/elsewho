@@ -31,7 +31,7 @@ out the worker, which Chromium does not report here.
 | ------------- | ---------- |
 | Page          | 126 kB     |
 | Styles        | 7 kB       |
-| Engine worker | 211 kB     |
+| Engine worker | 218 kB     |
 | Font (Latin)  | 46 kB      |
 
 The benchmark worker and the engine's fallback copy, about the same size as the
@@ -43,6 +43,9 @@ local server the first post took as long as before: 841 ms with either, medians 
 Conversations added another 24 kB the same day: 326 ms to the first post before and
 327 ms after, measured the same way. Working out the conversations makes a post's
 reactions and comments 2 to 3% slower to build.
+Invented names, and the list of public figures to leave out, added 4 kB more, and age
+limits with lines for teenagers another 3 kB. Reading every line in the library now takes
+24 ms instead of 22, once.
 
 ## The engine on one core
 

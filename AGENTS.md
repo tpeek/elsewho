@@ -20,7 +20,9 @@ believability, explorability, speed, looks, variety.
 6. **Nothing may loop over the population.** Bound the work and report the bound.
 7. **Nothing from the future.** Anything dated after the visitor's clock must not
    show, including in counts.
-8. **Everything is invented.** No real people, brands or news.
+8. **Everything is invented.** No real people, brands or news. A real city with an
+   ordinary word after it is often real, so nothing but clubs and festivals is named
+   after one. After changing a list of names, run `npm run real-names`.
 
 ## Changing what the world contains
 
@@ -40,6 +42,10 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
 - Say what the line needs: `<rain,evening>`. Tests catch a line that mentions a
   partner, child or pet its author may not have. Wording tied to an hour, such as
   "tonight" or "can't sleep", is restricted automatically.
+- Members can be 13. Write `<18+>` or `<35+>` when a line needs a car, a home or a
+  memory that somebody younger can't have. Plain giveaways such as "rent" and "wine"
+  are 18+ without it. `<teen>`, `<pupil>` and, on school days, `<pupil,term>` are the
+  other way round.
 - Every ending must suit every beginning in the same line. If it doesn't, make two
   lines.
 - Comments are in `content/replies.ts`, with the replies to each below it, marked
@@ -63,17 +69,17 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 
 ## Where things are
 
-| Path                                            | Contents                                                |
-| ----------------------------------------------- | ------------------------------------------------------- |
-| `src/engine/api.ts`                             | Everything the interface can ask                        |
-| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting          |
-| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                          |
-| `src/engine/life.ts`                            | Biographies                                             |
-| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                             |
-| `src/engine/content/`                           | Grammar, library, voice, comments and replies           |
-| `src/engine/visuals/`                           | Faces and pictures                                      |
-| `src/app/pages/`                                | One file per area of the site                           |
-| `scripts/`                                      | Calibration, benchmarks, repetition, golden fingerprint |
+| Path                                            | Contents                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| `src/engine/api.ts`                             | Everything the interface can ask                                    |
+| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting                      |
+| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                                      |
+| `src/engine/life.ts`                            | Biographies                                                         |
+| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                                         |
+| `src/engine/content/`                           | Grammar, library, voice, comments and replies                       |
+| `src/engine/visuals/`                           | Faces and pictures                                                  |
+| `src/app/pages/`                                | One file per area of the site                                       |
+| `scripts/`                                      | Calibration, benchmarks, repetition, real names, golden fingerprint |
 
 ## Shared standards
 

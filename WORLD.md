@@ -65,8 +65,10 @@ each country's own calendar, including Easter, Eid, Diwali and Lunar New Year.
   listed cities, so those are larger than in life.
 - **The share of members in each country is ours**, not a claim about any real
   network. So are the targets for posts, comments and reactions.
-- **No real news, brands or people.** A name may match a real person's by
-  coincidence, as any common name would.
+- **No real news, brands or people.** Schools, employers, clubs, storms and titles were
+  looked up, and changed if something real had the name. A small family business may
+  still share one, and an ordinary member may share a name with a real person, as anyone
+  with a common name would. Public figures don't share one with anybody widely known.
 - **Religious and lunar dates are calculated** and can be a day off from local
   announcements.
 - **It is a gentle place.** There is no abuse, no politics and no advertising.

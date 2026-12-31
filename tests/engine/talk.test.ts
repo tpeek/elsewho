@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { postWindow, seatOf } from '../../src/engine/activity'
 import { LAUNCH_DAY } from '../../src/engine/config'
 import { contentOf, factsOf } from '../../src/engine/content/compose'
-import { CLOCK, type Node } from '../../src/engine/content/grammar'
+import { AGE, CLOCK, type Node } from '../../src/engine/content/grammar'
 import { COMMENTS } from '../../src/engine/content/replies'
 import {
   ABOUT,
@@ -237,9 +237,10 @@ describe('the library of comments', () => {
     for (const c of [...RELATIONS, ...ABOUT, ...FACTS]) expect(used, c).toContain(c)
     for (const { bank, say } of library)
       for (const c of [...say.need, ...say.not])
-        expect(known.has(c) || /^(news|ev)-[a-z]+$/.test(c), `${bank}: ${c} in ${say.source}`).toBe(
-          true,
-        )
+        expect(
+          known.has(c) || AGE.test(c) || /^(news|ev)-[a-z]+$/.test(c),
+          `${bank}: ${c} in ${say.source}`,
+        ).toBe(true)
   })
   it('names people only where there are any', () => {
     for (const { bank, say, path } of library)

@@ -6,11 +6,6 @@ In priority order: consistency, then believability, then everything else.
 
 These change posts, so they would break shared links later.
 
-- **Real names slip in.** Everything should be invented, but a real city with “United” or
-  “City” can be a real club, “Orbi” is a real product, “Dorian” and “Hugo” were real
-  hurricanes, and “{city} Children’s Hospital” can be a real place to work.
-- **Teenagers say adult things.** Members can join at 13, and one post in fifty is by
-  someone under 18. A 14-year-old was dieting and a 16-year-old had a flatmate.
 - **New writing changes old posts.** Lines could carry the date from which they are used,
   so that the library can grow without a new version of the world. Not tried.
 
@@ -36,18 +31,21 @@ These change posts, so they would break shared links later.
 6. **Search is by name or number.** There is no search in the text of posts.
    There can't be one across trillions of posts; within one person it could work.
 
+7. **A job doesn't always fit its workplace.** A police officer can work at a library and
+   a dog groomer at a barber's: both are drawn separately within an industry.
+
 ## Worth doing
 
-7. Test in real Safari on a phone. Firefox and Playwright's WebKit are tested on every
+8. Test in real Safari on a phone. Firefox and Playwright's WebKit are tested on every
    change.
-8. Report the worker's memory on the Statistics page where browsers allow it.
-9. Work offline: a service worker would be enough, since nothing is fetched.
-10. Move saved people between devices with a link or file. They are kept in one
+9. Report the worker's memory on the Statistics page where browsers allow it.
+10. Work offline: a service worker would be enough, since nothing is fetched.
+11. Move saved people between devices with a link or file. They are kept in one
     browser now.
-11. Wedding and birthday albums shared by the people who were there.
-12. Unfriending and falling out, with dates, so that friend counts can go down.
-13. Text sizes that follow the browser's default text size. They are in pixels now.
-14. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
+12. Wedding and birthday albums shared by the people who were there.
+13. Unfriending and falling out, with dates, so that friend counts can go down.
+14. Text sizes that follow the browser's default text size. They are in pixels now.
+15. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
 
 ## Fixed, each with a test that would catch it again
 
@@ -69,3 +67,12 @@ These change posts, so they would break shared links later.
   made. People now respond while they are here.
 - Comments got one reply at most, always from the author and often beside the point.
   They now lead to conversations in which each line answers the one before.
+- Real names turned up in an invented world: one person in thirteen had a real university
+  or workplace on their profile, storms were called after real hurricanes, and a famous
+  songwriter was called Dmitry Medvedev. `npm run real-names` looks for more.
+- Two universities in the United States were both the University of Portland.
+- Teenagers posted about their diets, wine, mortgages and flatmates, and remembered dial-up.
+  Lines can now have an age limit, and people at school have lines of their own.
+- “There’s a armchair outside our building.”
+- On a page between phone and desktop width, a profile's name was squeezed to one word a
+  line.

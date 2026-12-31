@@ -27,6 +27,7 @@
     "repetition": "vite-node scripts/repetition.ts",
     "perf": "node scripts/perf.mjs",
     "link-image": "vite-node scripts/link-image.ts",
+    "real-names": "vite-node scripts/real-names.ts",
     "github:setup": "node scripts/github-setup.mjs"
   },
   "dependencies": {
