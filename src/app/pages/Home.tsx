@@ -89,6 +89,21 @@ function merge(): void {
     newest: new Set(add.map((p) => p.key)),
   })
 }
+
+/** New posts wait while somebody is pointing at something, so that nothing moves from under a click. */
+const STILL = 1500
+let pressed = false
+let pointed = -STILL
+const onPointer = (e: PointerEvent): void => {
+  pressed = e.type === 'pointerdown' || (pressed && e.type === 'pointermove')
+  pointed = performance.now()
+}
+const POINTER = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const
+function catchUp(): void {
+  const still = !pressed && performance.now() - pointed >= STILL
+  if (live && still && scrollY < 140 && feed.fresh.length) merge()
+}
+
 let polling = false
 async function poll(): Promise<void> {
   if (polling || !feed.last || feed.loading || document.hidden) return
@@ -104,7 +119,6 @@ async function poll(): Promise<void> {
     const top = Math.max(feed.fresh[0]?.time ?? 0, feed.posts[0]?.time ?? 0)
     const newer = posts.filter((p) => p.time > top).sort((a, b) => b.time - a.time)
     update({ last: to, fresh: [...newer, ...feed.fresh].slice(0, 40) })
-    if (live && scrollY < 140) merge()
   } finally {
     polling = false
   }
@@ -125,8 +139,13 @@ export function Home() {
     if (feed.key !== key) void restart(key, country)
   }, [key, country])
   useEffect(() => {
-    const id = setInterval(() => void poll(), 1000)
-    return () => clearInterval(id)
+    const id = setInterval(() => void poll().then(catchUp), 1000)
+    POINTER.forEach((x) => addEventListener(x, onPointer, { passive: true }))
+    return () => {
+      clearInterval(id)
+      POINTER.forEach((x) => removeEventListener(x, onPointer))
+      pressed = false
+    }
   }, [])
   const end = useCallback(() => void more(), [])
   const share = f.covered && f.posts.length ? Math.round(f.covered / f.posts.length) : 0
@@ -167,15 +186,17 @@ export function Home() {
           </button>
         </div>
         {f.fresh.length > 0 && (
-          <button
-            className="pill"
-            onClick={() => {
-              merge()
-              scrollTo({ top: 0, behavior: 'smooth' })
-            }}
-          >
-            {plural(f.fresh.length, 'new post')}
-          </button>
+          <div className="pill-place">
+            <button
+              className="pill"
+              onClick={() => {
+                merge()
+                scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              {plural(f.fresh.length, 'new post')}
+            </button>
+          </div>
         )}
         {f.posts.length === 0 ? (
           f.loading ? (

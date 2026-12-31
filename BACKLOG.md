@@ -69,3 +69,5 @@ In priority order: consistency, then believability, then everything else.
 - About one in forty strangers reacting to a viral post was shown as away, nearly always
   at night. A crowd now grows more slowly while its country sleeps.
 - Nobody returned to an earlier comment, and authors never answered a stranger.
+- A click near the top of the live feed did nothing if a post arrived at that moment. New
+  posts now wait while the pointer is moving or pressed.

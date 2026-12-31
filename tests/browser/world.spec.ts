@@ -16,17 +16,39 @@ test.beforeEach(async ({ page, baseURL }) => {
   })
 })
 
+/** Somebody about to click is already moving the pointer, which holds the live feed still. */
+const point = (page: Page): Promise<void> => page.mouse.move(500, 500, { steps: 2 })
+
 test('the feed fills, counts upwards and leads to people', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('article.post').first()).toBeVisible()
   const before = await total(page)
   await expect.poll(() => total(page)).toBeGreaterThan(before + 1000)
+  await point(page)
   const author = page.locator('article.post').first().locator('.post-by b')
   const name = await author.textContent()
   await author.click()
   await expect(page.locator('h1')).toHaveText(name!)
   await page.goBack()
   await expect(page.locator('article.post').first()).toBeVisible()
+})
+
+// Regression: a post that arrived during a click pushed the target away, and nothing opened.
+test('the live feed holds still under a click, then catches up', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('article.post').first()).toBeVisible()
+  await point(page)
+  const author = page.locator('article.post').first().locator('.post-by b')
+  const name = await author.textContent()
+  await author.hover()
+  await page.mouse.down()
+  await expect(page.locator('.pill')).toBeVisible()
+  await page.mouse.up()
+  await expect(page.locator('h1')).toHaveText(name!)
+  await page.goBack()
+  await expect(page.locator('article.post').first()).toBeVisible()
+  await expect(page.locator('.pill')).toBeHidden()
+  await expect(author).not.toHaveText(name!)
 })
 
 test('scrolling keeps only nearby posts in the document', async ({ page }) => {
