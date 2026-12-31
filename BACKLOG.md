@@ -4,10 +4,10 @@ In priority order: consistency, then believability, then everything else.
 
 ## Known shortcomings
 
-1. **The same comments go round.** Under several viral posts in a row, the few hundred
-   general ones ("I read this to the plants") are soon familiar. An author answers at
-   most ten strangers, all among the first forty to start a thread, and strangers don't
-   come back to each other.
+1. **Comments still go round**, though less than they did. Under the fifth viral post in a
+   row, one stranger's comment in nine is one you have met (it was one in three); under the
+   eighth, one in five. `npm run repetition -- comments` measures it. Strangers come back
+   to each other in the first twenty threads only, and an author answers at most ten.
 2. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
    one in five is built on a line you have already met, though only one in fifty
    says the same words. `npm run repetition` measures it. The weakest are projects,
@@ -71,3 +71,6 @@ In priority order: consistency, then believability, then everything else.
 - Nobody returned to an earlier comment, and authors never answered a stranger.
 - A click near the top of the live feed did nothing if a post arrived at that moment. New
   posts now wait while the pointer is moving or pressed.
+- By the fifth viral post in a row, a third of the strangers' comments had been seen
+  before. Lines that could lead somewhere were kept for the few long threads.
+- Strangers never came back to whoever had answered them.

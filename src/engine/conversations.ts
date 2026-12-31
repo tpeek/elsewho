@@ -6,7 +6,9 @@ import {
   crowdAnswer,
   crowdSay,
   crowdSayings,
+  CYCLE,
   firstSay,
+  LEVELS,
   MAX_CHAIN,
   nextSay,
   oldEnough,
@@ -228,8 +230,6 @@ export const countsAt = (ref: PostRef, now: number): Counts =>
  * j-th answer at a level is to number 2j or 2j + 1 of the level above, so any
  * thread can be worked out without listing the others.
  */
-export const LEVELS = [55, 18, 6, 2]
-const CYCLE = 81
 /** For each level, the places in a cycle that belong to it. */
 const PLACED: number[][] = LEVELS.map(() => [])
 for (let i = 0; i < CYCLE; i++) {
@@ -258,8 +258,14 @@ const answerTo = (seed: number, level: number, n: number): number => {
   return level < MAX_CHAIN && answered(seed, level + 1, j) === n ? j : -1
 }
 
+type CrowdLine = Line & { i: number }
+const threads = new Lru<string, CrowdLine[]>('threads', 600)
 /** The n-th stranger to comment on a post, and those who answer in turn, sooner or later. */
-function strangers(post: Post, crowd: Crowd, n: number): (Line & { i: number })[] {
+const strangers = (post: Post, crowd: Crowd, n: number): CrowdLine[] =>
+  threads.get(`${post.ref.slot}.${post.ref.day}.${post.ref.ticket}.${n}`, () =>
+    crowdThread(post, crowd, n),
+  )
+function crowdThread(post: Post, crowd: Crowd, n: number): CrowdLine[] {
   const seed = postSeed(post.ref)
   const at = [n]
   while (at.length <= MAX_CHAIN) {
@@ -271,36 +277,56 @@ function strangers(post: Post, crowd: Crowd, n: number): (Line & { i: number })[
   const { topic, general } = crowdSayings(post)[depth]
   const key = hash3(NS_CROWD, seed, depth, 20)
   let say = crowdSay({ topic, general }, key, at[depth])
-  const lines: (Line & { i: number })[] = []
+  const lines: CrowdLine[] = []
   for (let level = 0; level < at.length; level++) {
     const i = crowdIndex(level, at[level])
     if (i >= crowd.comments) break
     const time = arrival(crowd, post.ref.time, i, crowd.comments)
     const { slot } = crowdMember(post.ref, i, crowd.comments, time, 2)
     const suits = (s: Say) => oldEnough(s, slot, time)
-    if (level)
-      say = crowdAnswer(
-        say,
-        post.content,
-        at.length - 1 - level,
-        new Rng(hash3(NS_COMMENT, seed, i, 51)),
-        suits,
-      )
-    else if (!suits(say))
+    if (level) {
+      const r = new Rng(hash3(NS_COMMENT, seed, i, 51))
+      say = crowdAnswer(say, post.content, at.length - 1 - level, r, suits, 'x')!
+    } else if (!suits(say))
       say = crowdSay({ topic: topic.filter(suits), general: general.filter(suits) }, key, at[depth])
     lines.push({ slot, time, tie: 'crowd', say, to: lines[level - 1] ?? null, i })
   }
   return lines
 }
 
-/* ------------------------------------------------ the author among strangers */
+/* ------------------------------------------- strangers who come back, and the author */
 
 /** The author reads the first of the strangers' comments, and answers a few. */
 const READS = 40
 const ANSWERS = 9
+/** Among the first threads, whoever was answered may come back to it on a later visit. */
+const REVISITED = 20
+const COME_BACK = 0.6
+/** Two strangers going on from an answer: the one it was to, then the other, in turn. */
+function goOn(post: Post, lines: Line[], level: number, r: Rng): Turn[] {
+  const out: Turn[] = []
+  const cast: Cast = { commenter: { slot: lines[0].slot, tie: 'crowd' }, other: null }
+  const said = new Set(lines.map((x) => x.say))
+  let [slot, other] = [lines[level - 1].slot, lines[level].slot]
+  let last = lines[level]
+  do {
+    const wait = (SOON[0] + (SOON[1] - SOON[0]) * r.f()) * HOUR
+    const time = nextVisit(slot, seatOf(slot), last.time + wait, r.f())
+    if (time > last.time + PATIENCE) break
+    const suits = (s: Say) => !said.has(s) && oldEnough(s, slot, time)
+    const role = slot === cast.commenter.slot ? 'c' : 'x'
+    const say = crowdAnswer(last.say, post.content, 0, r, suits, role)
+    if (!say) break
+    said.add(say)
+    last = { slot, time, tie: 'crowd', say, cast, to: last } as Turn
+    out.push(last as Turn)
+    ;[slot, other] = [other, slot]
+  } while (r.f() < GO_ON)
+  return out
+}
 const hosted = new Lru<string, Map<number, Turn[]>>('hosted', 300)
 /**
- * What the author says to strangers, and what they come back to say, by the
+ * What the author says to strangers, and what strangers come back to say, by the
  * number of the thread. There are few enough of them to work out for the count.
  */
 const hostedOf = (ref: PostRef): Map<number, Turn[]> =>
@@ -328,6 +354,19 @@ const hostedOf = (ref: PostRef): Map<number, Turn[]> =>
         said.push(next)
       } while (r.f() < GO_ON)
       if (said.length > 1) out.set(n, said.slice(1))
+    }
+    for (let n = 0; n < Math.min(REVISITED, first); n++) {
+      const r = new Rng(hash3(NS_HOST, seed, n, 4))
+      if (answerTo(seed, 0, n) < 0 || r.f() >= COME_BACK) continue
+      const lines = strangers(post, crowd, n)
+      const answers = lines.length - 1
+      const start = r.int(Math.max(1, answers))
+      for (let k = 0; k < answers; k++) {
+        const turns = goOn(post, lines, 1 + ((start + k) % answers), r)
+        if (!turns.length) continue
+        out.set(n, [...(out.get(n) ?? []), ...turns])
+        break
+      }
     }
     return out
   })
@@ -381,7 +420,6 @@ export function commentsAt(
   for (let n = Math.max(0, offset - friends.length); n < threads && items.length < limit; n++) {
     const crowdLines = strangers(post, crowd!, n)
     const talk = hostedOf(ref).get(n) ?? []
-    /* The author answers the comment itself; what follows answers that. */
     const lines: Line[] = [
       crowdLines[0],
       ...[
@@ -395,7 +433,8 @@ export function commentsAt(
         k < 0
           ? write(x, null, (x as (typeof crowdLines)[0]).i, 50)
           : write(x, talk[k].cast, n, 60 + k)
-      return { ...view, to: x.to ? Math.max(0, lines.indexOf(x.to)) : 0 }
+      const to = x.to ? lines.findIndex((y) => y.slot === x.to!.slot && y.time === x.to!.time) : 0
+      return { ...view, to }
     })
     items.push({ slot: first.slot, time: first.time, tie: first.tie, text: first.text, replies })
   }

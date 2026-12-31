@@ -5,14 +5,15 @@ import { expect, test } from '@playwright/test'
  * 1 MiB and 200 KiB of scripts. Elsewho has no server, so the world itself is
  * code: the page and the engine each get a budget of their own. The words of
  * comments are a third part. Here it is held back until a post can be read, so
- * the first budgets are what a reader really waits for.
+ * the first budgets are what a reader really waits for. The three parts share
+ * 1,040 KiB: room given to one is taken from another.
  */
 const budgets = {
   requests: 12,
   bytes: 1024 * 1024,
   pageScript: 400 * 1024,
-  engine: 512 * 1024,
-  comments: 128 * 1024,
+  engine: 496 * 1024,
+  comments: 144 * 1024,
 }
 
 test('the first load stays within its budget', async ({ page, browserName }, info) => {
