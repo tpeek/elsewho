@@ -2,6 +2,18 @@
 
 In priority order: consistency, then believability, then everything else.
 
+## Before the site is published
+
+These change posts, so they would break shared links later.
+
+- **Real names slip in.** Everything should be invented, but a real city with “United” or
+  “City” can be a real club, “Orbi” is a real product, “Dorian” and “Hugo” were real
+  hurricanes, and “{city} Children’s Hospital” can be a real place to work.
+- **Teenagers say adult things.** Members can join at 13, and one post in fifty is by
+  someone under 18. A 14-year-old was dieting and a 16-year-old had a flatmate.
+- **New writing changes old posts.** Lines could carry the date from which they are used,
+  so that the library can grow without a new version of the world. Not tried.
+
 ## Known shortcomings
 
 1. **A few strangers respond in their sleep.** Under a viral post, about one in

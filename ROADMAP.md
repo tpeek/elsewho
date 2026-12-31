@@ -20,8 +20,8 @@ the same results in different browser engines.
 
 ## Next
 
-1. **Publish.** The build and workflow are ready. Going public fixes the world:
-   after that, changes to people or posts need a new version.
+1. **Publish the site.** The code is public; the site isn’t yet. The build and workflow
+   are ready. Publishing fixes the world: after that, changes to people or posts need a new version.
 2. **More writing.** The library has more than doubled, and is still the main limit on
    believability. See the backlog.
 3. **Conversations with a history.** Threads are conversations now, but each one stands
@@ -52,5 +52,3 @@ with these differences:
   such as loading part of it later.
 - **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
   component, and the rule would reorder it by selector.
-- **No code scanning or protected `main` yet.** Both need a public repository or a paid
-  plan. See [SECURITY.md](SECURITY.md).
