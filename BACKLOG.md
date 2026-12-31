@@ -8,10 +8,11 @@ In priority order: consistency, then believability, then everything else.
    row, one stranger's comment in nine is one you have met (it was one in three); under the
    eighth, one in five. `npm run repetition -- comments` measures it. Strangers come back
    to each other in the first twenty threads only, and an author answers at most ten.
-2. **Repetition in posts**, halved but not gone. In an hour of reading (400 posts),
-   one in five is built on a line you have already met, though only one in fifty
-   says the same words. `npm run repetition` measures it. The weakest are projects,
-   exercise, family and food; events have barely changed.
+2. **Repetition in posts**, less than half what it was. In an hour of reading (400
+   posts), one in six is built on a line you have already met, though only one in
+   sixty says the same words. `npm run repetition` measures it. Everyday, food and
+   random posts repeat most, at just over one in five; events have barely changed. The
+   engine has room for about 6 KiB more, some 40 lines, before its budget must grow.
 3. **Topic pages find posts by sampling**, so a small national topic can show few
    posts, and they take a moment.
 4. **Name search is a sample.** It reads tens of thousands of people in the right
@@ -74,3 +75,7 @@ In priority order: consistency, then believability, then everything else.
 - By the fifth viral post in a row, a third of the strangers' comments had been seen
   before. Lines that could lead somewhere were kept for the few long threads.
 - Strangers never came back to whoever had answered them.
+- “Rang mum for the an omelette recipe.”
+- “Photos please!” under a photo.
+- Every project was described in the same words, from a quilt to driving lessons. Each
+  kind now has lines of its own.

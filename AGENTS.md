@@ -62,6 +62,9 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
   other way round.
 - A line about work can name the kind of workplace or the job: `<at-fire/police>` uses the
   ids in `data/work.ts`, and `<as-nurse/doctor>` matches part of the job's title.
+- A project line can name the project: `<on-garden/shed>`, with the ids in `life.ts`.
+- `[food]` can be "an omelette". After "the", "good" or "little", or before "recipe",
+  write `[dish]`, which has no article.
 - Every ending must suit every beginning in the same line. If it doesn't, make two
   lines.
 - Comments are in `content/replies.ts`, with the replies to each below it, marked

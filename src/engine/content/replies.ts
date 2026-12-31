@@ -464,7 +464,7 @@ Now I’m {hungry|starving}.
 <night>Now I’m hungry and it’s the middle of the night.
 > a: The fridge is right there.
 >> c: {I’m standing in front of it.|The light woke everybody up.}
-{My aunt makes the best|Nobody beats my aunt’s} [s]. {Fight me.|Sorry.}
+{Nobody makes [s] like my aunt.|My aunt won a prize for [s].} {Fight me.|Sorry.}
 > a: {Then invite me.|I’ll need to meet this aunt.}
 >> c: {She’d never let you leave.|She’ll ask who raised you.}
 >>> a: {I’m prepared for that.|It’s a risk I’ll take.}
@@ -882,10 +882,13 @@ How’s the weather there?
 > a: {Where did you eat?|Any tips?}
 >> c: {A place with no sign. A man waved us in.|Somewhere down some steps. That’s all I’ve got.}
 >>> a: {There are a lot of steps here.|I think I’ve found it.}
-{Photos please!|More photos!!}
+<!image>Photos please!
 > a: There are three hundred. Mostly of one door.
 >> c: {Good door?|I’d like to see the door.}
 >>> a: {Excellent door.|It’s a very good door.}
+<image>More photos!!
+> a: {The rest are all of my thumb.|I’ve got forty more and they’re all this one.}
+>> c: {I’ll take them.|Send the lot.}
 Skip the big museum. Trust me.
 > a: {I’m in the big museum.|Too late. I’m on the third floor of it.}
 >> c: {How is it?|Run.}
@@ -1318,7 +1321,7 @@ How long did you think it would take?
 Show us {the worst bit|the bit you’re proud of}.
 > a: {It’s the same bit.|I’m standing in front of it.}
 >> c: {Step aside.|I knew it.}
-We’ll want photos when it’s done.
+<!image>We’ll want photos when it’s done.
 > a: {You’ll have grandchildren by then.|Of which corner?}
 >> c: {The good corner.|I can wait.}
 > x: {And photos of the middle bit, please.|“Done”?}

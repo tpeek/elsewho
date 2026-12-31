@@ -416,6 +416,17 @@ describe('the library of comments', () => {
         if (bank.startsWith('crowd')) expect(text).not.toMatch(/\[[acx]\]/)
       }
   })
+  /* Regression: “We’ll want photos when it’s done” under a photo of a finished loaf. */
+  it('asks for photos only where there are none, and for more only where there is one', () => {
+    for (const { say, path } of library) {
+      if (path.length) continue
+      for (const text of readings(say.nodes)) {
+        if (/\bmore photos\b/i.test(text)) expect(say.need, say.source).toContain('image')
+        else if (/\bphotos please\b|\bwant photos\b/i.test(text))
+          expect(say.not, say.source).toContain('image')
+      }
+    }
+  })
   it('claims nothing about the speaker that has not been checked', () => {
     const claims: [RegExp, string[]][] = [
       [/\b(my|our) (husband|wife|marriage|boyfriend|girlfriend|partner)\b/i, ['partner']],

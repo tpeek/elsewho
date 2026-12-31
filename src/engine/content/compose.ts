@@ -232,6 +232,8 @@ class Context implements Resolver {
         .split('/')
         .some((x) => (c[1] === 't' ? j?.place.kind.id === x : title.includes(x)))
     }
+    /* What they are in the middle of: <on-garden/shed>. The ids are in life.ts. */
+    if (c.startsWith('on-')) return c.slice(3).split('/').includes(this.vars.project)
     switch (c) {
       case 'morning':
         return h >= 5 && h < 11
@@ -501,6 +503,9 @@ class Context implements Resolver {
         this.subject ||= f
         return f
       }
+      /* Without its article: “the omelette”, not “the an omelette”. */
+      case 'dish':
+        return this.slot('food').replace(/^an? /, '')
       case 'breakfast':
         return r.pick([
           'cold leftovers',
@@ -855,6 +860,7 @@ function compose(ref: PostRef): PostContent {
       category = 'project'
       const x = (day - project.from) / (project.until - project.from)
       c.vars.stage = x < 0.25 ? 'early' : x < 0.75 ? 'middle' : 'late'
+      c.vars.project = project.kind.id
       c.vars.projecting = PROJECT_WORDS[project.kind.id]
       c.subject = project.kind.id === 'licence' ? 'driving' : 'project'
       pool = lines(POSTS.project)
