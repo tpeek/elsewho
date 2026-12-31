@@ -31,7 +31,7 @@ out the worker, which Chromium does not report here.
 | ------------- | ---------- |
 | Page          | 126 kB     |
 | Styles        | 7 kB       |
-| Engine worker | 198 kB     |
+| Engine worker | 210 kB     |
 | Comments      | 50 kB      |
 | Font (Latin)  | 46 kB      |
 
@@ -65,6 +65,10 @@ More comments for viral posts then added 12 kB to the comments and nothing to th
 Counting took 0.5 to 0.7 ms more CPU than before (medians of 220 posts, alternating in one
 process, on a busy machine), because strangers who come back are counted one by one.
 Opening the first five threads took no longer.
+Another 217 lines for posts added 11 kB to the engine. Reading the library, once, takes
+about 1 ms longer than the 15.6 ms before. Writing a post takes as long as before (0.12 ms
+of CPU, medians alternating in one process). The time to the first post was not measured
+again.
 
 When a list grows, everybody's lines are shuffled again once. With a tenth more lines,
 5.9% of the first posts afterwards were built on a line from the same person's last 20;
@@ -107,14 +111,16 @@ and on screen.
 the library, even if the words differ. "Words" counts posts that read the same.
 Captions and memes are left out.
 
-| Share of posts that repeat an earlier one     | Line before  | Line now | Words before | Words now |
-| --------------------------------------------- | ------------ | -------- | ------------ | --------- |
-| 400 posts from the world, about an hour       | 40.7%        | 20.4%    | 3.5%         | 1.9%      |
-| 400 posts of the home feed                    | 38.8%        | 20.9%    | 4.0%         | 1.9%      |
-| One person who posts most days, last 40 posts | 12.6%        | 4.9%     | 3.4%         | 0.9%      |
-| The same person, within 10 posts              | 7.6%         | 2.2%     | 1.9%         | 0.4%      |
-| One person who posts now and then, last 40    | not measured | 3.4%     | 3.2%         | 0.5%      |
-| The same person, within 10 posts              | not measured | 1.2%     | 1.6%         | 0.2%      |
+| Share of posts that repeat an earlier one     | Line at first | Line before | Line now | Words at first | Words now |
+| --------------------------------------------- | ------------- | ----------- | -------- | -------------- | --------- |
+| 400 posts from the world, about an hour       | 40.7%         | 20.4%       | 16.0%    | 3.5%           | 1.6%      |
+| 400 posts of the home feed                    | 38.8%         | 20.9%       | 15.0%    | 4.0%           | 2.0%      |
+| One person who posts most days, last 40 posts | 12.6%         | 4.9%        | 3.9%     | 3.4%           | 0.8%      |
+| The same person, within 10 posts              | 7.6%          | 2.2%        | 1.7%     | 1.9%           | 0.4%      |
+| One person who posts now and then, last 40    | not measured  | 3.4%        | 2.7%     | 3.2%           | 0.6%      |
+| The same person, within 10 posts              | not measured  | 1.2%        | 1.0%     | 1.6%           | 0.2%      |
+
+"Before" is before 217 lines were added for the topics that repeated most.
 
 Strangers' comments under viral posts, reading the first ten threads of each. The share
 that somebody has met under an earlier one, 60 readers, 31 December 2026 (UTC):

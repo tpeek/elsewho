@@ -122,6 +122,52 @@ Power’s {off|gone}. {I’ve tried the light switch eleven times.|You don’t k
 <teen>been told to tidy my room {twice|three times}. {it’s not mess it’s storage|posting this from under the duvet}
 <teen>i’ve outgrown my shoes {again|since september}. {mum looked at me like i’d done it on purpose|they were the GOOD ones}
 <teen>missed the last bus and had to walk. {a fox came some of the way|my phone thinks i’ve taken up sport}
+Somebody’s written “hello” in the dust on {the bus window|a van}. {I wrote “hi” under it.|It’s been there all week and nobody’s rubbed it off.}
+I’ve had the same {song|advert|three notes} in my head since {breakfast|[weekday2]}. {It’s not even a good one.|I’ve passed it on to two people and it hasn’t helped.}
+{Sneezed|I sneezed} {eleven|nine} times in a row. {Somebody on the stairs said “still going?”|By the end people were counting with me.}
+My coat zip’s stuck. {I’m in the coat.|It’s been stuck since the bus and I’m being very calm.}
+Somebody near us has renamed their wifi “{we can hear you|it was your turn|we know about the bins}.” {I think it’s about us.|Somebody else has renamed theirs “make me.”}
+Got all the way {to the bus stop|into town} in {odd shoes|a jumper that’s on backwards}. {Carried on. It’s a look.|Nobody said anything, which is worse.}
+The front door’s started making a noise like a {duck|disappointed aunt}. {We’ve left it. It’s company.|The oil’s in a cupboard that also squeaks.}
+Found a box in the cupboard marked “{important|do not throw away|misc.}” in my handwriting. {It’s cables.|There’s another box in it.}
+I’ve just {apologised to a door|thanked a ticket machine|said “excuse me” to a mannequin}. {It was very gracious about it.|There were witnesses.}
+The plant I forgot about {has a flower|is taller than the lamp}. {The one I look after is dead.|I’m scared to start helping.}
+A button came off my {coat|shirt} and {rolled under the one thing I can’t move|went down a drain}. {I watched it go.|I’ve sewn on one that nearly matches. Nearly.}
+A man asked me the way to the {station|river} and I pointed with both hands. {In different directions.|He thanked me and went a third way.}
+Walked round town with a label sticking out of my {jumper|collar}. {“Medium,” it said, to everybody.|An old woman tucked it in without a word.}
+Thought there was one more step. {Stamped on the landing like a horse.|There wasn’t. My whole leg’s still thinking about it.}
+{Two|Three} clocks in this {house|room} and none of them agree. {We go by the one with the nicest face.|We take an average.}
+I’ve worn the same jumper four days running and today somebody said {“new?”|“that’s your colour.”} {I’ll get another four out of it.|I’ve decided not to wash it.}
+The cat from over the road {let itself in|is on our sofa}. {We’ve given it a cushion. It didn’t ask.|It looked at me as if I was the visitor.}
+Picked up the wrong bag at the pool. {Somebody’s got my towel and I’ve got their flute.|It’s got better sandwiches in it.}
+I can hear a phone ringing {in the wall|under the floor}. {It isn’t mine. It’s a nice tune, though.|It rings at the same time every day. I’ve started waiting for it.}
+{I’ve learned|Learned} to whistle. {One note. It’s mine.|I’ve been asked to stop.}
+<18+>Took a day off to {get things done|sort the paperwork}. {Watched a man across the road build a wall.|I’ve got a very clean kettle.}
+<18+>The plumber’s coming “between now and Thursday.” {I’ve cleaned the bathroom for him.|I’ve put on a proper shirt. I don’t know why.}
+<18+>The man next door borrowed my {ladder|drill} two summers ago. {I went round and borrowed it back.|We both know. It’s part of the friendship now.}
+<18+>Rang the {council|bank} and got through {straight away|first time}. {I wasn’t ready. I’d forgotten what it was about.|I’d made tea and everything.}
+<18+>Moved the sofa {a metre to the left|to the other wall}. {It’s a different life over here.|Found the remote, a fork and [n] years of popcorn.}
+<18+>Somebody’s left a chair on the pavement with a note saying “{works|honestly fine|she said no}.” {It’s in our kitchen now.|I’ve walked past it four times.}
+<18+>Finally rang about the thing. {It took two minutes. I’d been carrying it round since [season].|They said “oh, you don’t need to do that.”}
+<home>Found out what that switch in the hall does. {It’s next door’s light. Sorry, next door.|It turns off the other switch.}
+<pupil,term>woke up thinking it was saturday. {got as far as the stairs|had ten good seconds}
+<teen>borrowed dad’s jumper. {it’s mine now, that’s the law|he’s looking for it. i’m wearing it}
+<!pupil,student>The study group finally met. {We planned the next meeting.|Somebody brought crackers and now we’re a family.}
+<retired>Went out for the paper and was gone three hours. {It’s four hundred yards.|Met everybody. Forgot the paper.}
+<old>Somebody offered me a seat on the [transit]. {I looked behind me.|I took it. I’m not proud, I’m sitting down.}
+<morning>The {kettle|toaster} and I are the only ones up. {We’re not talking yet.|One of us is making a lot of noise about it.}
+<evening>The sofa’s got me. {Send somebody with snacks.|The remote’s over there. So this is the channel, then.}
+<night>The stairs creaked and I said “hello?” {What was I expecting.|Somebody next door said “hello.”}
+<rain>Shared an umbrella with a stranger for {two streets|the length of the bridge}. {We walked in step. Neither of us said a thing.|One went left, one went right. I miss them.}
+<windy>My umbrella and I disagreed {at the corner|on the bridge}. {It’s in a bin now. I’m no wetter.|It turned inside out and tried to take me with it.}
+<sunny>Sat on a wall for ten minutes {doing nothing|with my face up}. {A snail overtook me.|Somebody joined me. We didn’t discuss it.}
+<cold>I can see my own breath {in the hall|in the kitchen}. {Put a hat on to watch telly.|Everyone’s in one room pretending to like it.}
+<weekday>The [transit] was on time. {Nobody knew how to behave.|I missed it, because who’d have guessed.}
+<pupil,term>fire drill {in the middle of a test|during pe}. {best lesson of the week|stood in a line being counted like sheep}
+<pupil,term>somebody’s chair broke in {geography|maths} and nobody’s recovered. {the teacher had to leave the room|he just stayed on the floor like it was fine}
+<pupil,term>the teacher called me by the wrong name all lesson. {it’s too late to say anything now|i answered a question as them. got it right, too}
+<pupil,term>forgot it was school photo day. {i look like i’ve just been found|mum’s going to frame it anyway}
+<teen>our group chat has three names for the plan and no plan. {we’re meeting at “the usual place.” there isn’t one|somebody said “i’m easy” and that was the end of it}
 `),
   complaint: b(`
 {Who|What kind of person} {puts|leaves} {an empty carton back in the fridge|one square of toilet paper on the roll|a wet towel on a bed}? {I live with them.|Show yourself.|WHO.}
@@ -174,6 +220,26 @@ The {bench|sofa|chair} at the {station|bank} has been designed so {nobody can si
 <teen>my phone has to sleep in the kitchen. {i can hear it buzzing|it’s getting more rest than me}
 <teen>too old for the children’s menu, too broke for the good one. {i had chips|i still wanted the crayons}
 <teen>everyone gets to {pick the film|sit in the front} except me. {apparently it was my turn in march|i’m starting a union}
+There’s a sign on the door saying “use other door.” {There’s one on the other door as well.|There is no other door.}
+Somebody on the [transit] is {clipping their nails|eating an egg|watching a film with the sound on}. {We’re all looking at the ceiling together.|I’ve moved. So has everybody.}
+It said “easy open.” {I’ve used a key, a spoon and some language.|It’s on the floor. All of it.}
+Dropped my phone {on concrete about forty times|down two flights of stairs}: nothing. Dropped it once on a {rug|cushion}: {gone|the whole screen}.
+The timetable says every ten minutes. {Ten minutes from what.|Every ten minutes somebody says “should be one soon.”}
+They’ve started playing music in the {lift|waiting room|station toilets}. {Pan pipes.|It was the last quiet place.}
+Signed up for one thing and now I get {[n] emails a day|a newsletter about {blinds|horses}}. {I pressed “unsubscribe.” It said “sorry to see you go” and sent another.|They call me “friend.”}
+I can’t find the end of the tape. {I’ve been round it [n] times with a fingernail.|I found it. It was a hair.}
+{Twelve|Nine} kinds of {milk|crisps|toothpaste} and not the one I like. {There’s just a gap with its name under it.|They said nobody asks for it. I’m asking.}
+People who {walk four across|stop dead at the top of the escalator}. {I’m behind you. We’re ALL behind you.|I’ve aged back here.}
+<18+>The {builders|people upstairs} start at seven. {With the drill, to be on the safe side.|One of them sings. He’s good, which makes it harder.}
+<18+>The form wants {my last five addresses|a document I can only get with this form}. {In black ink. In capitals. In person.|I’m on page nine and it’s asked my name four times.}
+<18+>Got a bill for 0.02. {“Final notice.”|The stamp cost more.}
+<boss>A meeting about why we’re behind. {We’re behind because of the meetings.|It ran over.}
+<grump>“No offence, but.” {There was offence.|I’d like to go back to before that sentence.}
+<weekend>Somebody’s got a pressure washer and a free day. {He’s on his second pass of a clean wall.|I can hear it with my head under a pillow.}
+<winter,weekday,evening>Dark when I got up, dark when I got home. {I’m told there was a middle.|I waved at the sun through a window for about a minute.}
+<pupil,term>they’ve locked the good toilets. {so now it’s a hike|you need a pass signed by someone who’s never there}
+<teen>everyone’s just replying “k”. {what did i do|k.}
+<pupil,term>three hours of homework for a lesson that lasted fifty minutes. {how|i’d like to see the workings}
 `),
   joke: b(`
 {My|Our} [appliance] and I have {a lot in common|the same problem}: {we’re old, we’re loud, and nobody can find the manual|we both stop working at five}.
@@ -259,6 +325,14 @@ What’s the {bravest|silliest} thing you’ve ever {posted a letter about|bough
 <snow>{Is everything|Are the schools} shut? {I’ve got my boots on either way.|The radio’s reading a very long list.}
 <pupil>who’s got the {maths|history|chemistry} homework. {not to copy. to admire|asking for me. i’m the friend}
 <teen>what do you say when your friend’s mum asks how school is. {i said “you too”|i’ve been nodding for a while now}
+What’s the stupidest thing you’ve carried home? {Mine’s a door. Two miles. In the rain.|I’ve got a stool on my lap on the [transit], so I’ll start.}
+Do you {say hello to|wave at} {magpies|dogs|boats}? {All of them?|I’m trying to find out if it’s just our family.}
+Who taught you to {whistle|tie your shoes|cook an egg}? {I’ve been trying to remember all day.|Mine was a lodger with one eyebrow.}
+How many {mugs|umbrellas|pairs of scissors} is a normal number? {I’ve just counted.|We’ve got [n] and can never find one.}
+What did you have on your wall when you were ten? {Mine was a map of somewhere I’d made up.|I had one poster and it was about teeth.}
+Does anybody else {count stairs|eat round the edge first|skip the cracks}? {I’ve never said it out loud before.|Say yes.}
+<18+>What’s the {nicest|oddest} thing a stranger’s said to you? {Mine was “you walk like a captain.”|I got one today and I’m still deciding.}
+<pupil>is anyone else’s school {freezing|weirdly hot|full of pigeons}? {ours has one room that’s its own country|just checking it’s not only us}
 `),
   food: b(`
 {Made|I made} [food] {tonight|for dinner|from scratch}. {There were no leftovers.|Too much {garlic|chilli}. No such thing.|Kitchen looks like a crime scene.|Three people asked for the recipe. There is no recipe.}
@@ -276,14 +350,14 @@ Nobody {talks|warns you} about how much of being an adult is {deciding what to h
 {Rate|Please rate} my {plating|lunch}. {Be kind.|Be honest. Not that honest.}
 {First|My first} [fruit] of the year. {Ate it over the sink like a raccoon.|Juice to the elbows.|Summer can begin.}
 <18+>{Market|Went to the market} {this morning|early}. {Came home with [veg], [veg2] and {a fish that’s still judging me|no plan whatsoever}.|The [veg] man gave me {an extra handful|a wink and a discount}.}
-<18+>{The good [food] place|My favourite [food] place} {is closing down|has closed}. {[n] years.|I’m not ready.|Went for one last plate. He wouldn’t let me pay.}
+<18+>{The good [dish] place|My favourite [dish] place} {is closing down|has closed}. {[n] years.|I’m not ready.|Went for one last plate. He wouldn’t let me pay.}
 Ate [food] {standing up|straight out of the pan|over the sink}. {Like a person with somewhere to be.|One less plate.|It tastes better and I can’t prove it.}
 {Followed|I followed} the recipe {exactly|to the letter} {for once|this time}. {It came out worse.|Turns out they do know what they’re talking about.}
 {Swapped|I swapped} the [veg] for [veg2]. {Nobody died.|It’s a different meal now and nobody will say so.}
 <18+>{Had|We had} [food] at {a friend’s|the neighbours’|a wedding} and {I’ve been lying about mine for years|I asked for the recipe before I’d swallowed}.
 {Somebody|Someone} left [food] {on our step|by the door} {today|with no note}. {I know whose dish it is.|Best kind of mystery.}
 {Cooked|I cooked} for {one|six|ten}. {Made enough for a wedding.|It was gone before I sat down.}
-{Too much salt|Forgot the salt} in the [food]. {Everyone knew. Everyone was polite.|Lemon fixes everything. Nearly.}
+{Too much salt|Forgot the salt} in the [dish]. {Everyone knew. Everyone was polite.|Lemon fixes everything. Nearly.}
 <18+>{Bought|I bought} the {expensive|posh} {butter|olive oil|eggs}. {I’m ruined. I can’t go back.|Tastes the same with my eyes shut.}
 There’s a {tub|jar} at the back of the fridge. {It was [food] once.|Nobody’s brave enough.|It’s been there longer than the fridge.}
 Our oven runs hot {on the left|at the back}. {That’s not burnt, that’s the left.|You learn to rotate.}
@@ -299,22 +373,50 @@ The timer went off and {I’ve no idea what for|nobody remembers setting it}. {S
 <evening>{What’s everyone having?|What are we all eating?} {We’re on [food].|I’ve opened and shut the fridge [n] times.}
 <evening>It was going to be [food]. {It’s toast.|Then I sat down for a second.}
 <morning>Finished the good {bread|jam|coffee}. {It’s downhill from here.|Nobody knows it was me yet.}
-<18+,weekend>{Big cook|Batch cooking} {today|all day}. {[n] boxes of [food] and a freezer that won’t shut.|Every pan’s out. Every single pan.}
-<rain>{Proper|This is} [food] weather. {Windows all steamed up.|Put twice as much in as it said.}
+<18+,weekend>{Big cook|Batch cooking} {today|all day}. {[n] boxes of [dish] and a freezer that won’t shut.|Every pan’s out. Every single pan.}
+<rain>{Proper|This is} [dish] weather. {Windows all steamed up.|Put twice as much in as it said.}
 <summer>{Ate|We ate} outside. {The wasps had the jam.|Everything tastes better on a wobbly table.}
 <summer>{Picked|I picked} {strawberries|cherries|plums} for an hour. {I’ve got four. I’ve eaten the evidence.|My fingers are a crime scene.}
 <winter>The kitchen’s the only warm room. {So that’s where we all are.|I’m cooking mostly for the heat.}
 <kids>[Kid] {made|cooked} {dinner|pancakes}. {There’s flour on the ceiling.|I ate all of it. ALL of it.}
-<kids>[Kid] tasted the [food] and said it {“needs less”|“tastes like Tuesday”}. {Everyone’s a critic.|I’ve written it on the recipe.}
+<kids>[Kid] tasted the [dish] and said it {“needs less”|“tastes like Tuesday”}. {Everyone’s a critic.|I’ve written it on the recipe.}
 <partner>[Spouse] swears you don’t {rinse the rice|salt the water|need a lid}. {We’re not speaking until after dinner.|I did it anyway, quietly.}
 <partner>{Left|I left} [spouse] in charge of {the sauce|the rice}. {We’re having bread.|It’s better than mine. I’ve said nothing.}
-<18+,parentAlive>Rang [parent] for the [food] recipe. {“You just do it till it looks right.”|An hour later I know everything about the neighbours and nothing about the recipe.}
+<18+,parentAlive>Rang [parent] for the [dish] recipe. {“You just do it till it looks right.”|An hour later I know everything about the neighbours and nothing about the recipe.}
 <dog>{Dropped|I dropped} a {meatball|piece of cheese}. {It never reached the floor.|[Dog] moves like water.}
 <teen>{made|i made} {noodles|eggs} and {didn’t burn anything|nobody helped}. {chef behaviour|someone tell my mum}
 <grump>{Menu|The menu} said “small plates.” {So, not enough food. Just say that.|I had chips on the way home.}
 <old>{We|My mother} never measured a thing. {A bit of flour. Then a bit more.|I tried to write it down once. “Until it sounds right,” it says.}
 <pupil,term>lunch was {“pasta”|“curry”}. {the quotation marks are mine|i had four bread rolls}
 <teen>{cereal|toast} for the {third|fourth} time today. {it’s called a routine|mum’s started counting}
+I went out for the ingredients and came home without the main one. {We’re having “sauce.”|It’s just rice now.}
+The pan handle came off {mid-stir|on the way to the table}. {Dinner’s on the floor. It looks happy there.|I’m still holding the handle.}
+Somebody ate {the good cheese|the last yoghurt|the other half of my sandwich}. {Nobody’s moving until I find out who.|One of us is humming and it isn’t me.}
+I said “just a little.” {I got the biggest slice on the plate.|She looked at me and put another spoon on.} {I finished it, obviously.|You don’t argue with that.}
+{Three|Five} of us and everybody wanted the corner piece. {It went to a vote. Then a recount.|Next time I’m baking it in the shape of a star.}
+Tried to flip a pancake {like they do on telly|with one hand}. {It’s on top of the cupboard. It can stay there.|It came back down. Just not here.}
+Bought a {pineapple|coconut} because it looked {friendly|lonely}. {We’ve been sat opposite each other since [weekday2].|I don’t own anything that opens it.}
+The soup of the day is the same as yesterday’s. {I asked which day. He said “a good one.”|I had it again. It’s better today.}
+My aunt “just threw something together.” {It was four courses.|There’s still a pudding coming. I can hear it.}
+Cut the cake and {it’s raw in the middle|it sighed}. {We’re eating round the edge.|Back in it goes. Nobody saw.}
+Been told my {tea|rice|gravy} is {“strong”|“confident”}. {I’m choosing to be pleased.|They left half of it, confidently.}
+Somebody near here is frying onions. {I’ve opened every window.|I’ve walked past twice, slowly.}
+One bite of [food] and the whole table went quiet. {I think that’s good.|High praise, from this lot.}
+Grew one {tomato|strawberry|chilli}. ONE. {Cut it into four so everybody could say something nice.|We had a small ceremony and then it was gone.}
+Ran out of {eggs|milk|flour} halfway through. {I’ve used yoghurt and hope.|The neighbours lent me some and now they’re waiting for a slice.}
+The recipe said “serves four.” {Four what.|There were two of us. Not a crumb.}
+The recipe starts with “the night before.” {It’s already the day.|Nobody told me, the night before.}
+Taught {a friend|my neighbour} to make [food]. {Theirs is better. I’m thrilled. I’m fine.|They put [veg] in it. I had to look out of the window.}
+Somebody brought [food] to a picnic in a {washing-up bowl|hat box}. {It was the best thing there.|No lid. Two buses.}
+We’ve got {one fork|three spoons} and no idea where the rest went. {Eating in shifts.|Somebody’s building something.}
+<18+>Had people round for dinner. {Everything was ready at once, except the chairs.|They did the washing up and found the cupboard we don’t talk about.}
+<18+,single>Table for one. {He brought two menus and then took one back very slowly.|They took the other chair, so my coat had to stand.}
+<cold>Both hands round a bowl of soup. {Not even eating it yet.|I can feel three fingers now. Four.}
+<hot>An ice lolly, the back step, {shoes off|feet in a bucket}. {It lasted about a minute.|Half of it’s on my knee.}
+<evening>The water won’t boil. {I’ve looked away. I’ve looked back.|We’re all stood round it like a fire.}
+<kids>[Kid] only eats {white|orange|square} food this week. {We’re running out of ideas and it’s [weekday].|Last week it was round things. I miss round things.}
+<partner>[Spouse] said the soup needed “something.” {A different cook, apparently.|I handed over the spoon and went for a walk.}
+<teen>cooked for everyone. {it was pasta. it was mostly pasta|they all said “mmm” at the same time, which is suspicious}
 `),
   pets: b(`
 [Pet] {has|’s got} {a new favourite spot|taken over}: {my {pillow|keyboard|clean laundry}|the one patch of sun|on top of the thing I need}.
@@ -422,6 +524,35 @@ My uncle told the {goat|ferry|wedding cake} story again. {It’s got longer.|The
 <teen>family film night. {dad was asleep in nine minutes|it was actually alright. don’t tell them}
 <teen>nan says i’ve grown. {she says it every sunday|i think she’s shrinking and nobody will tell her}
 <teen>teaching grandad to {send a photo|use the group chat}. {it’s all thumbs so far|he’s sent [n] and one is the telly}
+<parentAlive>[Parent] sent me a photo of dinner. {It’s a thumb, mostly.|Then a second one, “in case.”}
+<parentAlive>[Parent] hums when the crossword’s going badly. {I’ve made tea.|It’s been a whole album today.}
+<parentAlive>Taught [parent] “{lol|brb|no worries}.” {It’s in every message now, including the one about the funeral.|It’s being used as a full stop.}
+<18+,parentAlive>[Parent] rang because the telly’s “started describing things.” {It’s the setting for people who can’t see. We’ve both got quite into it.|Forty minutes on the phone. It can stay that way, apparently.}
+<18+,parentAlive>[Parent] “doesn’t want anything” for the birthday. {I’ve been sent a link.|I’ve been told the size, the colour and the shop.}
+<18+,parentAlive>Drove [parent] to the dentist. {“Slow down.” I was parked.|We were an hour early. We’re always an hour early.}
+<partner>[Spouse] has a new system for the {fridge|bookshelf}. {I put something back wrong and we both heard it.|I’ve been shown it twice. There’s a diagram.}
+<partner>Asked [spouse] what we’re doing at the weekend. {“Nothing.” Best news I’ve had.|Apparently I agreed to it in March.}
+<partner>Building a wardrobe with [spouse]. {We’re being very polite to each other.|There’s one screw left over and neither of us will say it.}
+<partner>[Spouse] and I have been saying {“we should get a new tap”|“we must have them round”} for [n2] years. {It’s practically our song.|We said it again today, with feeling.}
+<married>Found our wedding list in a drawer. {We never did get the fish kettle.|[n] people I couldn’t pick out of a crowd, and one I miss.}
+<kids>[Kid] asked if we’re rich. {I said “in what way?”|We had a look down the sofa and it turns out no.}
+<kids>[Kid]’s new favourite word is {“literally.”|“actually.”|“technically.”} {Dinner takes longer now.|I’ve caught myself doing it.}
+<kids>Found [kid]’s list of rules for the house. {Number four is “no singing before breakfast.” That’s aimed at me.|Nobody will tell me what number seven means.}
+<smallkids>[Kid] “helped” with the {washing up|painting}. {We’re at the stage where everything’s wet.|It took three times as long and I’d do it again.}
+<smallkids>[Kid] waved at every single {lorry|dog|person} on the way home. {Most of them waved back.|We were forty minutes late and nobody minded.}
+<smallkids>[Kid] won’t go to sleep without {one particular spoon|a photo of a digger|my left shoe}. {It has to be that one. I’ve tried others.|We’ve stopped asking.}
+<schoolkids>[Kid] has been made {class librarian|captain of the chess team|recycling monitor}. {There’s been a change of tone at home.|We’re getting notices on the fridge.}
+<teens>[Kid] cooked tea for everyone and washed up. {I’m waiting to hear what it’s about.|Nobody say anything. Carry on as normal.}
+<teens>Got a message from [kid], who’s upstairs: {“is there food”|“can you laugh quieter”}. {I replied with a thumb. Apparently that’s aggressive.|We’re closer than we’ve ever been.}
+<sibling>[Sibling] and I {still have a handshake|have the same laugh}. {It came out in a library today.|We did it at a wedding and had to be moved.}
+<18+,sibling>Rang [sibling] to check on something from when we were small. {We remember two different holidays.|It was a goat. I KNEW it was a goat.}
+<grandkids>[Grandkid] fell asleep on my arm. {I can’t feel my hand. Nobody move.|I’ve watched a whole programme about canals.}
+<grandkids>[Grandkid] put me in the game. {I’ve been a wizard for an hour and I’ve mostly walked into walls.|I’m told I’m the slow one. I’m told that’s useful.}
+My uncle won’t use {the new roundabout|escalators|the front door}. {We’ve stopped asking.|He’s written to somebody about it.}
+Whole family round and I’m on the children’s table. {At [age].|The talk’s better down here.}
+A cousin has done our family tree. {It’s all farmers, and one man who just says “left.”|Everybody’s got the nose. There’s proof now.}
+<teen>mum says every name in the family before she gets to mine. {i was my uncle today|i answer to all of them}
+<teen>the little cousins are here and they’ve found my {room|phone}. {everything’s sticky|i’ve been told to “be nice”}
 `),
   work: b(`
 {First|Last} {shift|day} of the week {done|over}. {Feet up.|Nobody speak to me.}
@@ -471,6 +602,17 @@ My {back|brain|smile} finished work {an hour|two hours} before I did.
 <morning>{Out before anyone else|First one in the park}. {Just me and a man hugging a tree.|I’m going to be unbearable about this all day.}
 <young>{gym|the gym} {today|again}. {did arms. can’t wash my hair|a man called me “boss” and i’ve never felt so strong}
 <pupil,term>cross country. {hid behind a tree with two other people. we’re friends now|came ninth. there were nine of us}
+Went swimming. {Was overtaken by a woman doing backstroke and having a chat.|Swallowed most of the shallow end.}
+The instructor called it “gentle.” {I’ve lain down in the changing room.|I’d hate to see “firm.”}
+Tried a yoga class. {I was a tree for about a second.|Fell asleep in the lying down bit. It’s allowed. I asked.}
+My {running|walking} app said “great job.” {I’d left it on in the bus.|I’d been round the supermarket.}
+Cycled up the big hill. {A child on a scooter said “keep going.”|Got off and walked the last bit. We all do.}
+Did [n] press-ups. {The last one took a while.|I’ve counted the lying down.}
+<30+>Football with the old lot. {I’m in goal now. I’ve been told I’m in goal.|Scored. Pulled something. Worth it.}
+<rain>Went for a run anyway. {Everyone I passed laughed. So did I.|My shoes are in the bath.}
+<morning>Alarm, shoes, door. {Got as far as shoes.|Don’t ask me about it till I’ve sat down.}
+<weekend>Took a flask up the hill. {Took the wrong path at the top and got a better view.|The flask was the best part.}
+<pupil,term>bleep test today. {i was out before it got going|i can still hear it}
 `),
   travel: b(`
 {[Tripcity]!|Made it to [tripcity].|Hello from [tripcity].} {Suitcase didn’t.|Already lost once. Best way to see a place.|I’m never coming home.|It’s [temp2] degrees and I packed for the opposite.}
@@ -493,7 +635,7 @@ My {back|brain|smile} finished work {an hour|two hours} before I did.
 <trip,hot>[temp] degrees in [tripcity]. {We move from shade to shade like lizards.|I’ve been inside a cathedral for the cool and accidentally heard a whole wedding.}
 `),
   recommendation: b(`
-{If you’re|Anyone} in [city]{,| and hungry:} {go to|try} the {little|tiny} [food] place {behind the {station|church|market}|with no sign on it}. {Thank me later.|Tell them I sent you. They won’t know who I am.}
+{If you’re|Anyone} in [city]{,| and hungry:} {go to|try} the {little|tiny} [dish] place {behind the {station|church|market}|with no sign on it}. {Thank me later.|Tell them I sent you. They won’t know who I am.}
 {Just finished|Just finished reading} “[booktitle].” {Read it. Then ring me.|I’ve been staring at the wall for twenty minutes.|Slow start, stick with it.}
 <18+>{Life tip:|Small tip:} {freeze your {herbs|bananas|bread}|put {a towel|your keys} in the same place every day|keep a spare charger at your mum’s|always say yes to a window seat}. {You’re welcome.|Changed my life. Low bar.}
 <18+>{Best|The best} {thing I’ve bought|money I’ve spent} {this year|in ages}: {a decent {lamp|pan|pillow}|proper socks|[athing]}. {I’m boring now and I love it.|I’ve told everyone I know.}
@@ -519,6 +661,23 @@ My {back|brain|smile} finished work {an hour|two hours} before I did.
 <rain>{Museum|The little museum}, {rainy day|wet day}, {nobody in|just you and the guard}. {Ask him about the {clock|stuffed bear}. Go on.|The café does a soup.}
 <winter>{Thick socks over thin socks.|Newspaper in wet boots overnight.} {My gran’s been right about everything.|You’re welcome, toes.}
 <pupil>sit in the front row. {they only ever ask the back|nobody checks it}
+Put your phone in {another room|the bread bin} for an hour. {I read a whole chapter.|I went to look for it eleven times. It still helped.}
+You can go up on the roof of the {library|town hall} in [city]. {Nobody tells you. You just ask.|Take a jumper.}
+Talk to the {oldest|quietest} person at the {party|wedding}. {Mine once drove a bear to a film set.|I’ve been thinking about that story all week.}
+Learn one {knot|card trick|song all the way through}. {Just one. You’ll be asked.|It’s got me out of two bad evenings.}
+“[Showtitle].” {Start with the one about the ferry.|Skip the first series. Nobody will know.} {I’ve watched it [n2] times.|Then come and talk to me.}
+“[Booktitle].” {I only borrowed it for the cover.|Mine was propping up a table.} {Finished it on the stairs with my coat on.|I’ve now given away three copies.}
+Clean your windows. {I thought it was autumn.|There’s a tree out there I’d never met.}
+If a {café|barber’s} has {a sleeping cat|one very old chair} in the window, go in. {I’ve never been wrong.|That’s my whole system.}
+Write one line down every day. {Today’s says “good soup.”|Last [weekday2]’s says “wind, then a nice man.”}
+Wear the good {coat|shoes} on a boring [weekday2]. {A man on the bus said “very smart.”|Nothing happened, but it happened in style.}
+Ask {your dentist|a bus driver|whoever’s on the till} what they’re having for dinner. {I’ve had [food] three times this month because of it.|They light up. Every one of them.}
+Go to the market ten minutes before it shuts. {I came home with eleven lemons for nothing.|They practically throw the [veg] at you.}
+<18+>Get the ugly kettle. {It’s outlived two nice ones.|Mine’s got a name and a temper and it’s never let me down.}
+<summer>Put {your pillowcase|a flannel|some grapes} in the freezer. {Somebody told me this last year and I didn’t listen.|You’ve got about ten good minutes.}
+<cold>Warm your {pyjamas|socks} on the radiator first. {I’m a new person.|That’s it. That’s the good life.}
+<kids>Rainy day with [kid]: {a bedsheet and four chairs|one cardboard box}. {Three hours. THREE.|I’m typing this from inside.}
+<pupil,term>get to the lunch queue before {the second bell|the year above}. {the good rolls go first|that’s everything i know}
 `),
   nostalgia: b(`
 <35+>{Remember|Does anybody remember} [oldthing]? {We had one in {green|orange|the hall}.|I can still {hear|smell} it.|Kids today will never know.}
@@ -582,6 +741,18 @@ My {back|brain|smile} finished work {an hour|two hours} before I did.
 <grump>{I’m told|People tell me} I should let things go. {I let one go today. It was small, but I let it go.|I’ve got a list of the ones I’m keeping.}
 <teen>everyone keeps asking what i want to be. {i said “tall”|i don’t know. can i finish my chips}
 <pupil,term>sat with the new kid at lunch. {he’s funny, actually|i was the new kid once. it’s a long day}
+Ate {an orange|my sandwich} on a bench and nobody needed me for {ten|twenty} minutes. {I could hear the paper bag.|I might go back tomorrow.}
+I used to think everybody else had been given the instructions. {Asked around today. Nobody has.|It turns out we’ve all been copying each other.}
+Someone {remembered how I take my tea|saved me the window seat}. {It’s a small thing and I’ve told four people.|I’ve known people for years who wouldn’t have.}
+There’s a key on my ring and I don’t know what it opens. {I can’t throw it away. What if it’s something good.|It’s come with me everywhere and never said.}
+Cried at {an advert for gravy|a brass band|a dog waiting outside a shop}. {I think it was about something else.|Felt better. Bought some bread.}
+Did the thing I was scared of. {It took four minutes. I’d been dreading it for months.|Nobody noticed. I’ve had cake.}
+I’ve stopped looking at the news before breakfast. {It’s all still there afterwards.|I looked at a tree instead. No updates.}
+<30+>The person who taught me to {make tea|fold a shirt|tie a tie} isn’t here any more. {I did it properly today.|My hands still do it their way.}
+<old>I’ve outlived {three doctors|two dentists and a bridge}. {I put it down to soup.|Eat slowly. That’s all I’ve got.}
+<warm>Told a friend I’m proud of them. {We both looked at our shoes.|They said “shut up.” They meant thank you.}
+<teen>had a really normal day. {it was nice|nobody asked me anything}
+<teen>laughed so much today my face hurts. {can’t explain it. you had to be there|it was about a spoon}
 `),
   random: b(`
 {Do|Do you think} {fish|snails|pigeons} {know|ever wonder} {it’s [weekday]|they’re being watched}? {Anyway.|Goodnight.}
@@ -623,6 +794,12 @@ I’ve got a joke about a tortoise and nobody has ever let me finish it. {One da
 {Wrong number|Somebody rang the wrong number}. {She was looking for {Terry|Consuelo}. We talked for ten minutes. I hope she finds {Terry|them}.|He sang happy birthday, the whole thing, before I could say.}
 {Scientists|Somebody’s} counted {how many times a chicken blinks|the spots on a ladybird}. {For money. A job. With a desk.|I’m not jealous. I’m extremely jealous.}
 {There’s one|There’s always one} {balloon|kite|carrier bag} {in the tree outside|stuck on the wires}. {Been there since [oldyear], I reckon.|It’s part of the family.}
+If you fold a map wrong {you own a slightly different country|it’s legally a hat}. {I don’t make the rules.|Goodnight.}
+The woman who does the station announcements must get the [transit] too. {Imagine being told to mind the doors by yourself.|I hope she nods.}
+There should be a {museum of lost gloves|prize for nearly}. {I’d go twice.|I’ve got some things to send in.}
+{Geese|Swans|Cows} have a leader and you can tell which one. {She looked at me and I stood aside.|I’ve never had that much authority over anything.}
+Counted the stairs at the station: [n]{1|2|4}. {There was one more yesterday.|Now you know.}
+<teen>what if teachers all live {together|at the school}. {who does the washing up|i’ve never seen one leave}
 `),
   article: b(`
 {This.|Read this.|Worth reading.} {Took me back.|Couldn’t stop.|Long but good.}
@@ -677,6 +854,15 @@ The [transit] drivers in [city] {deserve a parade|are something else}. {Mine wai
 <weekend>{Football on the common,|Somebody’s wedding at the hall,} {ice cream van|dogs everywhere}. {[city] at its best.|I could stay out here all day.}
 <snow>[city] in the snow. {Two trays and a road sign have gone past my window. As sledges.|The buses have given up and everybody’s friends.}
 <sunny>{Whole of [city]|All of [city]} is {in the park|on the steps by the river}. {One tree. Four hundred of us. One tree’s worth of shade.|Someone’s brought a parrot.}
+Somebody’s been leaving {tomatoes|books|jars of jam} on the wall by the {school|bus stop} with a sign: “take one.” {I took one. I left a lemon.|It’s the best shop in [city].}
+The baker on our street retires on [weekday2]. {The card’s gone round twice and they’ve had to add a page.|Nobody knows what to do with their mornings.}
+They’re filming something by the {river|station} in [city]. {So far it’s one man walking through a door.|I’ve walked past four times. Casually.}
+The statue in the square’s got a woolly hat on. {It suits him.|The council took it off. It’s back.}
+The street’s group chat has gone off about {a noise|one cone|a cat in a tree}. {I went out and had a look. It’s fine.|Somebody’s “just going to say one thing.”}
+New crossing by the {market|school}. {It takes so long you make friends.|We all pressed the button. It’s the most together we’ve ever been.}
+Choir practice with the hall doors open. {People have stopped with their shopping.|They keep getting to the same bit. We’re all willing them on.}
+<18+>The corner shop shut for a week. {We were lost. People just stood there.|There was a cheer when the shutter went up.}
+<teen>there’s nothing to do in [city]. {we did it for four hours. it was great|so we walked round it twice}
 `),
   project: b(`
 {Still|Update: still} [projecting]. {Day [n].|It’s going. Slowly. But it’s going.|Don’t ask.|I’ve told too many people to stop now.}
@@ -700,6 +886,37 @@ The [transit] drivers in [city] {deserve a parade|are something else}. {Mine wai
 <middle>{Something clicked|It clicked} {today|this week}. Still [projecting], but {now I sort of get it|with my shoulders down}.
 <late>{People have started|Everyone’s started} saying “you’re nearly done” about [projecting]. {Shh.|I’ve started doing it slower. I think I’ll miss it.}
 <late>The last bit of [projecting] is {the same size as all the rest put together|always the worst bit}. {One more push.|I can see it from here. It’s just very far away.}
+Found the photo from before I started [projecting]. {Look at that face. No idea.|You’d have to squint to see the difference.}
+Tried to explain to a stranger why I’m [projecting]. {I don’t think either of us knows now.|She said “good for you” and moved her bag.}
+I’ve given up [projecting]. {Twice. Before ten o’clock.|That was yesterday. Today I’m back at it.}
+[Projecting] is mostly {sighing|starting again}. {The rest is tea.|I’m getting very good at it.}
+Somebody online made [projecting] look easy in forty seconds. {I’m on week [n].|They cut out the crying.}
+<early>Day two of [projecting]. {Day one went so well I told people.|I’ve already got a favourite part. It’s the end of the day.}
+<middle>I can’t remember why I started [projecting]. {Can’t stop either.|I wrote the reason down. I’ve lost the bit of paper.}
+<late>Caught myself giving advice about [projecting]. {Somebody ASKED me.|I pointed and everything.}
+<on-marathon/tenk>Long run today. {A small boy shouted “you’re slow” and kept up, walking.|I’ve got a favourite bench now, and a least favourite hill.}
+<on-marathon>{[N2] toenails left.|Ate a whole loaf and went back for the jam.} {Nobody tells you that about marathons.|The plan calls this an “easy week.”}
+<on-kitchen>No kitchen this week. {Washing up in the bath.|Dinner’s whatever a kettle can do.}
+<on-kitchen>Took one cupboard off the wall. {There’s a window behind it.|There’s an older kitchen behind it.}
+<on-fence>The new bit of fence is straight. {It’s the only straight thing out there and it looks rude.|Next door came to look. We leaned on it. It held.}
+<on-guitar>I know three chords now. {Everything’s the same song.|Changing between them takes about a week.}
+<on-guitar>My fingertips have gone hard. {I’ve shown everybody. Nobody’s as pleased as I am.|Next door asked if I know how the song ends.}
+<on-novel>Wrote [n]00 words. {Took most of them out.|The detective’s still in the lift. I can’t get him out.}
+<on-novel>Somebody asked if they’re in my book. {They are now.|They’re the lighthouse.}
+<on-garden>Something’s come up. {It’s either a carrot or a weed and I love it.|One leaf. I’ve been out to see it four times.}
+<on-garden>The snails have had the {lettuce|beans}. {The lot. They left the label.|I went out with a torch and we looked at each other.}
+<on-language>Ordered a coffee in my new language. {Got soup. Ate the soup.|She answered in mine. We both smiled and I went outside for a minute.}
+<on-language>I can now say {“the horse is in the library”|“my uncle’s shoes are wet”}. {I’m waiting for my moment.|It’s come up less than you’d think.}
+<on-licence>Found third gear. {We’re all a bit shaken.|The instructor has a pedal of his own and he’s not shy about it.}
+<on-licence>Stalled at the lights {three|four} times. {The man behind got out and gave me a mint.|Somebody clapped when I got going.}
+<on-bike>The old bike’s in {forty|a hundred} pieces on a sheet. {I took photos as I went. They’re all of my thumb.|There’s one bit nobody can name.}
+<on-quilt>Unpicked a whole row of the quilt. {One square was upside down. Only I’d have known.|I sewed it to my own sleeve last week, so this is progress.}
+<on-shed>The shed has a door. {No walls yet. I use the door anyway.|It opens the wrong way and I’m calling that a feature.}
+<on-books>Book [n] of fifty. {I’ve started picking thin ones.|I read on the stairs, in queues, in the bath. My neck’s gone.}
+<on-attic>Went up to the attic to clear one box. {Read old letters for three hours. Cleared nothing.|Found another box. It had boxes in it.}
+<on-swim>Did a whole length without stopping. {The lifeguard did a small thumbs up. I saw it.|It wasn’t pretty and there was a noise, but I got there.}
+<on-bread>The starter’s {doubled|escaped}. {It’s down the side of the fridge and still going.|I’ve named it, and that was a mistake. I can’t throw any away.}
+<on-bread>Loaf number [n]. {You could prop a door with it.|There’s a hole in it the size of a fist and I’ve never been prouder.}
 `),
   photo: b(`
 {Today.|This morning.|On the way home.|Just now.}

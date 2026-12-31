@@ -15,7 +15,7 @@ import { Rng } from '../../src/engine/hash'
 import { DAY, NOW, people } from './helpers'
 
 describe('repetition', () => {
-  /* Regression: in an hour of reading, 41% of posts reused a line already seen. */
+  /* Regression: in an hour of reading, 41% of posts reused a line already seen, and later 21%. */
   it('is rare enough in an hour of reading', () => {
     const w = postWindow(NOW - DAY, NOW)
     const shares = [0, 1, 2].map((s) => {
@@ -26,7 +26,7 @@ describe('repetition', () => {
         .map((c) => c.line)
       return 1 - new Set(lines).size / lines.length
     })
-    expect(shares.reduce((a, b) => a + b, 0) / shares.length).toBeLessThan(0.24)
+    expect(shares.reduce((a, b) => a + b, 0) / shares.length).toBeLessThan(0.19)
   })
   it('never happens within one page of the feed', () => {
     for (let i = 0; i < 6; i++) {

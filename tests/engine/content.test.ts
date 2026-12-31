@@ -11,7 +11,7 @@ import { INTERESTS } from '../../src/engine/data/interests'
 import { INDUSTRIES } from '../../src/engine/data/work'
 import { eventById, eventsIn } from '../../src/engine/events'
 import { Rng } from '../../src/engine/hash'
-import { childrenOn } from '../../src/engine/life'
+import { childrenOn, PROJECTS } from '../../src/engine/life'
 import { yearsBetween } from '../../src/engine/calendar'
 import { LAUNCH_DAY } from '../../src/engine/config'
 import { sceneSvg, SCENE_NAMES } from '../../src/engine/visuals/scenes'
@@ -167,6 +167,34 @@ describe('templates', () => {
       }
     expect([...wrong]).toEqual([])
     for (const x of LEX.thing) expect(x).not.toMatch(/[^s]s$/)
+  })
+  /* Regression: “Rang mum for the an omelette recipe” and “My aunt makes the best an omelette.” */
+  it('name a dish without its article where the line has one', () => {
+    const wrong = new Set<string>()
+    for (const { where, t } of banks)
+      for (let i = 0; i < 30; i++) {
+        const text = expand(t.nodes, new Rng(i * 7919 + 1), {
+          has: () => true,
+          slot: (x) => (/^(food|s)\d*$/i.test(x) ? 'an omelette' : `[${x}]`),
+        })
+        const hit =
+          /\b(the|this|that|my|our|good|best|favourite|little|tiny|proper|this is) an omelette|an omelette (place|recipe|weather)/i.exec(
+            text,
+          )
+        if (hit && /food/.test(where)) wrong.add(`${where} “${hit[0]}”: ${t.source}`)
+        else if (hit && !/\[s\]/.test(t.source)) wrong.add(`${where} “${hit[0]}”: ${t.source}`)
+      }
+    expect([...wrong]).toEqual([])
+  })
+  it('know every project they name, and have something for each', () => {
+    const named = banks
+      .filter(({ where }) => where === 'POSTS.project')
+      .flatMap(({ t }) => t.need.filter((c) => c.startsWith('on-')))
+      .flatMap((c) => c.slice(3).split('/'))
+    expect(new Set(named)).toEqual(new Set(PROJECTS.map((x) => x.id)))
+    for (const { where, t } of banks)
+      if (where !== 'POSTS.project')
+        expect([...t.need, ...t.not].filter((c) => c.startsWith('on-'))).toEqual([])
   })
   it('have balanced brackets', () => {
     for (const { where, t } of banks) {
