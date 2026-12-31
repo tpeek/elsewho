@@ -60,6 +60,7 @@ and `?at=2015-06-01T12:00:00Z` opens a page as it was then.
 | `npm run build && npm run perf` | Load time, scrolling and memory in Chromium                                                       |
 | `npm run calibrate`             | Posts, reactions and friends against their targets                                                |
 | `npm run repetition`            | How soon a reader meets the same line twice                                                       |
+| `npm run golden`                | Record new lines for a later month; refuses to change posts already made                          |
 | `npm run real-names`            | Look up every invented name on Wikidata, and leave out famous namesakes (needs the network)       |
 | `npm run link-image`            | Redraw the picture shown with shared links (needs Chromium)                                       |
 

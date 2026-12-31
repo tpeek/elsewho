@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { postWindow, seatOf } from '../../src/engine/activity'
 import { api, keyOf } from '../../src/engine/api'
 import { LAUNCH_DAY, TARGETS } from '../../src/engine/config'
+import { commentsAt, commentTimes, conversationsOf, countsAt } from '../../src/engine/conversations'
 import {
-  countsAt,
-  commentsAt,
   engagementOf,
   momentsOf,
   reactorsAt,
@@ -25,7 +24,7 @@ describe('reactions and comments', () => {
     for (const ref of sample) {
       const friends = new Set(friendsOn(ref.slot, LAUNCH_DAY + ref.day).map((f) => f.slot))
       const e = engagementOf(ref)
-      for (const x of [...e.reactions, ...e.comments, ...e.shares]) {
+      for (const x of [...e.reactions, ...conversationsOf(ref), ...e.shares]) {
         expect(friends.has(x.slot)).toBe(true)
         expect(x.time).toBeGreaterThan(ref.time)
       }
@@ -36,8 +35,8 @@ describe('reactions and comments', () => {
   it('are made by people who are here at that moment', () => {
     for (const ref of sample) {
       const e = engagementOf(ref)
-      const said = e.comments.flatMap((c) => c.replies)
-      for (const x of [...e.reactions, ...e.comments, ...said, ...e.shares]) {
+      const said = conversationsOf(ref).flatMap((c) => [c, ...c.replies])
+      for (const x of [...e.reactions, ...said, ...e.shares]) {
         const seat = seatOf(x.slot)
         expect(isOnline(x.slot, seat, x.time)).toBe(true)
         for (const later of [60_000, 1_200_000, DAY])
@@ -110,12 +109,12 @@ describe('reactions and comments', () => {
       const m = momentsOf(ref)
       let last = 0
       for (let h = 0; h < 200; h += 7) {
-        const c = countsOf(m, ref.time + h * 3_600_000)
+        const c = countsOf(m, commentTimes(ref), ref.time + h * 3_600_000)
         const n = c.reactions + c.comments + c.shares
         expect(n).toBeGreaterThanOrEqual(last)
         last = n
       }
-      expect(countsOf(m, ref.time).reactions).toBe(0)
+      expect(countsOf(m, commentTimes(ref), ref.time).reactions).toBe(0)
     }
   })
   it('read the same however a thread is paged', () => {
@@ -159,10 +158,8 @@ describe('reactions and comments', () => {
     let comments = 0
     const n = 420
     for (let i = 0; i < n; i++) {
-      const c = countsOf(
-        { ...momentsOf(day.at((i * 7_919_001_337) % day.total)), crowd: null },
-        Infinity,
-      )
+      const ref = day.at((i * 7_919_001_337) % day.total)
+      const c = countsOf({ ...momentsOf(ref), crowd: null }, commentTimes(ref), Infinity)
       reactions += c.reactions
       comments += c.comments
     }
@@ -191,8 +188,10 @@ describe('viral posts', () => {
     const top = api.top(NOW, null, 5)
     for (const t of top) {
       const page = api.post(t.post.key, NOW)!.post
-      expect(countsOf(page.moments, NOW).reactions).toBe(countsOf(t.post.moments, NOW).reactions)
-      expect(countsOf(page.moments, NOW).reactions).toBeGreaterThan(50_000)
+      expect(countsOf(page.moments, [], NOW).reactions).toBe(
+        countsOf(t.post.moments, [], NOW).reactions,
+      )
+      expect(countsOf(page.moments, [], NOW).reactions).toBeGreaterThan(50_000)
     }
   })
 })

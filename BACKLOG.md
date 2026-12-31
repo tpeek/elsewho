@@ -2,13 +2,6 @@
 
 In priority order: consistency, then believability, then everything else.
 
-## Before the site is published
-
-These change posts, so they would break shared links later.
-
-- **New writing changes old posts.** Lines could carry the date from which they are used,
-  so that the library can grow without a new version of the world. Not tried.
-
 ## Known shortcomings
 
 1. **A few strangers respond in their sleep.** Under a viral post, about one in
@@ -76,3 +69,5 @@ These change posts, so they would break shared links later.
 - “There’s a armchair outside our building.”
 - On a page between phone and desktop width, a profile's name was squeezed to one word a
   line.
+- One new line in each list changed 96 of 100 posts already made. Lines can now carry the
+  month they begin in.

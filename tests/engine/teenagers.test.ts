@@ -5,9 +5,11 @@ import { AGE } from '../../src/engine/content/grammar'
 import { COMMENTS } from '../../src/engine/content/replies'
 import { sayings, type Say } from '../../src/engine/content/talk'
 import { contentOf, plainText } from '../../src/engine/content/compose'
-import { commentsAt, viralPost } from '../../src/engine/engagement'
+import { commentsAt } from '../../src/engine/conversations'
+import { viralPost } from '../../src/engine/engagement'
 import { civil } from '../../src/engine/calendar'
 import { LAUNCH_DAY } from '../../src/engine/config'
+import { templates } from '../../src/engine/content/grammar'
 import { TAILS } from '../../src/engine/content/library'
 import { getMember } from '../../src/engine/family'
 import { INTERESTS } from '../../src/engine/data/interests'
@@ -141,7 +143,7 @@ describe('school', () => {
 describe('a second thought', () => {
   /* Regression: “dad was asleep in nine minutes Love them”. */
   it('starts a new sentence', () => {
-    const tails = Object.values(TAILS).flat()
+    const tails = Object.values(TAILS).flatMap((b) => templates(b).map((t) => t.source))
     for (const { text } of said)
       for (const tail of tails)
         if (text.endsWith(` ${tail}`))

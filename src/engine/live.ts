@@ -40,13 +40,12 @@ export function growth(age: number, tau: number): number {
 export const inverseGrowth = (p: number, tau: number): number =>
   tau * HOUR * pow(-log(1 - p), 1 / 1.35)
 
-/** Every moment something happened to a post, in time order. */
+/** Every moment something happened to a post, in time order. Comments are told separately. */
 export interface Moments {
   posted: number
   mood: Mood
   reactions: number[]
   types: number[]
-  comments: number[]
   shares: number[]
   crowd: Crowd | null
 }
@@ -60,11 +59,11 @@ export interface Counts {
 }
 
 /** Counts as of an instant. Monotone in time and never more than exist. */
-export function countsOf(m: Moments, now: number): Counts {
+export function countsOf(m: Moments, said: readonly number[], now: number): Counts {
   const types = [0, 0, 0, 0, 0, 0]
   for (let i = 0; i < m.reactions.length && m.reactions[i] <= now; i++) types[m.types[i]]++
   let comments = 0
-  while (comments < m.comments.length && m.comments[comments] <= now) comments++
+  while (comments < said.length && said[comments] <= now) comments++
   let shares = 0
   while (shares < m.shares.length && m.shares[shares] <= now) shares++
   if (m.crowd) {

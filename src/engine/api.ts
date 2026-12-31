@@ -34,7 +34,7 @@ import { bioOn } from './content/bio'
 import { contentOf, type ImageSpec } from './content/compose'
 import { INTERESTS } from './data/interests'
 import { INDUSTRIES } from './data/work'
-import { commentsAt, momentsOf, reactorsAt, type ReplyView } from './engagement'
+import { momentsOf, reactorsAt } from './engagement'
 import { eventById, intensity, type WorldEvent } from './events'
 import {
   birthdaysToday,
@@ -93,16 +93,7 @@ import {
   storageAvoided,
 } from './stats'
 import { postsAbout, topPosts, trending, type Topic } from './trending'
-import type {
-  CommentItem,
-  ReplyItem,
-  FriendItem,
-  LifeEvent,
-  PersonCard,
-  PersonView,
-  PostView,
-  TopicView,
-} from './views'
+import type { FriendItem, LifeEvent, PersonCard, PersonView, PostView, TopicView } from './views'
 import { portraitOn } from './visuals/portrait'
 import { weatherOn } from './weather'
 
@@ -141,7 +132,7 @@ export function cardOf(slot: number, time: number): PersonCard {
 const firstDay = (m: Member): number => Math.max(0, Math.floor(m.joined) - LAUNCH_DAY)
 const joinInstant = (m: Member): number => m.joined * DAY_MS - homeZone(m.slot).offset * 3_600_000
 
-const publicText = (text: string): string =>
+export const publicText = (text: string): string =>
   text.replace(/⟦(\d+)\|/g, (_, s) => `⟦${idOf(Number(s))}|`)
 export const keyOf = (ref: PostRef): string => `${idOf(ref.slot)}-${ref.day}-${ref.ticket}`
 
@@ -441,7 +432,7 @@ export function personView(slot: number, time: number): PersonView {
   }
 }
 
-const kinWord = (author: number, slot: number): string | null => {
+export const kinWord = (author: number, slot: number): string | null => {
   const k = kinOf(author).find((x) => x.member.slot === slot)
   return k ? kinLabel(k.kind, k.member.gender) : null
 }
@@ -749,27 +740,6 @@ export const api = {
     const ref = postBySerial(serial)
     return ref ? keyOf(ref) : null
   },
-  comments(
-    key: string,
-    time: number,
-    offset: number,
-    limit: number,
-  ): { items: CommentItem[]; threads: number } {
-    const ref = refOf(key)
-    if (!ref) return { items: [], threads: 0 }
-    const c = commentsAt(ref, time, offset, limit)
-    const item = (x: ReplyView): ReplyItem => ({
-      author: cardOf(x.slot, time),
-      time: x.time,
-      text: publicText(x.text),
-      tie: x.tie === 'family' ? kinWord(ref.slot, x.slot) : null,
-      byAuthor: x.tie === null,
-    })
-    return {
-      threads: c.threads,
-      items: c.items.map((x) => ({ ...item(x), replies: x.replies.map(item) })),
-    }
-  },
   reactors(
     key: string,
     time: number,
@@ -1007,4 +977,3 @@ export const api = {
   engine: () => ({ caches: cacheStats() }),
   clear: () => clearCaches(),
 }
-export type Api = typeof api

@@ -8,6 +8,7 @@
  */
 import { postWindow } from '../src/engine/activity'
 import { countsOf } from '../src/engine/live'
+import { commentTimes } from '../src/engine/conversations'
 import { momentsOf } from '../src/engine/engagement'
 import { Rng } from '../src/engine/hash'
 
@@ -19,7 +20,7 @@ for (const year of years.length ? years : [2026]) {
   const sum = { reactions: 0, comments: 0, shares: 0, sq: 0, zero: 0 }
   for (let i = 0; i < n; i++) {
     const ref = w.at(Math.floor(r.f() * w.total))
-    const c = countsOf({ ...momentsOf(ref), crowd: null }, Infinity)
+    const c = countsOf({ ...momentsOf(ref), crowd: null }, commentTimes(ref), Infinity)
     sum.reactions += c.reactions
     sum.comments += c.comments
     sum.shares += c.shares

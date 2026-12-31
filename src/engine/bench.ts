@@ -1,7 +1,7 @@
 import { postWindow } from './activity'
 import { clearCaches } from './cache'
 import { contentOf } from './content/compose'
-import { engagementOf } from './engagement'
+import { countsAt } from './conversations'
 import { getMember } from './family'
 import { friendsOn } from './graph'
 import { hash2, namespace, within } from './hash'
@@ -45,7 +45,7 @@ export function bench(kind: BenchKind, budgetMs: number, time: number, salt: num
       sink += friendsOn(who(i), day).length
     },
     engagement: (i) => {
-      sink += engagementOf(post(i)).reactions.length
+      sink += countsAt(post(i), time).reactions
     },
     avatars: (i) => {
       sink += avatarSvg(portraitOn(getMember(who(i)), day)).length

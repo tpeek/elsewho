@@ -1,7 +1,7 @@
 import { log, magnitude } from './exact'
 import { postWindow, type PostRef } from './activity'
 import { contentOf } from './content/compose'
-import { countsAt } from './engagement'
+import { stirredAt } from './engagement'
 import { hash3, namespace, within } from './hash'
 import { COUNTRIES } from './partition'
 
@@ -35,7 +35,7 @@ export const lineOf = (ref: PostRef): string => {
 /** Up to about one extra point for a post that got people talking. */
 function answered(ref: PostRef, now: number): number {
   if (now - ref.time < 240_000) return 0
-  const n = countsAt(ref, now)
+  const n = stirredAt(ref, now)
   return 0.16 * (log(1 + n.reactions + 3 * n.comments) / Math.LN2)
 }
 

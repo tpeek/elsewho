@@ -3,7 +3,7 @@ import { countsOf } from '../../engine/live'
 import type { CommentItem, PersonCard, PostView, ReplyItem } from '../../engine/views'
 import { call } from '../client'
 import { clock, isPast, now, useNow } from '../clock'
-import { useQuery } from '../data'
+import { useQuery, useSpoken, type Spoken } from '../data'
 import { ago, compact, full, localDate, localTime } from '../format'
 import { personHref, postHref, share } from '../router'
 import { Icon, REACTION_NAMES, ReactionIcon } from './icons'
@@ -75,7 +75,9 @@ export const PostCard = memo(
     const t = useNow(1000)
     const [thread, setThread] = useState(open)
     const [who, setWho] = useState(false)
-    const c = countsOf(post.moments, t)
+    const spoken = useSpoken(post)
+    const c = countsOf(post.moments, spoken.times ?? [], t)
+    const said = spoken.times && c.comments
     const top = c.types
       .map((n, i) => ({ n, i }))
       .filter((x) => x.n > 0)
@@ -149,15 +151,13 @@ export const PostCard = memo(
           <span className="spacer" />
           <button onClick={() => setThread(!thread)} aria-expanded={thread}>
             <Icon name="comment" size={17} />
-            {c.comments ? compact(c.comments) : ''}
-            <span className="wide">
-              {c.comments === 1 ? 'comment' : c.comments ? 'comments' : 'Comments'}
-            </span>
+            {said ? compact(said) : ''}
+            <span className="wide">{said === 1 ? 'comment' : said ? 'comments' : 'Comments'}</span>
           </button>
           <ShareButton path={`post/${post.key}`} count={c.shares} />
         </div>
         {who && <Reactors post={post} total={c.reactions} types={c.types} />}
-        {thread && <Comments post={post} count={c.comments} />}
+        {thread && <Comments post={post} count={said} spoken={spoken} />}
       </article>
     )
   },
@@ -241,14 +241,32 @@ function Reactors({ post, total, types }: { post: PostView; total: number; types
   )
 }
 
-function Comments({ post, count }: { post: PostView; count: number }) {
+function Comments({
+  post,
+  count,
+  spoken,
+}: {
+  post: PostView
+  /** Null until it is known. */
+  count: number | null
+  spoken: Spoken
+}) {
   const [limit, setLimit] = useState(5)
   // Ask again only when the visible count has moved.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const at = useMemo(now, [count])
-  const { data } = useQuery(post.key, 'comments', [post.key, at, 0, limit])
+  const { data } = useQuery(post.key, count ? 'comments' : null, [post.key, at, 0, limit])
+  if (spoken.failed)
+    return (
+      <p className="note" role="alert">
+        The comments didn’t load.{' '}
+        <button className="text-button" onClick={spoken.retry}>
+          Try again
+        </button>
+      </p>
+    )
   if (count === 0) return <p className="note">No comments yet.</p>
-  if (!data) return <p className="note">Loading comments…</p>
+  if (count === null || !data) return <p className="note">Loading comments…</p>
   // Replies are comments too, so what is shown and what is left add up to the post's count.
   const shown = data.items.reduce((n, c) => n + 1 + c.replies.length, 0)
   return (
