@@ -1,6 +1,6 @@
 import { pow } from './exact'
 import { INTERESTS } from './data/interests'
-import { COMPANY_WORDS, INDUSTRIES, type Industry } from './data/work'
+import { COMPANY_WORDS, PLACES, INDUSTRIES, type Industry } from './data/work'
 import { bucket, cumulative, hash2, hash3, namespace, permute, Rng, unit2, unpermute } from './hash'
 import { surname } from './names'
 import {
@@ -46,29 +46,14 @@ export function schoolOf(slot: number): School {
   return { key: `${city.idx}-${n}`, name: schoolName(city, n), city, role, cell }
 }
 
-function schoolName(city: City, n: number): string {
+export function schoolName(city: City, n: number): string {
   const r = new Rng(hash3(NS_SCHOOL, city.idx, n, 1))
-  const cultures = COUNTRIES[city.country].cultures
-  const s = surname(cultures[0].name, r)
-  const w = [
-    'Riverside',
-    'Hillcrest',
-    'Lakeview',
-    'Northgate',
-    'Westbrook',
-    'St. Clare’s',
-    'Parkside',
-    'Eastfield',
-    'Oak Lane',
-    'Harbour Road',
-  ][r.int(10)]
+  const p = r.pick(PLACES)
   return r.pick([
-    `${s} High School`,
-    `${w} High School`,
-    `${city.name} School No. ${1 + r.int(80)}`,
-    `${s} Secondary School`,
-    `${w} Secondary School`,
-    `${city.name} ${r.pick(['Central', 'North', 'South', 'East', 'West'])} School`,
+    `${p} High School`,
+    `${p} Secondary School`,
+    `${p} School`,
+    `School No. ${1 + r.int(80)}`,
   ])
 }
 
@@ -85,6 +70,7 @@ export function schoolMembers(s: School): number[] {
 
 const NS_UNI = namespace('university')
 export const UNI_CELL = 200
+export const UNI_KINDS = ['University', 'Institute of Technology', 'College of Arts']
 
 export interface University {
   key: string
@@ -101,15 +87,11 @@ export function universityOf(slot: number): University {
   const cell = Math.floor(x / UNI_CELL)
   const count = Math.max(3, Math.min(140, c.cities.length * 3))
   const n = hash3(NS_UNI, c.idx, cell, role) % count
-  const city = c.cities[n % c.cities.length]
-  const kind = Math.floor(n / c.cities.length)
-  const name =
-    kind === 0
-      ? `University of ${city.name}`
-      : kind === 1
-        ? `${city.name} Institute of Technology`
-        : `${city.name} College of Arts`
-  return { key: `${c.idx}-${n}`, name, country: c.idx, role, cell }
+  // Shuffled, so that no two universities in a country share a name.
+  const name = permute(hash2(NS_UNI, c.idx, 1), PLACES.length * UNI_KINDS.length, n)
+  const kind = UNI_KINDS[name % UNI_KINDS.length]
+  const place = PLACES[Math.floor(name / UNI_KINDS.length)]
+  return { key: `${c.idx}-${n}`, name: `${place} ${kind}`, country: c.idx, role, cell }
 }
 
 export function universityCell(u: University): number[] {
@@ -145,8 +127,8 @@ export function workplace(city: City, stage: number, cell: number): Workplace {
     .pick(industry.names)
     .replace('{S2}', surname(culture, r))
     .replace('{S}', surname(culture, r))
-    .replace('{C}', city.name)
     .replace('{W}', r.pick(COMPANY_WORDS))
+    .replace('{P}', r.pick(PLACES))
     .replace('{F}', r.pick(['Anne', 'Luca', 'Marie', 'Clara', 'Vera', 'Rita', 'Thomas', 'Nina']))
   return { city, stage, cell, industry, name }
 }
@@ -262,7 +244,7 @@ export function community(layer: number, country: number, index: number): Commun
     `${city ? city.name : 'International'} ${t.people}`,
     `${t.label} for Beginners${city ? ` (${COUNTRIES[c].name})` : ''}`,
     `The ${r.pick(['Slightly Obsessed', 'Late Night', 'Sunday', 'Reluctant', 'Very Serious', 'Friendly', 'Early Morning', 'Impatient'])} ${t.people}`,
-    `${t.people} ${r.pick(['After Dark', 'Without Borders', 'United', 'on a Budget', 'and Friends'])}`,
+    `${t.people} ${r.pick(['After Dark', 'Without Maps', 'United', 'on a Budget', 'and Friends'])}`,
     `${t.people} Anonymous${city ? `, ${city.name}` : ''}`,
   ]
   return {

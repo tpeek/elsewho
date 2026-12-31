@@ -51,14 +51,18 @@ export interface WorldEvent {
 
 const NS = namespace('world-events')
 
+// Everything named here is invented. `npm run real-names` looks for real things that
+// happen to be called the same, in every combination.
+
 const TITLE_A =
-  'Salt,Ninth,Quiet,Paper,Glass,Last,Second,Borrowed,Winter,Copper,Hollow,Long,Bright,Small,Northern,Velvet,Broken,Midnight,Orchard,Iron'.split(
+  'Salt,Ninth,Borrowed,Paper,Copper,Velvet,Tin,Apricot,Upstairs,Unposted,Crooked,Barefoot,Woollen,Enamel,Lukewarm,Thirteenth,Unlit,Sleepless,Folding,Second-Hand'.split(
     ',',
   )
 const TITLE_B =
-  'House,Floor,Coast,Lantern,Harbour,Season,Garden,Hour,Station,Letters,River,Republic,Tide,Kingdom,Summer,Orchestra,Motel,Border,Kitchen,Signal'.split(
+  'Accordion,Orchestra,Motel,Ferry,Barometer,Trombone,Cartographer,Greenhouse,Switchboard,Bathtub,Postmaster,Aquarium,Escalator,Wardrobe,Ballroom,Telegram,Turnstile,Lighthouse,Weathervane,Suitcase'.split(
     ',',
   )
+const ENDINGS = ['Night', 'Low Tide', 'Dawn', 'the End']
 const MEMES: [string, string][] = [
   ['the goose on the escalator', 'GooseOnTheEscalator'],
   ['Gerald the traffic cone', 'GeraldTheCone'],
@@ -106,24 +110,32 @@ const ODD: [string, string][] = [
   ['the escaped ostrich of {C}', 'the ostrich'],
 ]
 const FESTS = [
-  'Lantern Festival',
-  'Harvest Fair',
-  'River Festival',
+  'Lantern Walk',
+  'Harvest Supper Week',
+  'River Lights Week',
   'Night Market Week',
-  'Jazz Days',
+  'Jazz on the Steps',
   'Kite Festival',
   'Food Street Festival',
   'Festival of Small Boats',
-  'Book Fair',
+  'Second-hand Book Week',
   'Winter Lights',
   'Flower Parade',
   'Old Town Marathon',
 ]
-const BRANDS = ['Halden', 'Orbi', 'Tessel', 'Kuro', 'Vanta', 'Lumo']
+const BRANDS = 'Quillop,Brindolo,Wexlit,Tummerly,Orrivo,Plimmet'.split(',')
 const GADGETS = ['Fold', 'Frame', 'Pebble', 'Buds', 'Glass', 'Loop', 'Slate']
-const CLUBS = ['United', 'Rovers', 'Athletic', 'City', 'Wanderers', 'Sporting', 'Dynamo', 'Olympic']
+/** What a country's football cup is called; there is one a year. */
+const CUPS =
+  'Harvest Shield,Brass Whistle,Tin Crown,Rope and Bell,Ferryman’s Cup,Walnut Trophy,Iron Teapot,Long Ladle,Striped Pennant,Postman’s Bell,Stone Goblet,Winter Lantern'.split(
+    ',',
+  )
+const CLUBS =
+  'Lamplighters,Beekeepers,Ferrymen,Night Owls,Clockmakers,Lanterns,Postmen,Foxgloves,Kettles,Bellringers'.split(
+    ',',
+  )
 const STORMS =
-  'Agata,Bruno,Celia,Dorian,Esme,Felix,Greta,Hugo,Ines,Jasper,Kirsten,Leon,Mabel,Nico,Odette,Piers,Quinta,Rasmus,Selma,Tobias,Uma,Viggo,Wanda,Yannick'.split(
+  'Archibald,Barnaby,Clementine,Drusilla,Euphemia,Fennimore,Gwendolyn,Horatio,Ignatius,Jocasta,Leopold,Marigold,Nettie,Ottoline,Perpetua,Quentin,Rosalind,Sylvester,Tabitha,Thaddeus,Wilhelmina,Winnifred,Bartholomew,Zebedee'.split(
     ',',
   )
 
@@ -140,9 +152,9 @@ const title = (r: Rng): string => {
   return r.pick([
     `The ${a} ${b}`,
     `${a} ${b}`,
-    `The ${b} at ${r.pick(['Night', 'Low Tide', 'Dawn', 'the End'])}`,
+    `The ${b} at ${r.pick(ENDINGS)}`,
     `Nobody’s ${b}`,
-    `${a}, ${a === 'Last' ? 'First' : 'Last'}`,
+    `Goodbye, ${a} ${b}`,
   ])
 }
 
@@ -316,29 +328,30 @@ function make(
         const x = r.int(4)
         return {
           ...base,
-          name: `Meridian Cup final: ${a} v ${b}`,
-          tag: 'MeridianCup',
+          name: `Lantern Cup final: ${a} v ${b}`,
+          tag: 'LanternCup',
           blurb: `${a} ${x + 1}, ${b} ${x} after extra time`,
           rise: 0.35,
           reach: 0.12,
           interest: topic('football'),
-          vars: { a, b, score: `${x + 1}–${x}`, cup: 'the Meridian Cup' },
+          vars: { a, b, score: `${x + 1}–${x}`, cup: 'the Lantern Cup' },
         }
       }
       const cs = country.cities
-      const a = `${r.pick(cs).name} ${r.pick(CLUBS)}`
-      let b = `${r.pick(cs).name} ${r.pick(CLUBS)}`
-      if (a === b) b = `${cs[0].name} Rangers`
+      const club = r.int(CLUBS.length)
+      const a = `${r.pick(cs).name} ${CLUBS[club]}`
+      const b = `${r.pick(cs).name} ${CLUBS[(club + 1 + r.int(CLUBS.length - 1)) % CLUBS.length]}`
       const y = r.int(3)
+      const cup = CUPS[hash2(NS, country.idx, 78) % CUPS.length]
       return {
         ...base,
         name: `${a} v ${b}`,
         tag: `${country.code}CupFinal`,
-        blurb: `${country.name} Cup final: ${a} ${y + 1}–${y} ${b}`,
+        blurb: `Final of the ${cup}, ${country.name}: ${a} ${y + 1}–${y} ${b}`,
         rise: 0.35,
         reach: 0.05 * loud,
         interest: topic('football'),
-        vars: { a, b, score: `${y + 1}–${y}`, cup: `the ${country.name} Cup` },
+        vars: { a, b, score: `${y + 1}–${y}`, cup: `the ${cup}` },
       }
     }
     default: {
@@ -376,7 +389,7 @@ function worldWeek(w: number): WorldEvent[] {
     kinds.forEach((k, i) =>
       out.push(make(k, r, `w${w}.${i}`, w * 7 + r.int(7) + 0.3 + 0.4 * r.f(), 'world', -1)),
     )
-    // The Meridian Cup final: every second July.
+    // The Lantern Cup final: every second July.
     const c = civil(w * 7)
     if (c.y % 2 === 0) {
       const day = dayNumber(c.y, 7, 13)
@@ -525,3 +538,27 @@ export function eventById(id: string): WorldEvent | undefined {
 }
 
 export { holidayOn, INTERESTS, isWeekend }
+
+/** Every name the news can make, for scripts/real-names.ts. */
+export function newsNames(): Record<string, string[]> {
+  const each = (a: string[], b: string[]): string[] => a.flatMap((x) => b.map((y) => `${x} ${y}`))
+  const cities = [...new Set(COUNTRIES.flatMap((c) => c.cities.map((x) => x.name)))]
+  const titles = each(TITLE_A, TITLE_B)
+  return {
+    titles: [
+      ...titles,
+      ...titles.map((t) => `The ${t}`),
+      ...titles.map((t) => `Goodbye, ${t}`),
+      ...each(
+        TITLE_B,
+        ENDINGS.map((x) => `at ${x}`),
+      ).map((t) => `The ${t}`),
+      ...TITLE_B.map((b) => `Nobody’s ${b}`),
+    ],
+    gadgets: [...BRANDS, ...each(BRANDS, GADGETS)],
+    clubs: each(cities, CLUBS),
+    cups: [...CUPS, 'Lantern Cup'],
+    storms: each(['Storm', 'Hurricane', 'Typhoon', 'Cyclone', 'Tropical Storm', 'Comet'], STORMS),
+    festivals: each(cities, FESTS),
+  }
+}

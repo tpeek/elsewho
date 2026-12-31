@@ -1,6 +1,10 @@
 /**
- * Industries. `names` are company patterns ({S} surname, {C} city, {W} word),
- * and `roles` are "title>later title|min education". What people write about
+ * Industries. `names` are company patterns: {S} a surname, {W} a word for a
+ * business, {P} a part of town, {F} a first name. Never a city: “Leeds General
+ * Hospital” is a real place, and so is much else that sounds invented. Check
+ * new names with `npm run real-names`.
+ *
+ * And `roles` are "title>later title|min education". What people write about
  * their work is in content/moments.ts.
  */
 export interface Industry {
@@ -17,10 +21,10 @@ export const INDUSTRIES: Industry[] = [
     label: 'Healthcare',
     weight: 9,
     names: [
-      '{C} General Hospital',
+      '{P} General Hospital',
       '{S} Family Clinic',
       'St. {F} Medical Centre',
-      '{C} Children’s Hospital',
+      '{P} Children’s Hospital',
     ],
     roles: [
       'Nurse>Charge nurse|1',
@@ -39,7 +43,12 @@ export const INDUSTRIES: Industry[] = [
     id: 'school',
     label: 'Education',
     weight: 9,
-    names: ['{C} Primary School', '{S} Secondary School', '{C} Community College', '{S} Academy'],
+    names: [
+      '{P} Primary School',
+      '{P} Secondary School',
+      '{P} Community College',
+      '{S} Evening School',
+    ],
     roles: [
       'Teacher>Head of year|2',
       'Teaching assistant|0',
@@ -57,8 +66,8 @@ export const INDUSTRIES: Industry[] = [
     label: 'Retail',
     weight: 12,
     names: [
-      '{S} & Sons',
-      '{C} Market Hall',
+      '{S} & Daughters',
+      '{P} Market Hall',
       '{W} Superstore',
       '{S} Home & Garden',
       '{W} Corner Shop',
@@ -76,7 +85,14 @@ export const INDUSTRIES: Industry[] = [
     id: 'food',
     label: 'Restaurants & hospitality',
     weight: 9,
-    names: ['{S}’s Kitchen', 'The {W} Table', 'Café {W}', '{C} Grill', 'Hotel {S}', '{W} Bakery'],
+    names: [
+      '{S}’s Kitchen',
+      '{W} Kitchen',
+      'Café {W}',
+      '{P} Grill',
+      '{S} Guesthouse',
+      '{W} Bakery',
+    ],
     roles: [
       'Waiter>Head waiter|0',
       'Line cook>Sous chef|0',
@@ -94,9 +110,9 @@ export const INDUSTRIES: Industry[] = [
     label: 'Construction & trades',
     weight: 9,
     names: [
-      '{S} Construction',
+      '{S} Builders',
       '{S} Brothers Building',
-      '{C} Roofing',
+      '{S} Roofing',
       '{S} Electrical',
       '{S} Plumbing & Heating',
     ],
@@ -117,7 +133,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'transport',
     label: 'Transport & logistics',
     weight: 8,
-    names: ['{C} Transit', '{S} Haulage', '{W} Logistics', '{C} Airport', '{S} Couriers'],
+    names: ['{W} Buses', '{S} Haulage', '{W} Logistics', '{W} Airways', '{S} Couriers'],
     roles: [
       'Lorry driver|0',
       'Bus driver|0',
@@ -139,7 +155,7 @@ export const INDUSTRIES: Industry[] = [
       '{S} & Partners',
       '{W} Consulting',
       '{S} {S2} LLP',
-      '{C} Business Services',
+      '{W} Business Services',
       '{W} Group',
     ],
     roles: [
@@ -158,7 +174,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'tech',
     label: 'Technology',
     weight: 7,
-    names: ['{W}works', '{W} Labs', '{W}ly', '{S} Software', '{W} Systems'],
+    names: ['{W} Works', '{W} Labs', '{W} Apps', '{S} Software', '{W} Systems'],
     roles: [
       'Software developer>Lead developer|2',
       'IT support technician|1',
@@ -175,7 +191,13 @@ export const INDUSTRIES: Industry[] = [
     id: 'factory',
     label: 'Manufacturing',
     weight: 8,
-    names: ['{S} Manufacturing', '{C} Textiles', '{W} Foods', '{S} Motors', '{C} Steelworks'],
+    names: [
+      '{S} Manufacturing',
+      '{W} Textiles',
+      '{W} Foods',
+      '{S} Machine Parts',
+      '{S} Steelworks',
+    ],
     roles: [
       'Machine operator>Line supervisor|0',
       'Assembly worker|0',
@@ -191,7 +213,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'farm',
     label: 'Farming & fishing',
     weight: 6,
-    names: ['{S} Farm', '{W} Orchards', '{S} Dairy', '{C} Fisheries', '{W} Growers’ Co-op'],
+    names: ['{S} Family Farm', '{W} Orchards', '{S} Dairy', '{W} Fisheries', '{W} Growers’ Co-op'],
     roles: [
       'Farmer|0',
       'Farmhand|0',
@@ -207,11 +229,11 @@ export const INDUSTRIES: Industry[] = [
     label: 'Public service',
     weight: 7,
     names: [
-      '{C} City Council',
-      '{C} Fire Service',
-      '{C} Post Office',
-      '{C} Parks Department',
-      '{C} Public Library',
+      'City Council',
+      '{P} Fire Station',
+      '{P} Post Office',
+      'Parks Department',
+      '{P} Library',
     ],
     roles: [
       'Civil servant>Department head|2',
@@ -228,7 +250,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'finance',
     label: 'Banking & insurance',
     weight: 5,
-    names: ['{C} Savings Bank', '{S} Insurance', '{W} Mutual', 'Bank of {C}'],
+    names: ['{W} Savings Bank', '{S} Insurance Agency', '{W} Mutual', '{W} Bank'],
     roles: [
       'Bank teller>Branch manager|1',
       'Financial analyst|2',
@@ -242,7 +264,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'media',
     label: 'Media & design',
     weight: 4,
-    names: ['{C} Herald', '{W} Studio', 'Radio {C}', '{W} Pictures', '{S} Press'],
+    names: ['{W} Herald', '{W} Studio', 'Radio {W}', '{W} Pictures', '{S} Print Shop'],
     roles: [
       'Journalist>Editor|2',
       'Graphic designer>Art director|2',
@@ -275,7 +297,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'arts',
     label: 'Arts & culture',
     weight: 2.5,
-    names: ['{C} Museum', '{C} Theatre', 'Gallery {S}', '{C} Symphony'],
+    names: ['{P} Museum', '{W} Theatre', 'Gallery {S}', '{W} Orchestra'],
     roles: [
       'Musician|0',
       'Actor|0',
@@ -291,7 +313,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'science',
     label: 'Science & engineering',
     weight: 3,
-    names: ['{C} Institute', '{S} Engineering', '{W} Energy', '{W} Bio'],
+    names: ['{W} Institute', '{S} Engineering', '{W} Energy', '{W} Bio'],
     roles: [
       'Mechanical engineer>Principal engineer|2',
       'Lab technician|1',
@@ -307,7 +329,7 @@ export const INDUSTRIES: Industry[] = [
     id: 'law',
     label: 'Law',
     weight: 2,
-    names: ['{S} & {S2}', '{S} Law', '{C} Legal Aid'],
+    names: ['{S} & {S2}', '{S} Law Office', '{P} Legal Aid'],
     roles: ['Lawyer>Partner|3', 'Paralegal|2', 'Legal secretary|0', 'Court clerk|1', 'Notary|3'],
   },
   {
@@ -337,7 +359,14 @@ export const INDUSTRIES: Industry[] = [
   },
 ]
 
+/** What {W} stands for. */
 export const COMPANY_WORDS =
-  'Northlight,Harbor,Blue Door,Juniper,Lantern,Meridian,Copper,Saffron,Willow,Granite,Paper Boat,Halcyon,Orchard,Tidal,Magpie,Cinder,Silver Birch,Kestrel,Mosaic,Open Field,Driftwood,Clearwater,Ember,Pinewood,Sundial,Riverbend,Quartz,Bramble,Skylark,Foundry'.split(
+  'Tall Kettle,Blue Door,Copper Kettle,Saffron Hill,Silver Birch,Paper Lantern,Magpie Lane,Tin Roof,Second Kettle,Night Ferry,Lamplight,Three Spoons,Long Acre,Tidewater,Red Umbrella,Kestrel Hill,Slow River,Fern & Stone,Good Ladder,Yellow Bicycle,Hazel Row,Lighthouse Road,Button Box,Patient Snail,Warm Stone,Loose Thread,Early Train,Spare Key,Second Helping,Folding Chair'.split(
+    ',',
+  )
+
+/** Invented parts of town, for schools, hospitals and whatever else {P} names. */
+export const PLACES =
+  'Three Herons,Old Ferry Steps,Long Orchard,Seven Lamps,Fig Tree Hill,Upper Weir,Blue Gate,Cold Well,Walnut Steps,Two Chimneys,Crooked Bridge,Stone Otter,White Heron,East Lantern,Quiet Water,Salt Stair,Stopped Clock,Leaning Pines,Nine Wells,Copper Gate,Rope Walk,Sparrow Court,Windmill Rise,Pear Tree Lane,Candle Street,Far Bank,Red Shutter,Bell Yard,Turning Wheel,Green Stair,Sleeping Fox,Long Shadow,High Terrace,Almond Row,Old Weighbridge,Four Winds,Plum Garden,Paper Mill Lane,Upper Lantern,Drifting Reeds,Grey Goose Lane,Last Tram Stop,Saddlers Row,Tall Reeds,Second Bridge,Mulberry Steps,Kite Field,Stone Pear,Old Signal Box,Lime Kiln Hill,Early Ferry,Whistling Gate,Winter Quay,Olive Press Lane,Broad Stair,Yellow Door,Quince Tree Square,Five Barrels,Hidden Well,Cobblers Lane,Old Ropeworks,Lamp Street,Warm Wall,Heron Stairs,Little Weir,Tin Roof Hill,Old Bathhouse,Weavers Yard,Poplar Turn,Low Harbour,Apricot Hill,Wooden Bridge Road,Clay Pit Lane,Six Poplars,Button Street,Sunken Garden,Gull Steps,Lower Lantern,Swan Ferry,Copper Kettle Lane,North Stair,Owl Tower,Peach Yard,Bent Willow,Ladder Street,Old Icehouse,Pepper Lane,Moth Hill,Wind Gate,Thimble Row,Otter Bank,Ink Street,Late Garden,Marble Steps,Tortoise Hill,Barley Gate,Eleven Steps'.split(
     ',',
   )

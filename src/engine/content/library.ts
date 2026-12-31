@@ -1157,11 +1157,11 @@ export const LEX: Record<string, string[]> = {
       ',',
     ),
   booktitle:
-    'The Weight of Small Boats,A History of Tuesday,The Cartographer’s Daughter,Eleven Ways to Leave a Village,The Lighthouse Accountant,Salt in the Clocks,Everyone Here Is Lovely,The Museum of Almost,A Short Walk to the Sea,The Second Beekeeper,What the Ferryman Kept,Nobody’s Orchard,Instructions for Rain,The Quiet Year,My Brother’s Bicycle,Half a Lemon,The Understairs,Letters to a Lighthouse,Twelve Chairs and a Door,The Last Good Umbrella,Winter Arithmetic,The Woman Who Sold Fog'.split(
+    'The Weight of Small Boats,A History of Tuesday,The Cartographer’s Daughter,Eleven Ways to Leave a Village,The Lighthouse Accountant,Salt in the Clocks,Everyone Here Is Lovely,The Museum of Almost,A Short Walk to the Sea,The Second Beekeeper,What the Ferryman Kept,Nobody’s Orchard,Instructions for Rain,The Quietest Year But One,My Brother’s Bicycle,Half a Lemon,The Understairs,Letters to a Lighthouse,Twelve Chairs and a Door,The Last Good Umbrella,Winter Arithmetic,The Woman Who Sold Fog'.split(
       ',',
     ),
   showtitle:
-    'The Long Kitchen,Harbour Nights,Second Cousins,The Allotment,Dead Reckoning Bay,One More Winter,The Understudy,Night Ferry,The Good Room,Platform Nine and a Bit,Mrs Okafor Investigates,Low Tide,The Glassmakers,Three Doors Down,Cold Harbour Road,The Substitute,Small Claims,A Year in Bracken,The Night Desk'.split(
+    'The Slow Kitchen Clock,Harbour Nights at Six,Second Cousins Twice,The Allotment Wars,Dead Reckoning Bay,One More Winter in Ostrey,The Understudy’s Understudy,Night Ferry to Bracken,A Room With a Kettle,Platform Nine and a Bit,Mrs Okafor Investigates,Low Tide on Tuesday,The Glassmakers of Ostrey,Three Doors Down and Left,Cold Kettle Road,The Substitute Vicar,Very Small Claims,A Year in Bracken,The Night Desk Bell'.split(
       ',',
     ),
   veg: 'spinach,aubergines,courgettes,tomatoes,kale,peppers,cabbage,okra,carrots,beetroot,green beans,pumpkin,leeks,cauliflower,sweet potatoes,radishes,mushrooms,broccoli,parsnips,cucumbers'.split(
@@ -1270,13 +1270,13 @@ export const LAUGH: Record<string, string[]> = {
 }
 
 export const SOURCES = [
-  'The Meridian Post',
+  'The Paper Lantern Post',
   'Daily Lantern',
-  'Harbour Times',
+  'Harbour Evening Bell',
   'Slow Science',
   'The Tuesday Review',
   'Kettle Weekly',
-  'The Long Read',
+  'The Long Sit-Down',
   'Everyday Economist',
   'Weather & People',
   'The Allotment Gazette',

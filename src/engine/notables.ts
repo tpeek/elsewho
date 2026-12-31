@@ -11,6 +11,7 @@ import {
   type Seat,
 } from './activity'
 import { Lru } from './cache'
+import { NAMESAKES } from './data/namesakes'
 import { hash1, hash2, namespace, permute, unit2, unpermute } from './hash'
 import { BLOCK, COUNTRIES, countryOf, POPULATION_SLOTS, ZONES } from './partition'
 
@@ -18,7 +19,8 @@ import { BLOCK, COUNTRIES, countryOf, POPULATION_SLOTS, ZONES } from './partitio
  * Public figures. A fixed set of seats in the busier posting streams belongs
  * to people with audiences far beyond their friends. Membership is decided by
  * seat arithmetic in both directions, so "is this person famous?" and "list
- * the famous people of Ghana" are both direct lookups.
+ * the famous people of Ghana" are both direct lookups. A few seats are left out
+ * because the name of the person there belongs to somebody widely known.
  */
 const NS = namespace('notables')
 const YEAR = 365.2425
@@ -64,24 +66,28 @@ export interface Notable {
 
 const byCountry = new Lru<number, Notable[]>('public figures', 124)
 
+/** The seats of a country that make a person famous, in no particular order. */
+export function famousSeats(country: number): { slot: number; joined: number }[] {
+  const seats: { slot: number; joined: number }[] = []
+  for (const z of COUNTRIES[country].zones) {
+    const q = perStream(z.idx)
+    for (const k of CLASSES)
+      for (const t of TIERS)
+        for (let ch = 0; ch < 3; ch++) {
+          const s = streamIndex(z.idx, k, t, ch)
+          for (let i = 0; i < q; i++) {
+            const rank = rankAt(s, i, q)
+            seats.push({ slot: slotAt(s, rank), joined: joinedOn({ stream: s, rank }) })
+          }
+        }
+  }
+  return seats
+}
+
 export const notablesOf = (country: number): Notable[] =>
   byCountry.get(country, () => {
     const c = COUNTRIES[country]
-    const seats: { slot: number; joined: number }[] = []
-    for (const z of c.zones) {
-      const q = perStream(z.idx)
-      for (const k of CLASSES) {
-        for (const t of TIERS) {
-          for (let ch = 0; ch < 3; ch++) {
-            const s = streamIndex(z.idx, k, t, ch)
-            for (let i = 0; i < q; i++) {
-              const rank = rankAt(s, i, q)
-              seats.push({ slot: slotAt(s, rank), joined: joinedOn({ stream: s, rank }) })
-            }
-          }
-        }
-      }
-    }
+    const seats = famousSeats(country).filter((x) => !NAMESAKES.has(x.slot))
     seats.sort((a, b) => hash1(NS, a.slot) - hash1(NS, b.slot))
     const people = c.blocks * BLOCK
     return seats.map(({ slot, joined }, rank) => {

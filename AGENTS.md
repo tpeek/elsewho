@@ -20,7 +20,9 @@ believability, explorability, speed, looks, variety.
 6. **Nothing may loop over the population.** Bound the work and report the bound.
 7. **Nothing from the future.** Anything dated after the visitor's clock must not
    show, including in counts.
-8. **Everything is invented.** No real people, brands or news.
+8. **Everything is invented.** No real people, brands or news. A real city with an
+   ordinary word after it is often real, so nothing but clubs and festivals is named
+   after one. After changing a list of names, run `npm run real-names`.
 
 ## Changing what the world contains
 
@@ -63,17 +65,17 @@ BENCHMARKS.md if speed changed. Measure; don't estimate.
 
 ## Where things are
 
-| Path                                            | Contents                                                |
-| ----------------------------------------------- | ------------------------------------------------------- |
-| `src/engine/api.ts`                             | Everything the interface can ask                        |
-| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting          |
-| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                          |
-| `src/engine/life.ts`                            | Biographies                                             |
-| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                             |
-| `src/engine/content/`                           | Grammar, library, voice, comments and replies           |
-| `src/engine/visuals/`                           | Faces and pictures                                      |
-| `src/app/pages/`                                | One file per area of the site                           |
-| `scripts/`                                      | Calibration, benchmarks, repetition, golden fingerprint |
+| Path                                            | Contents                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| `src/engine/api.ts`                             | Everything the interface can ask                                    |
+| `src/engine/activity.ts`                        | The timeline: who posts when, and all counting                      |
+| `src/engine/graph.ts`, `groups.ts`, `family.ts` | Who knows whom                                                      |
+| `src/engine/life.ts`                            | Biographies                                                         |
+| `src/engine/engagement.ts`, `live.ts`           | Reactions, comments, shares                                         |
+| `src/engine/content/`                           | Grammar, library, voice, comments and replies                       |
+| `src/engine/visuals/`                           | Faces and pictures                                                  |
+| `src/app/pages/`                                | One file per area of the site                                       |
+| `scripts/`                                      | Calibration, benchmarks, repetition, real names, golden fingerprint |
 
 ## Shared standards
 
