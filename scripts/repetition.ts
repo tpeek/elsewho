@@ -2,7 +2,7 @@
  * How soon a reader meets the same line of the library twice.
  *
  *   npm run repetition                    everything, about a minute
- *   npm run repetition -- world           one part: world, feed or people
+ *   npm run repetition -- world           one part: world, feed, people or comments
  *   npm run repetition -- lines           the lines people see most
  *
  * "Same line" counts two posts made from one template as a repeat even when the
@@ -19,8 +19,11 @@ import {
 } from '../src/engine/activity'
 import { POPULATION } from '../src/engine/config'
 import { contentOf, plainText } from '../src/engine/content/compose'
+import { commentsAt } from '../src/engine/conversations'
+import { viralPost } from '../src/engine/engagement'
 import { homeFeed } from '../src/engine/feed'
 import { hash2, within } from '../src/engine/hash'
+import { ZONES } from '../src/engine/partition'
 
 const NOW = Date.UTC(2026, 11, 28, 15)
 const DAY = 86_400_000
@@ -30,12 +33,13 @@ const parts = process.argv.slice(2)
 const wants = (part: string): boolean => (parts.length ? parts.includes(part) : part !== 'lines')
 
 const line = (r: PostRef): string => contentOf(r).line
-const words = (r: PostRef): string =>
-  plainText(contentOf(r).text)
+const bare = (text: string): string =>
+  plainText(text)
     .toLowerCase()
     .replace(/[^\p{L}\p{N} ]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
+const words = (r: PostRef): string => bare(contentOf(r).text)
 /** Captions such as "No filter." are meant to be short and shared. */
 const written = (r: PostRef): boolean =>
   !['photo', 'meme', 'article'].includes(contentOf(r).category)
@@ -148,6 +152,36 @@ if (wants('people')) {
       people.map((x) => x.filter((r) => ['hobby', 'work'].includes(contentOf(r).category))),
     )
   }
+}
+if (wants('comments')) {
+  /* Somebody opens eight viral posts in a row and reads the first ten strangers under each. */
+  const POSTS = 8
+  const zones = ZONES.filter((z) => z.blocks > 60_000)
+  const today = localDayIndex(NOW, 0)
+  const tally = [0, 1].map(() => Array.from({ length: POSTS }, () => ({ n: 0, again: 0 })))
+  for (let s = 0; s < 60; s++) {
+    const met = new Set<string>()
+    for (let p = 0; p < POSTS; p++) {
+      const zone = zones[within(hash2(0x2b1c6a5d, s, p), zones.length)].idx
+      const ref = viralPost(zone, today - 2 - (s % 9), within(hash2(0x51d3e7f9, s, p), 12))
+      if (!ref) continue
+      const threads = commentsAt(ref, NOW, 0, 40).items.filter((x) => x.tie === 'crowd')
+      const read = threads
+        .slice(0, 10)
+        .flatMap((x) => [x, ...x.replies].map((y, i) => [Math.min(i, 1), bare(y.text)] as const))
+      for (const [answer, text] of read) {
+        tally[answer][p].n++
+        if (met.has(text)) tally[answer][p].again++
+      }
+      read.forEach(([, text]) => met.add(text))
+    }
+  }
+  console.log('strangers under viral posts, seen before by the 2nd, 5th and 8th post')
+  for (const [i, name] of ['comments', 'answers'].entries())
+    console.log(
+      `  ${name}`.padEnd(44),
+      [1, 4, 7].map((p) => pct(tally[i][p].again / tally[i][p].n).padStart(7)).join(''),
+    )
 }
 if (wants('lines')) {
   const seen = new Map<string, { n: number; category: string }>()

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { postWindow, seatOf } from '../../src/engine/activity'
 import { LAUNCH_DAY } from '../../src/engine/config'
-import { contentOf, factsOf } from '../../src/engine/content/compose'
+import { contentOf, factsOf, plainText } from '../../src/engine/content/compose'
 import { AGE, CLOCK, type Node } from '../../src/engine/content/grammar'
 import { COMMENTS } from '../../src/engine/content/replies'
 import {
@@ -11,6 +11,7 @@ import {
   crowdSay,
   crowdSayings,
   FACTS,
+  LEVELS,
   MAX_CHAIN,
   RELATIONS,
   postOf,
@@ -24,7 +25,6 @@ import {
   conversationsOf,
   crowdIndex,
   crowdThreads,
-  LEVELS,
   type CommentView,
 } from '../../src/engine/conversations'
 import { viralPost } from '../../src/engine/engagement'
@@ -144,8 +144,12 @@ describe('conversations under a post', () => {
   })
   it('claim nothing the speaker does not have', () => {
     let checked = 0
-    for (const { c } of talks)
-      for (const x of [c, ...c.replies])
+    /* Few lines need anything, so look until some have turned up. */
+    for (let i = 0; checked < 12 && i < 12_000; i++)
+      for (const x of conversationsOf(day.at((i * 48_271_973_111) % day.total)).flatMap((c) => [
+        c,
+        ...c.replies,
+      ]))
         for (const need of x.say.need)
           if (FACTS.includes(need) && need !== 'into') {
             expect(factsOf(x.slot, x.time).has(need), `${need}: ${x.say.source}`).toBe(true)
@@ -216,22 +220,54 @@ describe('conversations among strangers', () => {
     })
     expect(places.sort((a, b) => a - b)).toEqual(Array.from({ length: 5000 }, (_, i) => i))
   })
+  /** The author's part in a stranger's thread, and people who had spoken in it before. */
+  const again = (x: CommentView) => {
+    const all = [x, ...x.replies]
+    return x.replies.filter(
+      (y, i) => y.tie === null || all.slice(0, i + 1).some((z) => z.slot === y.slot),
+    )
+  }
   it('are between different people, one after the other', () => {
     const { items } = commentsAt(big, NOW, 0, 200)
     const strangers = items.filter((x) => x.tie === 'crowd')
-    const lines = strangers.flatMap((x) => [x, ...x.replies.filter((y) => !hosted(x).includes(y))])
+    const lines = strangers.flatMap((x) => [x, ...x.replies.filter((y) => !again(x).includes(y))])
     expect(new Set(lines.map((x) => x.slot)).size).toBe(lines.length)
-    const answeredOnes = strangers.filter((x) => x.replies.length > hosted(x).length)
+    const answeredOnes = strangers.filter((x) => x.replies.length > again(x).length)
     expect(answeredOnes.length / strangers.length).toBeGreaterThan(0.3)
-    expect(strangers.some((x) => x.replies.length - hosted(x).length === MAX_CHAIN)).toBe(true)
+    expect(strangers.some((x) => x.replies.length - again(x).length === MAX_CHAIN)).toBe(true)
     for (const x of strangers) {
       const all = [x, ...x.replies]
       x.replies.forEach((y, i) => {
         expect(y.time).toBeGreaterThanOrEqual(all[i].time)
+        expect(y.to).toBeGreaterThanOrEqual(0)
         expect(y.to).toBeLessThanOrEqual(i)
         expect(y.time).toBeGreaterThan(all[y.to].time)
+        expect(y.slot).not.toBe(all[y.to].slot)
       })
     }
+  })
+  // Regression: a stranger who had been asked something never said another word.
+  it('have strangers come back to whoever answered them, when they are here', () => {
+    let threads = 0
+    let back = 0
+    for (const z of ZONES.filter((x) => x.blocks > 60_000).slice(0, 25)) {
+      const ref = viralPost(z.idx, refs[0].day, 4)!
+      const items = commentsAt(ref, NOW, 0, 60).items.filter((x) => x.tie === 'crowd')
+      items.slice(0, 15).forEach((x) => {
+        const all = [x, ...x.replies]
+        if (all.filter((y) => y.tie === 'crowd').length < 2) return
+        threads++
+        const returns = again(x).filter((y) => y.tie === 'crowd' && all[y.to].tie === 'crowd')
+        if (returns.length) back++
+        for (const y of returns) {
+          // They were answered, and answer that.
+          expect(all[x.replies[y.to - 1].to].slot).toBe(y.slot)
+          expect(isOnline(y.slot, seatOf(y.slot), y.time)).toBe(true)
+        }
+      })
+    }
+    expect(back / threads).toBeGreaterThan(0.2)
+    expect(back / threads).toBeLessThan(0.7)
   })
   /** What the author says in a stranger's thread, and what the stranger says back. */
   const hosted = (x: CommentView) => {
@@ -295,6 +331,34 @@ describe('conversations among strangers', () => {
         )
     }
   })
+  // Regression: lines that could lead somewhere were kept for long threads, so most threads
+  // drew on 30 lines, and by the fifth post a third of the comments had been seen before.
+  it('seldom say what was said under the last few posts', () => {
+    const zones = ZONES.filter((z) => z.blocks > 60_000)
+    let again = 0
+    let n = 0
+    for (let reader = 0; reader < 25; reader++) {
+      const met = new Set<string>()
+      for (let i = 0; i < 5; i++) {
+        const ref = viralPost(zones[(reader * 5 + i) % zones.length].idx, refs[0].day, reader % 9)!
+        const { items } = commentsAt(ref, NOW, 0, 40)
+        const seen = items
+          .filter((x) => x.tie === 'crowd')
+          .slice(0, 10)
+          .map((x) =>
+            plainText(x.text)
+              .toLowerCase()
+              .replace(/[^\p{L}\p{N} ]/gu, '')
+              .trim(),
+          )
+        if (i === 4) again += seen.filter((x) => met.has(x)).length
+        if (i === 4) n += seen.length
+        for (const x of seen) met.add(x)
+      }
+    }
+    expect(n).toBeGreaterThan(200)
+    expect(again / n).toBeLessThan(0.2)
+  })
   it('have enough to say under any post', () => {
     const seen = new Set<string>()
     for (const ref of refs) {
@@ -305,7 +369,8 @@ describe('conversations among strangers', () => {
       const crowd = crowdSayings(postOf(ref, content))
       const lists = crowd.map((x) => [...x.topic, ...x.general])
       expect(lists.flat().length, bank).toBeGreaterThanOrEqual(45 - (bank === 'sad' ? 25 : 0))
-      for (const list of lists) expect(list.length, bank).toBeGreaterThanOrEqual(3)
+      for (const list of lists) expect(list.length, bank).toBeGreaterThanOrEqual(1)
+      expect(new Set(lists.flat()).size, bank).toBe(lists.flat().length)
       for (const s of lists.flat()) expect(s.need.some((c) => FACTS.includes(c))).toBe(false)
       crowd.forEach((x, k) => {
         const round = lists[k].map((_, turn) => crowdSay(x, 7, turn))
@@ -342,7 +407,7 @@ describe('the library of comments', () => {
     for (const { bank, say, path } of library)
       for (const text of readings(say.nodes)) {
         for (const [, name] of text.matchAll(/\[(\w+)\]/g))
-          expect(['a', 'c', 'x', 's'], say.source).toContain(name)
+          expect(['a', 'c', 'x', 's', 'city'], say.source).toContain(name)
         if (text.includes('[x]'))
           expect(
             path.some((p) => p.who === 'x'),

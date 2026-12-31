@@ -13,16 +13,18 @@
  *               x  someone else           cx the commenter, or among strangers someone else
  *
  * Under a post that went viral everybody is a stranger. They answer each other as
- * x and cx, each time somebody new; the author answers a few of them, and the c
- * lines after that are the same stranger coming back. So an a line, or a c line
- * below one, needs <known> if only a friend would say it. A reply must suit every
- * version of the line it answers; if it doesn’t, make two lines.
+ * x and cx, each time somebody new. In the first threads whoever was answered may
+ * come back, as c or cx, and the author answers a few. So an a line, or a c line
+ * below one, needs <known> if only a friend would say it. Half of the threads get
+ * an answer and an eighth get three, so give a new comment an x line, and some of
+ * them two or three deep. A reply must suit every version of the line it answers;
+ * if it doesn’t, make two lines.
  *
  * Conditions are about the speaker (pet, boss, rain: the same words as in posts),
  * about the speaker and the author (known, kin, near, coworker; on the author’s
  * own lines, the commenter and the author), or about the post (image, cooked).
  * content/talk.ts lists them all. [a], [c] and [x] are what the speaker calls
- * the others, and [s] is the subject.
+ * the others, [s] is the subject, and [city] is where the speaker lives.
  */
 const b = (text: string) => ({ text })
 
@@ -164,6 +166,7 @@ Showed this to everyone here. Big hit.
 > a: <boss>{Please write that down for my boss.|Tell my boss.}
 >> c: {What’s the number?|I’ll put a stamp on it.}
 > x: {Don’t we all.|Same, and I’ve just got up.}
+>> cx: {Right, everybody lie down.|Move over, then.}
 <known>{This is|That’s} the most [a] thing I’ve ever read.
 > a: What does that even mean?
 >> c: {You know exactly what it means.|Ask anyone.}
@@ -193,6 +196,7 @@ Well, at least you’ve got your health.
 >>> a: {I had a sandwich. That’s the update.|Go to bed, [x].}
 >> c: {We’ll wait.|Take your time. (Don’t.)}
 > x: {I’ve refreshed four times.|Here for the update too.}
+>> c: {Shall we wait together?|I’ve told them at home I’m busy.}
 >> x: {We should make a rota.|Someone stay awake.}
 >>> x: {I’ll do nights.|I’ve brought a flask.}
 {A win’s a win.|I’d count that as a win.}
@@ -208,9 +212,25 @@ Could be worse.
 >> c: {Give me a minute.|I’m thinking.}
 >>> a: {Take your time.|I’ll wait.}
 > x: {It’s early.|Don’t say that out loud.}
+>> cx: {I take it back.|Quietly, then. Could be worse.}
 <known>{Is this about me?|This is about me, isn’t it.}
 > a: {Not everything is about you.|It is now.}
 >> c: {So that’s a yes.|I’d like to see a lawyer.}
+There should be a word for this.
+> a: {There is, but not one I can post.|I said a few.}
+> x: {There is. It’s “Tuesday.”|My gran had one. We weren’t allowed to say it.}
+>> cx: {It must be a long word.|I’ll use that from now on.}
+This is the kind of news I want.
+> a: {I’m here all week.|Nothing else is planned, but I’ll keep you posted.}
+> x: {Put it on after the weather.|Same. No more of the other kind.}
+>> cx: {Every channel.|With the serious music.}
+>>> x: {And somebody standing outside in the rain.|I’d stay up for that.}
+I’d have done the same and told nobody.
+> a: {That would have been wiser.|I nearly didn’t say anything.}
+>> c: {I’m glad you told us.|It’s braver this way.}
+What were you wearing? It matters to me.
+> a: {One sock and a good coat.|The jumper with the hole. You can picture it.}
+>> c: {I knew it.|That changes everything.}
 `),
 
   complaint: b(`
@@ -265,6 +285,23 @@ Not all heroes wear capes.
 > a: {Mine’s in the wash.|It’s being dry-cleaned.}
 {Somebody had to say it.|Say it louder.}
 > a: {I said it to the kettle first.|I practised in the shower.}
+Have you tried leaving the house and coming back?
+> a: {It was still there when I got back.|That’s step two.}
+> x: {That fixed it for me once.|I left in spring. It was waiting.}
+>> cx: {Did it say anything?|You have to slam the door.}
+This is how villains start.
+> a: {I’ve got the chair for it.|I’ve already picked the chair.}
+>> c: {Does it spin?|High back?}
+> x: {They always had a point, villains.|I’d follow this one.}
+>> cx: {What’s the pay like?|Do we get a boat?}
+>>> x: {There’s always a boat.|And a uniform with a stupid collar.}
+I’d like to hear the other side of this. No I wouldn’t.
+> a: {There isn’t one.|It’s shorter, and it’s wrong.}
+Can we get a petition going?
+> x: {I’ve got a pen.|Where do I sign?}
+>> x: {That’s three of us.|My uncle will sign anything.}
+>>> x: {They’ll have to listen now.|We’re unstoppable.}
+> a: {You can have my name twice.|I’d only lose it on the bus.}
 `),
 
   joke: b(`
@@ -287,6 +324,7 @@ Not all heroes wear capes.
 >> c: {Silence. Then one laugh, from the other room.|They asked me to do the dishes.}
 >>> a: {I’ll count that.|That’s a win.}
 > x: {I’ve told it already. It works.|Already told it twice.}
+>> c: {Did you do the voice?|Did they laugh, or just breathe out?}
 >> x: {We’ve all told it by now.|It was mine first.}
 My uncle would be proud of that one.
 > a: {Is he free for dinner?|He sounds like a great man.}
@@ -310,6 +348,18 @@ My uncle would be proud of that one.
 {I’m still laughing.|Why am I still laughing.}
 > x: {Come back to us.|Still? It’s been ages.}
 >> cx: {I stopped, and then I remembered it.|Had a little one just now.}
+My face did something without me.
+> a: {I’ll count it.|That’s the one I was after.}
+> x: {Mine as well. I was on a call.|I think they call that smiling.}
+>> cx: {Did anybody see?|It’s wearing off now.}
+I told this to a very serious man.
+> a: {And?|How did he take it?}
+>> c: {He wrote it down.|He rang me an hour later, laughing.}
+> x: {Did he survive?|Was it my dentist?}
+>> cx: {He’s having a lie down.|He blinked twice.}
+How long have you been holding on to that one?
+> a: {A week. I’ve been ill with it.|Since lunch.}
+>> c: {It shows.|I’m proud of you for letting go.}
 `),
 
   question: b(`
@@ -345,6 +395,7 @@ Ask a taxi driver. They know everything.
 > a: Asked one. He asked me.
 >> c: {Then nobody knows.|Try a different rank.}
 > x: {Mine only knew about fishing.|Mine only wanted to talk about his knee.}
+>> cx: {He told me about that as well.|That’s still more than I know.}
 {Here to read the answers.|Commenting so I can find this again.}
 > x: {It’s mostly jokes so far.|Nobody’s given a useful one yet.}
 >> cx: {That’s an answer too.|As expected.}
@@ -364,6 +415,22 @@ Ask a taxi driver. They know everything.
 > a: {There are two near the station.|Which one? There’s two.}
 >> c: The one with the broken clock.
 >>> a: {I know exactly where you mean.|That’s every station.}
+Asked next door. She said “why?” and shut the window.
+> a: {She knows something.|That’s a yes, where I’m from.}
+>> c: {She’s opened it again. She wants to know who’s asking.|I’ll try the other side.}
+Three of us discussed this. Now there are two of us.
+> a: {What did the third one say?|I’m sorry for your loss.}
+>> c: {Something we can’t forgive.|We don’t repeat it.}
+> x: {We’ve got a spare chair here.|It was the same at ours.}
+>> cx: It’s calmer now, though.
+Yes. No. What was the question?
+> a: {You were nearly there.|Take your time.}
+> x: {That’s my answer as well.|Put me down for the second one.}
+I’d tell you, but you’d tell everybody.
+> a: {Four people, at most.|I would. It’s why I’m here.}
+>> c: {That’s how it got to me.|Then no.}
+> x: {Tell me instead. I’ve got no friends.|Whisper it.}
+>> c: {It’s about the cold water.|Come closer. No, too close.}
 `),
 
   food: b(`
@@ -392,6 +459,7 @@ Now I’m {hungry|starving}.
 >> c: I’ve just eaten crackers over the sink.
 >>> x: {We’ve all been there.|The sink is a table if you believe in it.}
 > x: {I was fine until I opened this.|Had dinner an hour ago. Didn’t matter.}
+>> c: {I’m on the bread now.|There’s nothing in. I’ve looked twice.}
 >> x: {There’s always a second dinner.|Second dinner it is.}
 <night>Now I’m hungry and it’s the middle of the night.
 > a: The fridge is right there.
@@ -434,6 +502,25 @@ My willpower {saw this and left|didn’t need this}.
 Whatever happened to a plain sandwich.
 > a: {I had one yesterday.|It’s still here for you.}
 >> c: {Good. Which bread?|Don’t tease me.}
+What time should we all be there?
+> a: {Bring your own chair.|There’s enough for two and a half of you.}
+>> c: {I’ll be quick about it.|I’ll be early.}
+> x: {Do we bring anything?|What do we bring?}
+>> cx: {Napkins.|An appetite and a spare box.}
+>>> x: {I’ve got both.|I’ve packed.}
+I had cereal for dinner, and now I have to think about that.
+> a: {What kind?|Cereal’s fine.}
+>> c: {The dusty end of the box.|Two boxes, mixed. There wasn’t enough of either.}
+> x: {Same, and I stood up for it.|With a proper spoon, at least?}
+>> cx: {With a fork. I don’t want to discuss it.|I had a napkin. I’m not an animal.}
+My gran had one rule about this and I’ve forgotten it.
+> a: {It was probably “more.”|It’ll come to you when you’re washing up.}
+> x: {Mine was “leave it alone.”|Never stir it twice?}
+>> cx: {That does sound like her.|That might be it, you know.}
+>>> x: {They all had the same one.|You’re welcome. She’d have told me off for telling you.}
+I read this out to a sandwich.
+> a: {How did it take it?|Was it jealous?}
+>> c: {It went quiet.|It’s only cheese. It did its best.}
 `),
 
   pets: b(`
@@ -479,6 +566,30 @@ Who’s a good one?
 {Tell [s] I said hi.|Say hi to [s].}
 > a: {Said it. Got one ear.|[s] looked at the wall.}
 >> c: {I’ll take it.|More than I usually get.}
+Animals know exactly what they’re doing.
+> a: {I’ve seen the planning.|And they know we know.}
+> x: {Next door’s does it with eye contact.|It’s the eye contact that gets me.}
+>> cx: {Never look away first.|You can’t win that.}
+>>> x: {I looked away. I live in the kitchen now.|I’ve tried. They don’t blink.}
+Who’s in charge there?
+> a: {Not me. I’ve got the paperwork and everything.|We had a vote. I lost.}
+>> c: {That sounds about right.|It’s the same everywhere.}
+This is better than anything on television.
+> a: {It’s on all day here.|There’s no off switch, though.}
+> x: {When’s the next one?|I’d pay for the extra channel.}
+>> cx: {They never tell you in advance.|I’ve cancelled everything else.}
+I’d have given in much sooner.
+> a: {You don’t know how soon I gave in.|I lasted a minute.}
+> x: {There’s no shame in it.|Everybody gives in.}
+>> cx: {It’s the ears.|I’ve made my peace with it.}
+Next door’s does this and they say it’s being trained.
+> a: {It’s working on me.|So am I. I’m nearly there.}
+> x: {Trained to do what?|Who’s training who?}
+>> cx: {Nobody’s dared to ask.|It’s got them opening the door already.}
+>>> x: {That’s how it begins.|Ours skipped straight to the fridge.}
+{I’ve shown this to everyone at the bus stop.|Everyone at the bus stop has seen this now.}
+> a: {Was the bus late?|What did the bus stop say?}
+>> c: {We let one go past.|One man wants to adopt.}
 `),
 
   family: b(`
@@ -523,6 +634,29 @@ Not crying. Fine, crying.
 >> cx: {Louder? How do you sleep?|We should never let them meet.}
 > x: {Can I swap for a weekend?|I’d swap for a weekend.}
 >> cx: {Bring earplugs.|You’d want yours back by Saturday.}
+Every family’s got one.
+> a: {We’ve got several.|We think it might be me.}
+> x: {If you don’t know who it is, it’s you.|Ours has got their own chair.}
+>> cx: {Oh no.|I’m going to have to sit down.}
+>>> x: {It happens to somebody every time.|Welcome. It’s not so bad.}
+Right, I’m ringing home.
+> a: {Say hello from us.|Good luck. Have you eaten first?}
+>> c: {It’s engaged.|They want to know what I’ve done.}
+> x: {Good idea. So am I.|Let us know how it goes.}
+>> cx: {Forty minutes. I said six words.|They’re all fine. The tap isn’t.}
+Is there a spare chair at that table?
+> a: {There’s a stool. It wobbles.|There’s always one more.}
+>> c: {I’ll bring my own cushion.|I’ll be quiet.}
+> x: {I asked first.|We could share.}
+>> cx: {Half each. I’ll take the edge.|Somebody can have my knee.}
+How many of you are there?
+> a: {It depends who’s asking.|We stopped counting at the last wedding.}
+>> c: {It sounds like a lot of coats.|I’d have guessed more.}
+You’ll all be telling this one for years.
+> a: {My version’s the right one, for the record.|We’re already arguing about how it went.}
+> x: {It gets bigger every time.|By next year there’ll be a horse in it.}
+>> cx: {There’s always a horse in the end.|I’d believe it.}
+>>> x: {Ours has got a boat now.|My aunt adds the horse.}
 `),
 
   work: b(`
@@ -541,6 +675,7 @@ Not crying. Fine, crying.
 >> c: {They eat hedges.|Nothing. There’s a book.}
 >>> x: {I’d like to invest.|Count me in. I’ve got a hedge.}
 > x: {Is there room for one more?|I can drive a tractor. Sort of.}
+>> c: {How are you with hedges?|You’re in. Bring boots.}
 >> x: {There’s always room on a goat farm.|You’re hired. I’m also just a goat.}
 {They don’t|They do not} deserve you.
 > a: {Put that in writing.|Can you tell them that?}
@@ -566,12 +701,27 @@ Put that on your CV.
 > a: {Don’t look at the calendar.|I keep checking.}
 >> x: {It’s in here somewhere.|Somebody check behind the sofa.}
 > x: {Don’t. I looked. It isn’t.|Not here either.}
+>> cx: {Somebody must have moved it.|I’ll look again in an hour.}
 {They’d fall apart|That place would collapse} without you.
 > a: {It’s collapsing with me.|It’s doing that anyway.}
 >> c: {Slower, though.|Imagine it without.}
 {I felt this in my back.|My shoulders went up reading this.}
 > x: {Drop them. Go on.|Mine too. Everyone, shoulders.}
+>> c: {Oh, that’s so much better.|They’ve gone up again.}
 >> x: {Oh. They were up by my ears.|That’s better.}
+Is there a chair at your place that nobody’s allowed to sit in?
+> a: {There’s a mug like that.|There’s one. We lost a good man to it.}
+> x: {There’s one at every place.|Ours has a cushion on it.}
+>> cx: {I sat in it on my first day.|Whose is it, though?}
+>>> x: {Nobody remembers. We just know.|Somebody who left years ago.}
+They’re lucky it’s you.
+> a: {I’ll tell them. They’ll ask who you are.|I’ll read that out at the next meeting.}
+>> c: {Say it came from high up.|Tell them a stranger said so.}
+Everything’s held together by one person and a stapler.
+> a: {The stapler’s gone missing.|You’ve met us, then.}
+> x: {And the stapler’s borrowed.|Ours is off this week. The person, not the stapler.}
+>> cx: {How are you all coping?|Who’s got the stapler?}
+>>> x: {There’s tape on everything.|We don’t ask.}
 `),
 
   exercise: b(`
@@ -585,6 +735,7 @@ Put that on your CV.
 > a: {That’s your cardio done.|Good. That counts.}
 >> c: {I’ll feel it in the morning.|Booking tomorrow off.}
 > x: {Had to sit down. I was already sitting.|Same, and I’m in bed.}
+>> c: {We should be proud of ourselves.|Same time next week?}
 >> x: {Stay there. Recover.|Drink some water.}
 <known,near>{Wait for me next time.|I’m coming next week. I mean it this time.}
 > a: You said that in spring.
@@ -599,6 +750,7 @@ Don’t forget to stretch.
 >> c: {We all make the noise now.|Was it the long one?}
 >>> x: {I make it sitting down as well.|The noise is free.}
 > x: {Nobody stretches. We all just say it.|I stretched once. I’m still recovering.}
+>> cx: I reached for the remote. Does that count?
 {How do you stay motivated?|What’s your secret?} Is it snacks?
 > a: {It’s snacks.|There’s a bakery at the end.}
 >> c: {Finally, a plan I can follow.|Now I understand.}
@@ -618,6 +770,21 @@ Next stop, the world record.
 {You’ve earned a proper dinner.|Somebody get this person a biscuit.}
 > a: {I’ve already had it.|I had two. One for each leg.}
 >> c: {As you should.|That’s how it works.}
+I put my shoes on after this. Then I sat down.
+> a: {That’s the hardest part done.|Shoes count.}
+>> c: {They’re still on.|They look good from here.}
+> x: {I’ve got as far as socks.|Same, but I took them off again.}
+>> cx: {There’s always the other foot.|One thing at a time.}
+>>> x: {I’ll do the other one after a rest.|Nobody rush me.}
+My phone says I’ve done nine steps today.
+> a: {One more and you’re in double figures.|Save some for tomorrow.}
+> x: {Show-off.|I left mine on the table. It says none.}
+>> cx: {It counts if you wave it.|I went to the fridge and back.}
+I might actually try this.
+> a: {Start small. Smaller than that.|Do it before you think about it.}
+>> c: {I’ll let you know. Don’t wait up.|I’ve written it on a list.}
+> x: {Go on, then. You first.|I said that last year.}
+>> cx: {I’m just finishing this biscuit.|Next week. Definitely.}
 `),
 
   hobby: b(`
@@ -642,7 +809,7 @@ Next stop, the world record.
 >>> a: {By who?|How does that even happen?}
 >>>> c: {Everyone, by the end.|It takes commitment.}
 > x: {I lasted a weekend.|Same. One weekend.}
->> cx: {A weekend’s good.|I’ve still got all the gear.}
+>> cx: {I’ve still got all the gear.|And the gear?}
 >>> x: {Mine’s holding a door open.|It makes a nice coat stand.}
 <known,near>{Same time|You going} next week?
 > a: <18+>{If my back lets me.|Wouldn’t miss it.}
@@ -672,6 +839,24 @@ You make it sound easy.
 >> c: {Start at the beginning.|I’ve got nowhere to be.}
 > x: {I don’t even do it and I feel calmer.|Same. I’ve no idea what any of it means.}
 >> x: {That’s the best way.|Don’t look it up. It’ll cost you.}
+Is it too late to start?
+> a: {It’s too late to stop, that’s the problem.|The starting’s easy.}
+>> c: {That’s what worries me.|I’ve just looked up the prices.}
+> x: {I started last month. Send help.|Never. My neighbour was eighty.}
+>> cx: {And how’s it going?|That’s all I needed to hear.}
+>>> x: {It’s taken over the kitchen.|Badly. It’s wonderful.}
+I don’t understand a word of this and I’m delighted.
+> a: {Half of us don’t either.|That’s how I felt for the first year.}
+> x: {I looked it up. It didn’t help.|Same. I’m just nodding.}
+>> cx: {Nod slower. They’ll think we know.|It’s nicer not knowing.}
+Somebody in my building does this. We never see them.
+> a: {That sounds right.|They’re happy, don’t worry.}
+> x: {Is it me?|Knock. They’ll talk for an hour.}
+>> cx: {Third floor?|I’ve left a note under the door.}
+Does it ever go wrong?
+> a: {Mostly when somebody’s watching.|Ask my ceiling.}
+> x: {That’s most of it, from what I hear.|You should see mine.}
+>> cx: {Then I’d be very good at it.|I feel better already.}
 `),
 
   travel: b(`
@@ -712,6 +897,19 @@ Skip the big museum. Trust me.
 Adding it straight to the list.
 > x: {How long’s the list?|Mine’s just this and one island.}
 >> cx: {Longer than the money.|It’s two pages now.}
+What’s the best thing you’ve eaten so far?
+> a: {Something on a stick. I didn’t ask.|Bread. Just bread.}
+>> c: {That’s the right way to do it.|I’m sold.}
+I’ve got the map open now.
+> a: {Start at the station and get lost.|Look for the blue bit.}
+>> c: {I’m lost already.|Found it. I think.}
+> x: {Me too. It’s further than I thought.|I’ve been looking at it for an hour.}
+>> cx: {There’s an island with nothing on it.|I’ve planned a whole life there.}
+>>> x: {I saw the island. I want the island.|Leave me a room.}
+Did you remember the charger?
+> a: {No.|I brought three. None of them fit.}
+> x: {Nobody ever remembers the charger.|I’m still looking for mine from last summer.}
+>> cx: {It’s in the hotel drawer. It always is.|I’ve got yours. Sorry.}
 `),
 
   recommendation: b(`
@@ -740,6 +938,7 @@ Not for me, but I’m glad you’re happy.
 > a: {I’ve told my dentist about it.|I went back the next day.}
 >> c: {Fine. You’ve got me.|If it’s bad I’m sending you the bill.}
 > x: {Yes. Sorry.|I was the same. Then I tried it.}
+>> c: {Right. Where do I start?|That’s what I was afraid of.}
 >> x: {They never tell you what it does to your Saturdays.|We were all the same once.}
 {My cousin has been telling me this for years.|You’re the third person to tell me this.}
 > a: {Then it’s time.|Third time’s the one.}
@@ -747,6 +946,19 @@ Not for me, but I’m glad you’re happy.
 What if I hate it?
 > a: {You won’t.|Nobody’s hated it yet.}
 >> c: {That’s what they said about olives.|I’ll hold you to that.}
+Is it any good for people with no patience?
+> a: {Better, if anything.|It worked on me, and I’ve got none.}
+>> c: {Right. I’m in.|You’ve sold it.}
+> x: {I lasted ten minutes. Then I got it.|Asking for all of us.}
+>> cx: {Ten’s a lot.|I’ll have a go and report back.}
+I’m only doing this because a stranger told me to.
+> a: {That’s how I got here too.|No refunds.}
+> x: {Best reason there is.|That’s how I ended up with a canoe.}
+>> cx: {Do you use it?|I’ve no regrets so far.}
+>>> x: {It’s in the hall. We walk round it.|Give it a week.}
+I told my neighbour about this and now she won’t stop.
+> a: {Welcome to my side of the wall.|It takes some people like that.}
+>> c: {She’s bought two.|She’s telling the postman now.}
 `),
 
   nostalgia: b(`
@@ -754,6 +966,7 @@ What if I hate it?
 > a: {It came back to me in the shower.|It came to me in the bath.}
 >> c: {That’s where everything’s kept.|What else is in there?}
 > x: {Same. And now I can smell it.|And now I can smell it.}
+>> c: {I’d managed to forget the smell.|Me too. It’s on my hands, I swear.}
 >> x: {I can hear it.|Where does it all go in between?}
 <18+>{Those were the days.|Simpler times.} Or we were just young.
 > a: <18+>It was the knees. We had knees.
@@ -798,6 +1011,19 @@ What if I hate it?
 <18+>What I’d give for one more afternoon back then.
 > a: {Just the afternoon. Not the haircut.|With the knees I had.}
 >> c: {Deal.|Where do I sign?}
+My hands remembered this before I did.
+> a: {Mine too. I reached for it.|It’s all still in there.}
+> x: {Mine did the little movement.|Hands never forget. Mine still look for a coin.}
+>> cx: {I’ve just done it as well.|What else do they know?}
+Somewhere there’s a drawer with all of this in it.
+> a: {Don’t open it. You’ll lose a whole day.|It’s at my aunt’s. She won’t let us near it.}
+> x: {With a key that doesn’t fit anything.|I’ve got that drawer. It sticks.}
+>> cx: {And one glove.|Every house has it.}
+>>> x: {And a battery nobody trusts.|Leave it shut. Trust me.}
+<18+>Ours was brown.
+> a: {Everything was brown.|Of course it was.}
+> x: {Ours was orange. We thought we were something.|Everybody’s was brown.}
+>> cx: {Who chose all that brown?|It hid the gravy.}
 `),
 
   reflection: b(`
@@ -830,6 +1056,22 @@ Well, now I’m looking out of the window.
 {Read it slowly.|I read this twice, slowly.}
 > a: {That’s how I wrote it.|Thank you. I wasn’t sure about it.}
 > x: {It’s better the second time.|Me too. Then I put the phone down for a bit.}
+>> c: {It stays with you, doesn’t it.|I’ve just been back for a third.}
+I’m going to sit with this one for a bit.
+> a: {Take as long as you like.|I’ve been sitting with it since Sunday.}
+> x: {Budge up.|Take your time. We’re all doing it.}
+>> cx: {It’s nice when nobody talks.|There’s room.}
+You’ve put into words what I’ve been walking round with.
+> a: {I walked round with it for a while as well.|It took me about a month.}
+>> c: {Thank you for getting it down.|It’s lighter now. Strange how that works.}
+> x: {Same. I thought it was just the weather.|There must be a lot of us walking round.}
+>> cx: {We should nod at each other.|It was a bit the weather.}
+>>> x: {I’ll be the one in the green coat.|I’ll nod first.}
+My gran used to say something like this, but shorter.
+> a: {Go on, what did she say?|I’d like the short version.}
+>> c: {“Well, there it is.”|“Eat something and see.”}
+> x: {Mine just used to sigh.|They got it down to about four words.}
+>> cx: {That covers it.|I miss that.}
 `),
 
   random: b(`
@@ -866,6 +1108,23 @@ Science needs you.
 Write a book.
 > a: {Page one’s done. It’s this.|It’d be a short one.}
 >> c: {I’d read it on the bus.|Short ones sell.}
+I ran this past a sensible person. They’ve gone for a walk.
+> a: {Did they say when they’d be back?|Good. They needed one.}
+>> c: {They took a coat.|They didn’t look back.}
+> x: {Mine said “no” and left the room.|You know a sensible person?}
+>> cx: {I did until today.|They’re getting harder to find.}
+What were you doing when this came to you?
+> a: {Nothing. That’s the trouble.|Waiting for toast.}
+>> c: {That’ll do it.|I knew it.}
+I read this to a pigeon. It left.
+> a: {It’ll be telling the others.|Pigeons aren’t ready.}
+> x: {It’s here now. It looks shaken.|They come back when they’ve thought about it.}
+>> cx: {Give it a crumb.|Tell it I’m sorry.}
+>>> x: {It’s asking for you.|It’s having a sit down on the ledge.}
+My brain just sat down.
+> a: {Mine never got up.|Give it a biscuit.}
+> x: {Leave it. It’ll get up when it’s ready.|Mine’s been sitting since lunch.}
+>> cx: {It’s asked for a blanket.|It’s taken its shoes off.}
 `),
 
   article: b(`
@@ -874,6 +1133,7 @@ Only read the headline. I have strong views.
 >> x: I read to the end. It’s mostly adverts.
 >>> c: {So I was right.|Thank you for your service.}
 > x: {I read the first line as well. I’m basically an expert.|I read it all. You missed nothing.}
+>> c: {I knew it.|That’s all I needed to hear.}
 >> x: {Then we’re agreed.|There’s an “all”?}
 {Interesting.|Good read.}
 Not convinced. {Who funds this.|My gran could have told them that.}
@@ -892,6 +1152,7 @@ Not convinced. {Who funds this.|My gran could have told them that.}
 > a: {I did warn you.|Same. My tea’s cold.}
 >> c: {Worth it, though.|You could have warned me louder.}
 > x: {There are links at the bottom as well. Don’t.|I’m on the third one now.}
+>> c: {I’ve already clicked one.|Tell my family I was happy.}
 >> x: {Too late.|Save yourself.}
 Is there a short version?
 > a: {It’s complicated.|The short version is “hm.”}
@@ -904,6 +1165,16 @@ Is there a short version?
 {I’ll read it properly later.|Saving it for the weekend.} I won’t.
 > a: {I’ve got forty of those open.|It’ll wait. They all wait.}
 >> c: {They’re a kind of furniture now.|One day. All of them.}
+I read it out loud and the whole room sighed.
+> a: {At the facts or at you?|Same here.}
+> x: {A good sigh or a bad one?|Ours just looked at the floor.}
+>> cx: {It started well.|Long. With a head shake.}
+My neighbour’s printed this out and underlined it.
+> a: {Which bit?|All of it?}
+>> c: {The date.|Everything but the ending.}
+> x: {Mine cuts them out and posts them to me.|With a ruler?}
+>> cx: {You’ve got to respect it.|They mean well.}
+>>> x: {I’ve got a folder of them.|There’s one through the door every Monday.}
 `),
 
   meme: b(`
@@ -912,7 +1183,7 @@ Is there a short version?
 >> c: {Rude. Correct.|I’m choosing to be flattered.}
 > x: {Excuse me, this is me.|No, me.}
 >> cx: {There’s room for both of us in there.|We’ll share.}
->>> x: {Three. Move up.|I’ll take the left side.}
+>>> x: {Move up, then.|I’ll take the left side.}
 {I’m deceased.|Goodbye.}
 > x: {They were so young.|We’ll remember them fondly.}
 >> x: {Dibs on the good chair.|Who gets the plants?}
@@ -929,6 +1200,20 @@ Sent this to the whole family. No reply.
 > a: {It wasn’t about you. It was a bit about you.|With love.}
 >> c: {I knew it.|My lawyer will be in touch.}
 {Saving this for|Keeping this for} {Monday|emergencies}.
+Whoever made this lives in my kitchen.
+> a: {They get about.|Do they pay for anything?}
+> x: {Mine too. It’s getting full.|Ask them to do the dishes.}
+>> cx: {They only watch.|They’ve eaten the good cheese.}
+>>> x: {That explains the cheese.|Leave them a note.}
+I’ve been laughing at this for a worrying amount of time.
+> a: {Drink some water.|Should we ring somebody?}
+>> c: {It comes in waves.|I’m down to a wheeze.}
+> x: {It passes. Then you look at it again.|Don’t look at it again.}
+>> cx: {I looked again.|I can still see it with my eyes shut.}
+My gran sent me this. Printed out. In an envelope.
+> a: {She got there before me, then.|Tell her she’s got taste.}
+> x: {Mine cuts hers out of the paper.|Frame it.}
+>> cx: {There was money in with it.|It’s on the fridge already.}
 `),
 
   local: b(`
@@ -969,6 +1254,29 @@ Sent this to the whole family. No reply.
 > a: {The paper’s one man, and he was there.|There’s a notebook in the café.}
 >> c: {I’d subscribe.|Put me down for a copy.}
 > x: {It’d be front page where I live.|We’ve had worse on page two.}
+>> cx: {What was on page one?|I’d move there for the paper alone.}
+I can picture the exact street.
+> a: {You’ve probably put the lamp post in the wrong place.|There’s a bin on the corner. Did you get the bin?}
+>> c: {I’ve moved it.|I’d put a tree there as well.}
+> x: {So can I, and I’ve never been.|There’s a cat in the window in mine.}
+>> cx: {There’s always a cat.|We must be thinking of the same one.}
+I’ve lived somewhere like this. You never really leave.
+> a: {You’d find it all the same. The bench has moved.|We kept your mug.}
+> x: {They still ask after me at the butcher’s.|I tried. My post still goes there.}
+>> cx: {They’ll be keeping it for you.|I dream about the bus stop.}
+>>> x: {It’s got a roof now.|I went back once. Everybody waved.}
+I’ll always stop for the local news.
+> a: {There’s more where that came from. It’s all small.|This is the big one this month.}
+> x: {I’d read a whole paper of this.|I read ours before the big one.}
+>> cx: {With a page for lost gloves.|I’d do the crossword.}
+Ours is the same, with worse parking.
+> a: {You haven’t seen our parking.|Nobody’s is worse.}
+>> c: {A man lives in one of the spaces.|We’ve got a cone with a name.}
+Who do I speak to about moving there?
+> a: {Stand by the fountain and look lost.|There’s a man. He’s on his lunch.}
+>> c: {I can do that.|I’ll wait.}
+> x: {There’s a list. I’m on it.|Get in line.}
+>> cx: {How long is it?|I’ve brought a chair.}
 `),
 
   project: b(`
@@ -993,6 +1301,7 @@ What will you do when it’s finished?
 > a: {That’s never come up.|“Finished.” I like that.}
 >> c: {Sorry. Didn’t mean to frighten you.|Forget I asked.}
 > x: {Nobody’s ever got that far.|Start again from the other end.}
+>> c: {That’s a comfort, actually.|I’ll stop asking.}
 >> x: {My cousin did. He was very quiet for a week.|There’s always another end.}
 How long did you think it would take?
 > a: {A weekend.|Two weekends. That was the plan.}
@@ -1009,6 +1318,20 @@ How long did you think it would take?
 Show us {the worst bit|the bit you’re proud of}.
 > a: {It’s the same bit.|I’m standing in front of it.}
 >> c: {Step aside.|I knew it.}
+We’ll want photos when it’s done.
+> a: {You’ll have grandchildren by then.|Of which corner?}
+>> c: {The good corner.|I can wait.}
+> x: {And photos of the middle bit, please.|“Done”?}
+>> cx: {The middle’s the best part.|Let me have this.}
+I’ve got one of these under a sheet.
+> a: {Is it breathing?|Since when?}
+>> c: {Don’t ask.|It’s been four birthdays.}
+> x: {Everybody’s got a sheet.|Mine’s under two sheets.}
+>> cx: {What’s yours?|We should all lift them on the same day.}
+>>> x: {It was going to be a table.|I’m not ready.}
+The neighbours must love you.
+> a: {They’ve bought a louder radio.|One of them’s started timing it.}
+>> c: {That’s a form of love.|Invite them to hold something.}
 `),
 
   photo: b(`
@@ -1020,6 +1343,7 @@ Where is this?
 > a: <away>{I’m not telling. I want it to stay quiet.|I wrote it down and then lost the paper.}
 >> c: {Selfish. Understandable.|I’ll find it by the clouds.}
 > x: {I was going to ask the same.|I think I’ve been there. Or I’ve dreamt it.}
+>> c: {Between us we’ll find it.|I’ll bring a map if you bring lunch.}
 >> x: {Was there a dog?|If there’s a bench, I’ve been.}
 >>> x: {There’s always a bench.|There was a dog AND a bench.}
 <image>{That light.|The colours!}
@@ -1038,9 +1362,23 @@ My photos never look like this.
 > a: {Take it by accident. That’s the trick.|Stand still and hold your breath.}
 >> c: {Mine are all of my thumb.|I’ll practise.}
 > x: {Mine are all slightly to the left.|Mine have a finger in them. Always.}
->> cx: {Same finger?|It’s a style. Own it.}
+>> cx: {Every one of them?|It’s a style. Own it.}
 >>> x: {I’ve started signing them.|We should have an exhibition.}
 {This is my wallpaper now.|New wallpaper.}
+I looked at this for longer than I meant to.
+> a: {That’s how I nearly missed lunch.|Me too. I was late because of it.}
+> x: {Same. My tea’s cold.|I’m still looking.}
+>> cx: {There’s something in the corner, isn’t there.|I’ll go when you go.}
+>>> x: {I saw it too.|Five more minutes.}
+What’s just out of the frame?
+> a: {A bin. There’s always a bin.|My thumb, and a man eating crisps.}
+>> c: {Thank you for your honesty.|Put it back in. It belongs there.}
+> x: {Somebody holding the coats, usually.|Whoever got told to move.}
+>> cx: {It’s always me.|They never get thanked.}
+It looks like a painting in somebody’s hall.
+> a: {A bit crooked, above the coats.|I’ll take that.}
+> x: {The one everybody straightens.|My dentist’s got it.}
+>> cx: {It’s never straight.|I’ve stared at that one for hours.}
 `),
 
   /* The author’s own birthday. */
@@ -1127,11 +1465,13 @@ I’m raising a glass to you from here. It’s water, but still.
 > a: {Go back in, they’ll eat it all.|Same. I’m hiding in the hall.}
 >> c: {Two more minutes.|I can hear them counting the potatoes.}
 > x: {I’m out here as well. Hello.|Everyone’s in the hall, it turns out.}
+>> c: {It’s nearly as full as the kitchen.|Shall we start our own dinner?}
 >> x: {It’s nice in the hall.|Somebody bring a plate out.}
 {Quiet one here. It suits me.|Just me and the radio today. It’s lovely.}
 > a: {That sounds perfect, actually.|Swap?}
 >> c: {Not for anything.|Come round. Bring nothing.}
 > x: {Same. I had soup and a bath.|Me too. No washing up.}
+>> c: {That’s the dream.|We should do this together some year. Separately.}
 {What’s on the table?|What are we eating?}
 > a: {Everything. There’s no more table.|What aren’t we.}
 >> c: {I’m on my way.|That’s how it should be.}
@@ -1139,6 +1479,24 @@ Somebody’s going to be asleep in a chair within the hour.
 > a: {It’s happened.|It’s going to be me.}
 >> c: {Blanket. Then a photo.|It’s tradition.}
 > x: {Ours lasted four minutes.|Two down here already.}
+>> c: {It’s the big chair that does it.|It’s catching. I can feel it.}
+We’ve run out of spoons here.
+> a: {Eat in shifts.|Use the lids.}
+>> c: {My cousin’s using a ladle.|We’ve gone back to hands.}
+> x: {Same. Where do they go?|I’ve got nine. Nobody’s having them.}
+>> cx: {There’s a drawer somewhere with all of them.|They’ll turn up in spring.}
+Who started the argument this year?
+> a: {Nobody yet. It’s early.|It was about a board game. I can’t say more.}
+> x: {Ours was about the window. Open or shut.|It’s always the rules of something.}
+>> cx: {And who won?|We have that one every year.}
+>>> x: {Nobody. There’s a silence on.|My aunt. She wasn’t even playing.}
+Everybody I know has sent me the same picture of a candle.
+> a: {I was about to send you a candle.|Is it the one with the glitter?}
+>> c: {It plays a tune as well.|It moves.}
+> x: {I got four. All from the same uncle.|It’s a nice candle, though.}
+Have the leftovers got a plan?
+> a: {They’ve got their own shelf.|Breakfast, lunch and possibly Thursday.}
+>> c: {That’s the best part.|As it should be.}
 `),
 
   /* News from outside: series, films, odd news, matches. */
@@ -1193,6 +1551,19 @@ Anyone else can’t stop talking about it?
 > a: {Then it’s over.|That’s the end of it, then.}
 >> c: {I had to explain it. With drawings.|We had a family meeting about it.}
 > x: {Then it’s got about a week left.|Did anybody explain it?}
+I’m only here so I know what everyone’s talking about.
+> a: {Just say “I know, right?” and walk off.|I’m not sure I could explain it.}
+> x: {Sit down, we’ll catch you up.|It’s too late to start now. Just nod.}
+>> cx: {I’ve been nodding since Monday.|Is there a short version?}
+>>> x: {Nobody’s found one.|You’re doing very well.}
+My neighbour brings it up through the wall.
+> a: {Does he want an answer?|Knock twice if you agree.}
+>> c: {I’ve started knocking back.|He’s got a point, though.}
+I said I wouldn’t get involved.
+> x: {How’s that going?|We all said that.}
+>> cx: {I’ve made a chart.|I’ve lost one friend and gained two.}
+>>> x: {That’s how it starts.|Welcome.}
+> a: {Too late now.|And here you are.}
 `),
 
   cup: b(`
@@ -1490,6 +1861,7 @@ First.
 > a: {Welcome. There’s nothing to sign.|You win. I haven’t got a prize.}
 >> c: {I’ll take the title.|A mug would do.}
 > x: {Third, actually.|I’ve been here since the beginning.}
+>> c: {Then you should have said so.|I typed it first. My thumb was slow.}
 >> x: {It doesn’t matter. We all got here.|Nobody’s first. There were hundreds of us.}
 >>> x: {Speak for yourself. I ran.|I took the stairs.}
 {Who else is here from trending?|Came from trending, staying forever.}
@@ -1497,29 +1869,34 @@ First.
 >> c: {You didn’t know?|Oh, you’re in for a day.}
 >>> a: {I put the phone down for an hour.|I went to hang the washing out.}
 > x: {Me. I was looking for the weather.|Me. I came for five minutes.}
+>> c: {And now look at us.|Nobody leaves, do they.}
 >> x: {Same, and I’ve missed dinner.|How’s that going?}
 >>> x: {We don’t talk about time in here.|It’s tomorrow now.}
 How did I end up here.
 > a: {Same. I posted this and went to make a sandwich.|I ask myself that most days.}
 > x: {Everybody gets here eventually.|You turned left at the cat video.}
->> x: {I turned left at a recipe.|I was trying to set an alarm.}
+>> c: {I only wanted to know what day it is.|Is there a way out?}
+>> cx: {I turned left at a recipe.|I was trying to set an alarm.}
 >>> x: {I was looking up trains. I’ve missed it.|I only wanted the time.}
 My whole feed is this post right now.
 > a: {I’m sorry. I’ll try to be boring tomorrow.|Mine too, and I’m on my own page.}
 >> c: {Don’t you dare change.|It’s fine. I’ve moved in.}
 > x: Mine’s this and a man selling a wardrobe.
->> x: {Is the wardrobe still going?|How big is the wardrobe?}
+>> c: {I could do with a wardrobe, actually.|I’d swap you a wedding and two birthdays.}
+>> cx: {Is the wardrobe still going?|How big is the wardrobe?}
 >>> x: {Sold. It’s mine. It doesn’t fit up the stairs.|I asked. He wants too much.}
 Overrated. Fine, I liked it.
 > a: {I watched that whole journey.|I’ll take it.}
 >> c: {Don’t let it go to your head.|It was a long road.}
 > x: {You came round quickly.|That was a journey.}
+>> c: {I held out for nearly a minute.|I’m not made of stone.}
 >> x: {It took me three goes.|We all did in the end.}
 >>> x: {I’m still holding out.|I’m on my second.}
 Read this out to the whole bus. {Huge laugh.|Silence, then applause.}
 > a: {Did the driver hear it?|Did anyone get off?}
 >> c: {He missed a stop. Nobody minded.|One man, but it was his stop.}
 > x: I was on that bus.
+>> c: {Were you the one who snorted?|Then you know what it was like.}
 >> x: I was driving it.
 >> x: So was I. I clapped.
 >>> x: {Best journey of my week.|Can we get the same bus tomorrow?}
@@ -1527,30 +1904,35 @@ Read this out to the whole bus. {Huge laugh.|Silence, then applause.}
 > a: {I did the top bit, for the record.|I know. I only come for the comments now.}
 >> c: {You started it. We’re grateful.|The top bit’s nice too.}
 > x: {Hello from the comments.|We try.}
+>> c: {Keep it up.|I feel like I should have brought something.}
 >> x: {It’s warm in here.|Nice to be appreciated.}
 >>> x: {Shall we do this every week?|Somebody’s brought biscuits.}
 I burned dinner reading this.
 > a: {I’m so sorry. What was it?|Tell them it was my fault. What was it?}
 >> c: {Rice. It’s part of the pan now.|It was going to be a pie.}
 > x: {What was it?|What did we lose?}
+>> c: {Hard to tell now. It’s very black.|Mostly a pan I liked.}
 >> x: {Asking the important questions.|Whatever it was, it’s toast now.}
 >>> x: {It died for a good cause.|A moment of silence for the dinner.}
 I missed my stop because of this.
 > a: {Oh no. Where are you?|I feel responsible. Where are you now?}
 >> c: {Somewhere with a very nice duck pond.|I’ve seen a lot of fields.}
 > x: {Where are you now?|How far did you get?}
+>> c: {A village with one bench. I’m on it.|The end of the line. The driver gave me a crisp.}
 >> x: {Last seen heading for the coast.|I’m four past mine. Hello from the depot.}
 >>> x: {Send a postcard.|Stay there. It sounds nice.}
 I’ve read this {six|eleven} times.
 > a: {I’ve only read it twice, and I wrote it.|Eat something in between.}
 >> c: {I had crackers. Going back in.|It gets better around the fourth.}
 > x: {Does it change?|Same. It’s different each time.}
+>> c: {It doesn’t. I do.|There’s a comma I hadn’t noticed.}
 >> x: {The fourth time is the best.|On the fifth one I noticed the ending.}
 >>> x: {There’s an ending?|I’m going back in.}
 Not one person at dinner gets why this is perfect.
 > a: {Give them time. Or pudding.|Are they all right?}
 >> c: {They’ve changed the subject.|We’re on pudding now. Still nothing.}
 > x: {You need new dinner people.|Wrong dinner.}
+>> c: {They’re family. I’m stuck with them.|They did make the dinner, though.}
 >> x: {There’s a seat here.|We’ve got soup and we all get it.}
 >>> x: {What time?|I’m bringing bread.}
 Why is this so popular?
@@ -1558,82 +1940,103 @@ Why is this so popular?
 >> c: Go on, which one’s your favourite?
 >>> a: {It’s about a spoon.|There’s a photo of a gate. It’s a GOOD gate.}
 > x: Nobody knows. Sit down.
+>> c: {I’m sitting. I’m still asking.|Is there a cushion?}
 >> x: {I’ve been sitting since yesterday.|It’s comfortable, at least.}
 Late but hello.
 > a: {Hello! I’m still here. I should be asleep.|You’re just in time. Nothing’s happened.}
 >> c: {Perfect.|Good. Carry on.}
 > x: {You’re not late. It’s still going.|Come in, leave the door open.}
+>> c: {Thank you. What have I missed?|Shoes on or off?}
 >> x: {Some of us never left.|There’s a chair by the window.}
 My landlord just sent me this. {Is it a message?|}
 > a: {I don’t know your landlord, I promise.|Say hello from me. And ask about the boiler.}
 > x: Check your rent.
+>> c: {Same as last month. Now I’m more worried.|He’s fixed the light on the stairs as well. Something’s going on.}
 > x: Read it again, slowly.
+>> c: {It’s worse slowly.|I did. There’s a smiley face at the end.}
 >> x: It’s always a message.
 >> x: Mine sent it too. Same landlord?
 All these strangers and nobody’s fighting.
 > a: {I’m so proud of you all.|Please keep it like this. I’ve got to sleep at some point.}
 >> c: {We’ll put the chairs back after.|We’re behaving. For now.}
 > x: {Don’t jinx it.|Give it a minute.}
+>> c: {I said nothing.|I’ll keep my coat on.}
 >> x: {Everybody stay calm.|I’ll fight someone if it helps.}
 {Somebody|Someone please} put this on a billboard.
 > a: {Please don’t. The neighbours already know too much.|Only if I can see it from the bus.}
 > x: I know a man with a ladder.
+>> c: {Is he free at the weekend?|Tell him it’s a big one.}
 >> x: {I’ll hold it.|I’ve got paint.}
 Everyone in my building has seen this now.
 > a: {Hello to your building.|Hello, everyone. Is it nice in there?}
 >> c: {The third floor says hello back.|They’re waving. You can’t see it, but they are.}
-> x: {Is anyone doing anything today?|What’s it like in there?}
+> x: What’s it like in there?
+>> c: {Quiet, and then somebody laughs on the second floor.|The lift’s stopped. They’re all reading in it.}
+> x: Is anyone doing anything today?
 >> x: {Not since ten o’clock here.|Nobody is, anywhere. Look at it.}
 Not funny. {Actually, a bit funny.|Okay, a bit funny.}
 > a: {A bit will do.|I’ll take a bit.}
 > x: {There it is.|We saw that.}
+>> c: {You saw nothing.|I had something in my throat.}
 >> x: {It gets everyone in the end.|I lasted about four seconds.}
 I’m telling everybody I was here.
 > a: {So am I.|Tell them I was nice.}
 > x: {Can I say I was with you?|I’ll be your witness.}
+>> c: {I was by the door. Remember that.|We need to agree on the details.}
 >> x: {Put me down as well.|We’ll need a group photo.}
 I was going to go to bed.
 > a: {Me too. Hours ago.|Go. It’ll still be here tomorrow.}
 >> c: {Five more minutes.|I’m in bed. I’m reading it under the blanket.}
 > x: {We all were.|That was the plan here too.}
+>> c: {Right. On three, we all put it down.|Nobody’s moving, though, are they.}
 >> x: {Nobody tell my alarm.|Beds don’t go anywhere.}
 Hello from a broken-down train.
 > a: {Oh no. Has anybody said why?|Hello! Can you see anything?}
 >> c: {There’s a cow. That’s the answer to both questions.|A cow. They’re talking to it.}
 > x: {Hello. How’s the air in there?|Is there a trolley?}
+>> c: {There’s a man sharing out his sandwiches.|Somebody’s opened a window and a bag of nuts.}
 Hello from a hospital waiting room.
 > a: {Hello you. I hope it’s nothing much.|I hope they call you soon. And kindly.}
 >> c: {It’s only a thumb. Thank you.|They’ve just called me. Wish me luck.}
 > x: {Hope they call your name soon.|Sending you a better chair.}
+>> c: {Thank you. I’ve read all the posters.|Thank you. There’s a plant here I’ve got to know.}
 Translated this for my neighbour. She approves.
 > a: {Please tell her thank you.|What did I say?}
 >> c: {It’s shorter in hers. And a bit ruder.|She’s sent you a cake. I’ll look after it.}
 > x: {High praise.|Does she do other posts?}
+>> c: {She’s already asked what’s next.|She did one last week. It came out ruder.}
 Someone give this person a show.
 > a: {I’d have to brush my hair.|What would I even do on it?}
 >> c: {This. Just this, every week.|Sit there. We’d watch.}
 > x: {I’d watch it. With snacks.|It’d be cancelled after one series and we’d all be sad.}
+>> c: {One series would be enough for me.|I’d record it as well, to be safe.}
 {I came back|Back again} for the comments.
 > a: {Same. I’ve brought tea.|Welcome home.}
 > x: {We kept your seat.|Welcome back.}
+>> c: {Did anything happen while I was out?|Somebody’s moved my cushion.}
 This had better be everywhere by the weekend.
 > a: {I hope not. I’ve got to go to the shops.|Please, no. I’ve only got one good jumper.}
 > x: {My barber’s seen it. It’s everywhere.|It’s reached my aunt. That’s everywhere.}
+>> c: {That was quick.|Then my work here is done.}
 Went through your whole page. {No regrets.|It’s all like this.}
 > a: {All of it? Even the old ones?|Oh no. Which bit are you up to?}
 >> c: {ESPECIALLY the old ones.|You’ve had some phases.}
 > x: {How far down does it go?|I’m about a year behind you.}
+>> c: {Years. Take water.|Further than you’d think. Pack a snack.}
 This is the best thing on here today.
 > a: {It’s early yet.|You’re very kind. There’s a goat on here somewhere, keep looking.}
 > x: {Agreed, and I’ve looked.|There was a good one about a goat, but yes.}
+>> cx: {I haven’t seen everything yet. I’m working on it.|There’s always the goat.}
 Laughed, cried, sent it to everyone.
 > a: {Are you all right now?|Tell everyone hello.}
 >> c: We’re all fine. There was soup.
 > x: {In that order?|I skipped the crying.}
+>> c: {There was a bit of overlap.|It came and went.}
 I don’t know you but I’m on your side.
 > a: {I don’t know you either and I needed that.|I could do with somebody on my side.}
 >> c: {Any time. I’ve got a flag.|I’ll bring chairs.}
 > x: {Which side is it?|Same. I’ve brought a flag.}
+>> c: {The one with the snacks.|I don’t know yet. I just got here.}
 {Following you now.|Instant follow.}
 > a: {It’s mostly nonsense, I should warn you.|Welcome. Lower your expectations.}
 >> c: {Perfect.|That’s what I’m here for.}
@@ -1682,6 +2085,169 @@ I’ll be thinking about this in a queue somewhere.
 Good. More like this.
 > a: {I can’t promise anything.|I’ll see what happens to me tomorrow.}
 >> c: {We’ll be here.|No pressure.}
+Hello from [city].
+> a: {Hello over there! What’s it like out?|I’ve never been. Should I?}
+>> c: {Wet. Come anyway.|Windy. Bring a hat.}
+> x: {Hello from two streets away from you, probably.|Hello from the other end of the map.}
+>> cx: {I’m waving. Can you see me?|Wave.}
+>>> x: {I waved at somebody. They looked pleased.|I can see a man with a ladder.}
+This has got as far as [city].
+> a: {That’s further than I’ve got this year.|I’ve never got that far myself.}
+>> c: {Come. There’s a good bench.|It’s worth it for the pastries.}
+> x: {It came past here first.|We passed it on. You’re welcome.}
+>> cx: {Who’s got it next?|Mind the corners with it.}
+>>> x: {My cousin. She’s standing by.|It’s on its way to the coast.}
+Everybody at the vet’s is reading this.
+> a: {Are the animals laughing?|Have you shown the animals?}
+>> c: {One parrot is.|There’s a tortoise. Hard to say.}
+> x: {Including the vet?|Who are you in with?}
+>> c: {A rabbit. And the vet’s read it too.|A rabbit with a grudge. The vet’s sitting with us.}
+>>> x: {Give the rabbit my best.|I hope the rabbit pulls through.}
+I read this to my grandad. He wants to know what a post is.
+> a: {Tell him it’s a letter to nobody in particular.|I’m not sure either.}
+>> c: {He says that’s what the fence is for.|He’s written one. It’s about the bins.}
+> x: {Mine thinks it’s in the newspaper.|Mine asked how you all fit in there.}
+>> cx: {Don’t correct him.|It’s a fair question, if you think about it.}
+I laughed, and then a baby I don’t know laughed.
+> a: {That baby has taste.|Say hello to the baby.}
+> x: {Best kind of friend.|Now you’re responsible for that baby.}
+>> c: {We’ve said goodbye. It was hard.|It’s fallen asleep on its dad.}
+{I’ve taken a screenshot.|Screenshot taken.} This is evidence.
+> a: {Of what?|Am I in trouble?}
+>> c: {I haven’t decided.|You’ll be hearing from us.}
+> x: {I’ve got one as well, if yours gets lost.|Keep it somewhere dry.}
+>> cx: {It’s in the drawer with the batteries.|We should each hold a copy.}
+My phone died halfway through this. I walked home faster.
+> a: {Was the second half worth it?|I’m sorry, and flattered.}
+>> c: {I took the stairs two at a time for it.|I’d do it again.}
+> x: {Did you run?|I’d have knocked on a door.}
+>> c: {I thought about it.|I jogged a bit. In boots.}
+Scrolled a long way for this.
+> a: {You must be tired. Sit down.|How was the journey?}
+> x: {See anything good on the way?|What else is down there?}
+>> cx: {Mostly sofas for sale.|An advert for a ladder, and then this.}
+>>> x: {How much was the ladder?|I’ve seen that one. I nearly bought it.}
+Can’t explain why, but I stood up.
+> a: {Thank you. Please sit.|You can sit down now.}
+> x: {Same. I’m still standing.|The whole room’s standing.}
+>> x: {Who’s going to sit down first?|My knees want to know how long.}
+>>> x: {On three.|Not me.}
+Who do I thank for this being on my screen?
+> a: {Me, I think. You’re welcome.|I’d like to know as well.}
+> x: {My cousin. She sends everything to everyone.|Nobody. It just happens to people.}
+>> cx: {Like weather.|Well, it’s happened.}
+I was having a perfectly normal day.
+> a: {So was I.|Normal’s overrated.}
+> x: {Weren’t we all.|When was that?}
+>> cx: {About four minutes ago.|It had a sandwich in it and everything.}
+>>> x: {Mine had soup.|We’ll never get it back.}
+Wrong button. I meant to like it and now I’m commenting. Hello.
+> a: {Hello! Stay as long as you want.|Best mistake anybody’s made here today.}
+>> c: {I don’t know how to leave.|I’ve liked it twice now and it’s gone off.}
+> x: {That’s how I got here.|I came in by mistake as well.}
+>> cx: {It’s nice, though.|Do we just stay?}
+>>> x: {I’ve taken my shoes off.|There’s tea somewhere.}
+My neighbour’s reading the comments out and I’m doing the voices.
+> a: {What’s my voice like?|Do me.}
+>> c: {Very low. We’re sorry.|You sound like a kind bus driver.}
+> x: {Do me next.|What do I sound like?}
+>> c: {A bit squeaky. My neighbour’s idea.|You’re very posh. We didn’t discuss it.}
+Sent this to my old teacher. She’s corrected it.
+> a: {What did I get?|How bad was it?}
+>> c: {A good mark and a long note.|Seven. She says you rushed.}
+> x: {In red?|Did she use the red pen?}
+>> c: {Green. She’s mellowed.|Red. Underlined twice.}
+The woman next to me is reading this over my shoulder. I’ve made the writing bigger for her.
+> a: {Hello to her too.|That’s very kind of you.}
+>> c: {She nodded.|She says scroll down.}
+> x: {It was me. Thank you.|Ask her what she thinks.}
+Is this the one with the goat?
+> a: {No, but I wish it was.|There’s no goat. I’m sorry.}
+>> c: {I’ll keep looking. This was nice, though.|Never mind. I’ll stay.}
+> x: {That’s further down.|The goat’s somewhere else. This one’s good too.}
+>> cx: {Has anybody actually seen the goat?|I was promised a goat.}
+>>> x: {Once. From behind.|People keep saying there’s a goat.}
+I’ve no idea what’s going on, but I’m having a nice time.
+> a: {Me too, and I wrote it.|That’s about where I am.}
+> x: {That’s the way to do it.|Nobody tell them.}
+>> cx: {Is there food?|I’m going to have a look round.}
+>>> x: {Somebody mentioned a cake.|Mind the step.}
+Reading this with one eye open. The other one’s asleep.
+> a: {Let the other one catch up.|Sleep well, both of you.}
+I was watching a man fix a clock, and now I’m here.
+> a: {Go back. You’ll never know how it ends.|How was the clock?}
+>> c: {It’s still going in the other window.|He dropped a spring. I couldn’t watch.}
+> x: {Is it the long one?|I’ve seen that. Don’t tell anyone the ending.}
+>> cx: {It’s three hours.|Does it tick at the end?}
+>>> x: {I’ve said too much.|Watch it. That’s all I’ll say.}
+This needs to be read out at something.
+> a: {A wedding? A trial?|At what?}
+>> c: {I’ve got a cousin’s birthday coming up.|I’ll find something.}
+> x: {I’ll do it. I’ve got a loud voice.|I’ve got a meeting on Thursday.}
+>> cx: {Take questions afterwards.|Stand on a chair.}
+I’ve closed eleven tabs for this.
+> a: {What’s still open?|Which ones survived?}
+>> c: {You, and a recipe for flatbread.|Only you and the weather.}
+> x: {Eleven! Brave.|I’ve got sixty. I daren’t look.}
+>> cx: {One of them was singing.|I couldn’t tell you what any of them were.}
+My uncle just rang to ask if I’d seen this. He never rings.
+> a: {Is he all right?|Tell him hello.}
+>> c: {He’s fine. We talked about gutters.|He read it to me. All of it.}
+> x: {Mine sent a letter.|Did he say goodbye, or just hang up?}
+Is it too late to say something clever?
+> a: {Never. Go on.|We’ll wait.}
+>> c: {No, it’s gone.|I had it a minute ago.}
+> x: {All the clever ones are taken.|Nobody else has managed it.}
+>> cx: {Then I’ll just wave.|I’ll have an ordinary one, then.}
+I’d like to order four of these.
+> a: {We’re closed on Sundays.|Cash only.}
+>> c: {I’ll come back with the right money.|I’ll bring a bag.}
+> x: {Get in the queue.|I took the last one. Sorry.}
+Next door’s dog heard me laugh at this.
+> a: {What did it say?|Apologise to it for me.}
+>> c: {We’ve spoken through the fence.|One bark. It’s thinking about it.}
+No notes.
+> a: {Not even one?|None? I had a few.}
+>> c: {None. Walk away from it.|Leave it exactly where it is.}
+This got me through a very long queue.
+> a: {Did you get to the front?|What was the queue for?}
+>> c: {I’ve forgotten what it was for.|I let two people past so I could finish.}
+> x: {I was behind you. It got me through as well.|You should have read it out.}
+>> cx: {The whole queue would have come.|Were you the one with the lamp?}
+I keep bringing people back here to look at it.
+> x: {I’m one of the people.|It’s getting crowded.}
+>> cx: {There’s room by the window.|Wipe your feet.}
+>>> x: {Somebody’s in my spot.|I’ve brought my gran. Budge up.}
+If you’re reading this in the bath: careful.
+> x: {Too late.|I’m in the bath. How did you know?}
+>> cx: {Is the phone all right?|Keep your elbows up.}
+>>> x: {It’s in the rice.|We’re both drying off.}
+You’ve made a very tired person laugh.
+> a: {Good. Now go and lie down.|Go and lie down, very tired person.}
+>> c: {I was lying down already.|I’m halfway there.}
+I’ve written and deleted four comments. This is the one.
+> a: {I’d like to see the other three.|It’s a good one.}
+>> c: {One was just my name.|Nobody will ever see the others.}
+> x: {I’m on my sixth.|I’d have gone with the first.}
+>> cx: {The first one had a mistake in it.|Just press it. Don’t look.}
+Nobody in this lift is talking, but we’ve all got this open.
+> x: {I can see you.|Which floor?}
+>> cx: {Nobody’s pressed anything.|We went past mine a while ago.}
+>>> x: {I’ll press one.|Let’s just stay.}
+The man in the shop asked what I was smiling at. Now there are four of us.
+> a: {Buy something, at least.|Is he still serving?}
+>> c: {I bought a lemon.|There’s a queue out of the door. Nobody minds.}
+My spoon stopped halfway.
+> a: {Finish the spoon.|What was on it?}
+>> c: {Yoghurt. It’s on my sleeve now.|Cornflakes. They’ve gone soft.}
+Going to pretend I thought of this.
+> a: {I won’t say anything.|We can share it.}
+> x: {We all just saw you say that.|So am I. Who goes first?}
+>> cx: {You take the mornings.|Pretend you didn’t.}
+I went right to the bottom and came back. It’s good all the way.
+> x: {Anything worth bringing back?|Did you bring us anything?}
+>> c: {A recipe and a small argument.|Two jokes and somebody’s lost glove.}
+>>> x: {I’d better go down and see for myself.|Leave it by the door.}
 `),
 
   /* Strangers, under a sad post that everybody has seen. */
@@ -1693,13 +2259,16 @@ I lit a candle for you here.
 > a: {That’s so kind. Thank you.|Thank you. I like thinking of it being lit.}
 >> c: {It’s still going.|Look after yourself.}
 > x: {There’s one in our window too.|What a kind thing.}
+>> c: {It’s a small one. It’s doing its best.|It seemed like the least I could do.}
 I read this and rang my cousin.
 > a: {I’m so glad you did.|That’s the best thing anyone’s told me today.}
 >> c: {She sends her love.|We talked for an hour.}
 > x: {I might do the same.|Good. Ring everybody.}
+>> c: {I’ve got a list now.|It was the best part of my day.}
 I had to put the phone down for a minute.
 > a: {So did I, after I wrote it.|Me too. A few times today.}
 > x: {Me too.|Take two.}
+>> c: {I went and stood by the window.|I’m back. I’m glad you’re all here.}
 I hope someone brings you dinner.
 > a: {They have. There’s so much soup.|Somebody left a pie on the step. I still don’t know who.}
 >> c: {Good. Eat something warm.|I’m so glad.}
@@ -1762,5 +2331,24 @@ You wrote that beautifully. I’m sorry you had to.
 > a: {I wrote it four times. Thank you.|It’s easier to write than to say.}
 No need to answer any of us.
 > a: {I know. I wanted to.|I’m reading every one, though.}
+There’s somebody in [city] thinking of you.
+> a: {Hello over there, and thank you.|Thank you. I’ll remember that.}
+> x: {And here.|There’s a lot of us, I think.}
+I read every word of this.
+> a: {Thank you for taking the time.|That’s kind. There were a lot of words.}
+I hope there’s somebody with you.
+> a: {There is. Thank you for asking.|My neighbour’s here. She makes the tea too strong.}
+>> c: {Good.|I’m glad.}
+> x: {I was going to ask the same.|I hope so too.}
+You don’t have to be brave on here.
+> a: {I’m not, much. Thank you.|I needed somebody to say that.}
+> x: {That goes for all of us.|Nobody’s keeping score.}
+>> x: {I wish somebody had told me that earlier.|I’m writing that down.}
+I went and stood outside for a minute after this.
+> x: {So did I. It helped a bit.|Me too.}
+>> cx: {The air’s good for something.|It was quiet out there as well.}
+My gran always kept a chair free for days like this.
+> a: {I think I’d have liked her.|Tell me about her, if you want.}
+>> c: {She’d have passed you the biscuit tin and said nothing.|You’d have got on. She didn’t say much.}
 `),
 }

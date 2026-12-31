@@ -67,7 +67,8 @@ One line per template: hobbies and jobs in `content/moments.ts`, the rest in
 - Comments are in `content/replies.ts`, with the replies to each below it, marked
   with `>`. A reply must suit every version of the line it answers. The top of the
   file explains who can speak; `content/talk.ts` lists the conditions. The commenter may be
-  a stranger to the author: write `<known>` when only a friend would say it.
+  a stranger to the author: write `<known>` when only a friend would say it. Give a comment
+  that strangers can use an `x` line to answer it, or it can't start a thread.
 - After adding lines, read a few hundred real posts, not only the templates, and
   run `npm run repetition`.
 

@@ -111,8 +111,15 @@ of them, so nothing is built in advance: of every 81 comments, 55 are on the pos
 and 26 are answers, in fixed places, and answer _j_ belongs to number 2*j* or 2*j* + 1
 of the level above. Which comment is where, who answers it, and how many threads
 there are can each be worked out directly. The author answers up to ten of the first
-forty threads, and those strangers may answer back. That is few enough to build, so
-these replies are counted one by one, on top of the crowd.
+forty threads, and those strangers may answer back. In the first twenty threads a
+stranger who was answered may also return on their next visit, and the two carry on.
+That is few enough to build, so these replies are counted one by one, on top of the
+crowd.
+
+Half of those threads get an answer sooner or later, a quarter get two and an eighth
+get three. Each post deals the whole library out in those shares, so a comment that
+could lead to three answers has none under another post, and no line waits for the rare
+long thread.
 
 The page receives a post's _moments_ rather than its counts, and works out the
 numbers for the current time itself. Counters move without asking the engine.

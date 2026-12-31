@@ -1,9 +1,9 @@
-import { LAUNCH_DAY } from '../config'
-import type { PostRef } from '../activity'
+import { DAY_MS, LAUNCH_DAY } from '../config'
+import { postSeed, type PostRef } from '../activity'
 import { INTERESTS } from '../data/interests'
 import { getMember, kinOf, type KinKind, type Member } from '../family'
 import type { Tie } from '../graph'
-import { hash2, namespace, permute, type Rng } from '../hash'
+import { hash2, hash3, namespace, permute, type Rng, unit2 } from '../hash'
 import { cityOn, getLife, hobbiesOn, low, relationOn } from '../life'
 import { COUNTRIES, homeZone } from '../partition'
 import { personalityOf } from '../personality'
@@ -206,6 +206,10 @@ export function callName(speaker: number, other: number, family: boolean): strin
     (words === PARENT ? ['dad', 'mum'] : ['grandad', 'gran']))[m.gender]
 }
 
+/** Where somebody lives, by name. */
+const cityOf = (slot: number, time: number): string =>
+  cityOn(getLife(slot), Math.floor(time / DAY_MS)).name
+
 /** Someone in the author's life, or the author, about to say something at a moment. */
 class Speaker implements Resolver {
   private facts: Resolver | null = null
@@ -269,6 +273,7 @@ class Speaker implements Resolver {
     const relative = (p: Person) =>
       p.tie === 'family' && (this.who === author || this.link.tie === 'family')
     if (name === 's') return this.post.content.subject
+    if (name === 'city') return cityOf(this.who, this.time)
     if (name === 'a') return callName(this.who, author, this.link.tie === 'family')
     if (name === 'c') return callName(this.who, commenter.slot, relative(commenter))
     if (name === 'x' && other) return callName(this.who, other.slot, relative(other))
@@ -378,6 +383,7 @@ export function nextSay(
 /* --------------------------------------------------------------- strangers */
 
 const NS_ROUND = namespace('crowd-round')
+const NS_DEAL = namespace('crowd-deal')
 
 /** Every condition is about the post, so anyone at all could say it, or anyone of that age. */
 const impersonal = (s: Say, content: PostContent): boolean =>
@@ -387,33 +393,54 @@ const impersonal = (s: Say, content: PostContent): boolean =>
 const isAbout = (c: string): boolean =>
   ABOUT.includes(c) || c.startsWith('news-') || c.startsWith('ev-')
 
-/** What another stranger may answer. */
-const strangersTo = (s: Say, content: PostContent): Say[] =>
-  s.replies.filter((x) => (x.who === 'x' || x.who === 'cx') && impersonal(x, content))
+/** What another stranger may answer, or whoever made the comment when they come back. */
+const strangersTo = (s: Say, content: PostContent, role: 'c' | 'x' = 'x'): Say[] =>
+  s.replies.filter((x) => (x.who === role || x.who === 'cx') && impersonal(x, content))
+/** How many answers in a row a line can always get, whoever comes: those with an age limit don't count. */
 const chain = (s: Say, content: PostContent): number =>
-  strangersTo(s, content).reduce((d, x) => Math.max(d, 1 + chain(x, content)), 0)
+  strangersTo(s, content)
+    .filter((x) => !x.need.some((c) => AGE.test(c)))
+    .reduce((d, x) => Math.max(d, 1 + chain(x, content)), 0)
 
+/** Of every 81 comments by strangers, how many are on the post, answer those, answer the answers… */
+export const LEVELS = [55, 18, 6, 2]
+export const CYCLE = 81
 /** The most answers in a row that strangers give each other. */
-export const MAX_CHAIN = 3
+export const MAX_CHAIN = LEVELS.length - 1
+/** How fast threads of each length use lines up: every second one gets an answer, sooner or later, and so on. */
+const THREADS = [8, 4, 2, 1]
 /** What strangers can comment on a post: about its topic, and about any post everybody has seen. */
 export interface CrowdLines {
   topic: Say[]
   general: Say[]
 }
 const crowds = new WeakMap<PostContent, CrowdLines[]>()
-/** The comments that can get 0, 1, 2 and 3 answers in a row. */
-export function crowdSayings({ content, day }: Post): CrowdLines[] {
+/**
+ * The comments that get 0, 1, 2 and 3 answers in a row under this post. One that
+ * could get three may get none under another post, so every line has its turn.
+ */
+export function crowdSayings({ ref, content, day }: Post): CrowdLines[] {
   let lists = crowds.get(content)
   if (!lists) {
     const bank = bankFor(content)
-    const by = (b: string) => {
-      const out: Say[][] = Array.from({ length: MAX_CHAIN + 1 }, () => [])
-      for (const s of sayings(edition(COMMENTS[b], day)))
-        if (impersonal(s, content)) out[Math.min(MAX_CHAIN, chain(s, content))].push(s)
+    const seed = postSeed(ref)
+    const deal = (b: string, part: number, least: number): Say[][] => {
+      const all = sayings(edition(COMMENTS[b], day)).filter((s) => impersonal(s, content))
+      const key = hash3(NS_DEAL, seed, part, 0)
+      const left = new Set(all.map((_, i) => all[permute(key, all.length, i)]))
+      const out: Say[][] = []
+      for (let k = MAX_CHAIN; k > 0; k--) {
+        const share = all.length * (THREADS[k] / THREADS.reduce((x, y) => x + y))
+        out[k] = [...left]
+          .filter((s) => chain(s, content) >= k)
+          .slice(0, Math.max(least, Math.floor(share + unit2(NS_DEAL, key, k))))
+        out[k].forEach((s) => left.delete(s))
+      }
+      out[0] = [...left]
       return out
     }
-    const topic = by(bank)
-    const general = by(bank === 'sad' ? 'crowdsad' : 'crowd')
+    const topic = deal(bank, 0, 0)
+    const general = deal(bank === 'sad' ? 'crowdsad' : 'crowd', 1, 1)
     lists = topic.map((t, k) => ({ topic: t, general: general[k] }))
     crowds.set(content, lists)
   }
@@ -432,14 +459,20 @@ export function crowdSay({ topic, general }: CrowdLines, key: number, turn: numb
   const from = at < 2 * both ? [topic, general][at % 2] : topic.length > both ? topic : general
   return from[permute(round, from.length, at < 2 * both ? Math.floor(at / 2) : at - both)]
 }
-/** One of the answers to a stranger that can itself still get `more` answers. */
-export const crowdAnswer = (
+/** One of the answers to a stranger that can itself still get `more` answers, if there is one. */
+export function crowdAnswer(
   said: Say,
   content: PostContent,
   more: number,
   r: Rng,
   suits: (s: Say) => boolean,
-): Say => r.pick(strangersTo(said, content).filter((x) => chain(x, content) >= more && suits(x)))
+  role: 'c' | 'x',
+): Say | null {
+  const lines = strangersTo(said, content, role).filter(
+    (x) => chain(x, content) >= more && suits(x),
+  )
+  return lines.length ? r.pick(lines) : null
+}
 /** Whether a stranger is old enough for a line. Most lines suit everybody, and cost nothing. */
 export const oldEnough = (s: Say, slot: number, time: number): boolean =>
   s.need.every((c) => !AGE.test(c) || factsOf(slot, time).has(c))
@@ -458,7 +491,11 @@ export function words(
   const { content } = post
   const ctx: Resolver = cast
     ? new Speaker(post, who, cast, time)
-    : { has: () => false, slot: (name) => (name === 's' ? content.subject : name) }
+    : {
+        has: () => false,
+        slot: (name) =>
+          name === 's' ? content.subject : name === 'city' ? cityOf(who, time) : name,
+      }
   let text = expand(say.nodes, r, ctx).replace(/\s+/g, ' ').trim()
   text = text.charAt(0).toUpperCase() + text.slice(1)
   const m = getMember(who)

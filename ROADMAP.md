@@ -47,9 +47,9 @@ with these differences:
 
 - **Oxlint instead of ESLint.** It was already here, reads TypeScript and is much faster.
 - **A larger script budget.** The template allows 200 KiB of scripts. Here the world is
-  code, so the page has 400 KiB and the engine 512 KiB, unpacked, within the template's
-  1 MiB in all. The engine had 480 KiB until conversations were added. Comments
-  now load after the first posts, with 128 KiB of their own. That leaves about 50 KiB for
-  more posts and 28 KiB for more comments.
+  code, so the page has 400 KiB and the engine 496 KiB, unpacked, within the template's
+  1 MiB in all. Comments load after the first posts, with 144 KiB of their own: 16 KiB
+  moved to them from the engine when they grew. That leaves about 35 KiB for more posts
+  and 9 KiB for more comments.
 - **`no-descending-specificity` is off in Stylelint.** The stylesheet is ordered by
   component, and the rule would reorder it by selector.

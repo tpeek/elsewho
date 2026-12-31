@@ -32,7 +32,7 @@ out the worker, which Chromium does not report here.
 | Page          | 126 kB     |
 | Styles        | 7 kB       |
 | Engine worker | 198 kB     |
-| Comments      | 38 kB      |
+| Comments      | 50 kB      |
 | Font (Latin)  | 46 kB      |
 
 The comments load after the first posts. The benchmark worker and the engine's fallback
@@ -61,6 +61,10 @@ people returning to a thread 3 kB to the comments. The time to the first post wa
 measured again. Opening a profile, a post or a page of the feed takes as long as before.
 Counting the comments of a viral post went from 2.1 ms to 2.3 ms, because the author's
 answers are built for it.
+More comments for viral posts then added 12 kB to the comments and nothing to the engine.
+Counting took 0.5 to 0.7 ms more CPU than before (medians of 220 posts, alternating in one
+process, on a busy machine), because strangers who come back are counted one by one.
+Opening the first five threads took no longer.
 
 When a list grows, everybody's lines are shuffled again once. With a tenth more lines,
 5.9% of the first posts afterwards were built on a line from the same person's last 20;
@@ -112,6 +116,14 @@ Captions and memes are left out.
 | One person who posts now and then, last 40    | not measured | 3.4%     | 3.2%         | 0.5%      |
 | The same person, within 10 posts              | not measured | 1.2%     | 1.6%         | 0.2%      |
 
+Strangers' comments under viral posts, reading the first ten threads of each. The share
+that somebody has met under an earlier one, 60 readers, 31 December 2026 (UTC):
+
+|          | 2nd post | 5th post | 8th post | Before: 2nd | 5th   | 8th   |
+| -------- | -------- | -------- | -------- | ----------- | ----- | ----- |
+| Comments | 4.0%     | 11.2%    | 20.7%    | 8.7%        | 31.7% | 39.8% |
+| Answers  | 1.3%     | 6.4%     | 10.3%    | 4.3%        | 15.0% | 23.5% |
+
 Choosing among more lines costs about 0.1 ms of CPU per post (0.55 before, 0.68
 after, medians of three alternating runs on a quieter machine than the table above).
 Someone who posts rarely costs about 2 ms more the first time they are seen, because
@@ -140,8 +152,8 @@ Differences of around 10% are noise here. The download grew by about 0.5 kB.
 
 | Per post  | Target | Measured    |
 | --------- | ------ | ----------- |
-| Reactions | 2.5    | 2.57 ± 0.07 |
-| Comments  | 0.25   | 0.24        |
+| Reactions | 2.5    | 2.56 ± 0.07 |
+| Comments  | 0.25   | 0.25        |
 
 Posts average 40,000 a second over 2026, by exact count (a test checks it). The
 rate at any moment follows the clock: 54,600 a second at 15:00 UTC on 28
