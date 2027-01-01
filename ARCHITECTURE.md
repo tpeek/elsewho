@@ -51,6 +51,14 @@ groups by permutation, and a symmetric test `edge(u, v)` decides each pair. A
 friend list is the union of the layers. Mutual friends are the intersection of
 two lists, and are exact.
 
+A friendship can end, and that too is worked out for the pair: each way of meeting has
+its own chance per year of drifting apart, and two people's tempers decide how soon they
+might fall out. A couple who split may stay friends or not, and so may the in-laws.
+Relatives by blood never fall out, because their posts go on mentioning each other.
+After the end there are no reactions, comments or conversations between the two, even
+on older posts, and nothing tells of it beforehand. Friendships begin and end at an
+instant, not on a local day, because friends can live in different time zones.
+
 Sociability is a _rank_ within a time zone instead of a free random number. That
 gives a long-tailed spread of friend counts and makes "the most connected people
 in Brazil" a lookup.

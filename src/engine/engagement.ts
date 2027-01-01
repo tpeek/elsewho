@@ -13,9 +13,9 @@ import {
   type Seat,
 } from './activity'
 import { Lru } from './cache'
-import { LAUNCH_DAY } from './config'
+import { DAY_MS, LAUNCH_DAY } from './config'
 import { contentOf, type Mood } from './content/compose'
-import { friendsOn, type Tie } from './graph'
+import { friendsOn, type Friendship, type Tie } from './graph'
 import { hash2, hash3, namespace, permute, unit1, unit2, unit3, unpermute } from './hash'
 import {
   countsOf,
@@ -52,7 +52,7 @@ const NS_CROWD = namespace('crowd')
 const HOUR = 3_600_000
 
 /** Calibrated by scripts/calibrate.ts so the mean post earns 2.5 reactions and 0.25 comments. */
-export const RATES = { react: 0.0307, comment: 0.00156, share: 0.0009 }
+export const RATES = { react: 0.0326, comment: 0.0017, share: 0.00097 }
 
 /** People who post constantly get less attention per post. */
 const FATIGUE = [0, 3.4, 2.3, 1.45, 0.85, 0.42, 0.24]
@@ -185,24 +185,36 @@ function respond(slot: number, after: number, u: number, v: number): number {
 }
 const PROMPT = 0.75
 
+/** The friends who might respond to a post: not an ex, when it is about the split. */
+export function respondersOf(ref: PostRef): Friendship[] {
+  const { milestone } = contentOf(ref)
+  const friends = friendsOn(ref.slot, ref.time / DAY_MS)
+  return milestone?.kind === 'separated'
+    ? friends.filter((f) => !milestone.who.includes(f.slot))
+    : friends
+}
+
 function build(ref: PostRef): Engagement {
   const content = contentOf(ref)
   const seed = postSeed(ref)
   const seat = seatOf(ref.slot)
-  const day = LAUNCH_DAY + ref.day
   const fatigue = FATIGUE[streamTier(seat.stream)]
   const appeal = (0.35 + 1.9 * pow(content.quality, 1.5)) * fatigue
   const talk = TALKATIVE[content.category] ?? 1
   const reactions: Engagement['reactions'] = []
   const commenters: Commenter[] = []
   const shares: Act[] = []
-  for (const f of friendsOn(ref.slot, day)) {
+  for (const f of respondersOf(ref)) {
+    // Someone who means to answer, and falls out with the author first, does not.
+    const add = <T extends Act>(list: T[], act: T) => {
+      if (act.time < f.until * DAY_MS) list.push(act)
+    }
     const habit = 0.25 + 1.5 * unit1(NS_HABIT, f.slot)
     const near = f.closeness >= 1 ? 9 : f.closeness > 0.55 ? 3.2 : 0.35 + 1.3 * f.closeness
     const p = appeal * habit * near
     const h = hash2(NS_REACT, seed, f.slot)
     if (h / 4294967296 < RATES.react * p) {
-      reactions.push({
+      add(reactions, {
         slot: f.slot,
         time: respond(
           f.slot,
@@ -220,13 +232,13 @@ function build(ref: PostRef): Engagement {
         unit3(NS_COMMENT, seed, f.slot, 1),
         unit3(NS_COMMENT, seed, f.slot, 3),
       )
-      commenters.push({ slot: f.slot, time, tie: f.tie })
+      add(commenters, { slot: f.slot, time, tie: f.tie })
     }
     if (
       unit2(NS_SHARE, seed, f.slot) <
       RATES.share * p * (content.category === 'article' || content.category === 'meme' ? 4 : 1)
     ) {
-      shares.push({
+      add(shares, {
         slot: f.slot,
         time: respond(
           f.slot,

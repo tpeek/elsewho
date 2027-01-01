@@ -77,6 +77,17 @@ export const monthText = (day: number): string =>
     year: 'numeric',
     timeZone: 'UTC',
   })
+/** Two dates as “from March 2019 to June 2023”, or “in June 2023”. */
+export const spanText = (from: number, to: number): string => {
+  const [a, b] = [monthText(from), monthText(to)]
+  return a === b ? `in ${a}` : `from ${a} to ${b}`
+}
+/** How two friends stopped being friends, after “They”. */
+export const ENDED = {
+  apart: 'drifted apart',
+  row: 'fell out',
+  split: 'lost touch after the split',
+}
 /** Clock time where someone lives. */
 export const localTime = (time: number, offset: number): string =>
   new Date(time + offset * 3_600_000).toLocaleTimeString(EN, {

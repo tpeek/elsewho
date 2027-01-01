@@ -87,6 +87,27 @@ test('friendship reads the same from both sides', async ({ page }) => {
   expect(await since(a, b)).toEqual(await since(b, a))
 })
 
+test('a friendship that ended reads the same from both sides', async ({ page }) => {
+  await page.goto('/#/person/7654321/friends?at=2026-12-28T12:00:00Z')
+  const button = page.getByRole('button', { name: /No longer friends/ })
+  const count = number(await button.textContent())
+  await button.click()
+  const rows = page.locator('.people-grid .person-row')
+  await expect(rows).toHaveCount(Math.min(count, 30))
+  await expect(rows.first()).toContainText(/Friends .* They (drifted apart|fell out|lost touch)/)
+  const href = await page.locator('.quiet-link').first().getAttribute('href')
+  const [, a, b] = /between\/(\d+)\/(\d+)/.exec(href!)!
+  const told = async (x: string, y: string) => {
+    await page.goto(`/#/between/${x}/${y}`)
+    const line = page.locator('.between > p')
+    await expect(line).toContainText('They')
+    return /(from \w+ \d+ to|in) (\w+ \d+).*They ([^.]+)\./
+      .exec((await line.textContent())!)!
+      .slice(1)
+  }
+  expect(await told(a, b)).toEqual(await told(b, a))
+})
+
 test('a post is the same on the timeline and at its own address', async ({ page }) => {
   await page.goto('/#/person/7654321?at=2025-03-03T12:00:00Z')
   const card = page.locator('article.post').nth(1)

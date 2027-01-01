@@ -1,4 +1,4 @@
-import { cardOf, kinWord, publicText, refOf } from './api'
+import { cardOf, kinWordAt, publicText, refOf } from './api'
 import { commentsAt, commentTimes, type CommentView, type ReplyView } from './conversations'
 import type { CommentItem, ReplyItem } from './views'
 
@@ -26,7 +26,7 @@ export const later = {
       author: cardOf(x.slot, time),
       time: x.time,
       text: publicText(x.text),
-      tie: x.tie === 'family' ? kinWord(ref.slot, x.slot) : null,
+      tie: x.tie === 'family' ? kinWordAt(ref.slot, x.slot, x.time) : null,
       byAuthor: x.tie === null,
     })
     return {

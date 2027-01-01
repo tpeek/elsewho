@@ -109,6 +109,9 @@ export interface PersonView {
 export interface FriendItem {
   card: PersonCard
   since: number
+  /** When it ended, and whether they drifted apart, fell out, or a couple split up. */
+  until: number | null
+  end: 'apart' | 'row' | 'split' | null
   tie: string
   label: string
 }

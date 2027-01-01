@@ -43,6 +43,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await scan(page, 'more')
       }
     })
+    /* Regression: white on pale grey while the mouse was still on the button. */
+    test('former friends', async ({ page }) => {
+      await open(page, 'person/7654321/friends')
+      await page.getByRole('button', { name: /No longer friends/ }).click()
+      await expect(page.getByText(/They (drifted apart|fell out)/).first()).toBeVisible()
+      await scan(page, 'pressed, with the mouse on it')
+    })
     test('another moment', async ({ page }) => {
       await open(page, 'person/7654321?at=2015-06-01T12:00:00Z')
       await scan(page, 'in the past')

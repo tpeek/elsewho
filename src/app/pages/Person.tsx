@@ -3,7 +3,18 @@ import type { PersonView, PostView } from '../../engine/views'
 import { call } from '../client'
 import { clock, now, useClock, useNow } from '../clock'
 import { useQuery } from '../data'
-import { ago, compact, dayText, full, localTime, monthText, plural } from '../format'
+import {
+  ago,
+  capital,
+  compact,
+  dayText,
+  ENDED,
+  full,
+  localTime,
+  monthText,
+  plural,
+  spanText,
+} from '../format'
 import { go, personHref, postHref, useRoute } from '../router'
 import { saved, useSaved } from '../saved'
 import { Icon } from '../ui/icons'
@@ -159,6 +170,7 @@ function Since({ id, from, t }: { id: number; from: number; t: number }) {
   const bits = [
     data.posts && plural(data.posts, 'new post'),
     data.friends > 0 && plural(data.friends, 'new friend'),
+    data.lost > 0 && `${plural(data.lost, 'friend')} fewer`,
     ...data.events,
   ].filter(Boolean) as string[]
   return (
@@ -273,13 +285,15 @@ function MutualCard({ p, t }: { p: PersonView; t: number }) {
     t,
   ])
   const card = who.data?.[0]
-  if (!data || !card || (!data.friends && !data.people.length)) return null
+  if (!data || !card || (!data.tie && !data.people.length)) return null
   return (
     <Card title={`In common with ${card.first}`}>
-      {data.friends && (
+      {data.tie && (
         <Note>
-          {p.card.first} and <a href={personHref(card.id)}>{card.name}</a> have been friends since{' '}
-          {monthText(data.since)}.
+          {p.card.first} and <a href={personHref(card.id)}>{card.name}</a>{' '}
+          {data.end
+            ? `were friends until ${monthText(data.until!)}. They ${ENDED[data.end]}.`
+            : `have been friends since ${monthText(data.since)}.`}
         </Note>
       )}
       {data.people.slice(0, 5).map((x) => (
@@ -413,13 +427,13 @@ function About({ p }: { p: PersonView }) {
           {p.family.length ? (
             p.family.map((f, i) =>
               f.card ? (
-                <PersonRow key={f.card.id} card={f.card} note={cap(f.label)} />
+                <PersonRow key={f.card.id} card={f.card} note={capital(f.label)} />
               ) : (
                 <div className="person-row offnet" key={i}>
                   <span className="blank" />
                   <span className="person-text">
                     <b>{f.name}</b>
-                    <small>{cap(f.label)}, not on Elsewho</small>
+                    <small>{capital(f.label)}, not on Elsewho</small>
                   </span>
                 </div>
               ),
@@ -506,7 +520,6 @@ function About({ p }: { p: PersonView }) {
     </div>
   )
 }
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 const TIE: Record<string, string> = {
   family: 'Family',
@@ -527,7 +540,11 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
         <Skeleton rows={6} />
       </Card>
     )
-  const total = tie ? (data.ties[tie] ?? 0) : data.total
+  const total = tie === 'past' ? data.past : tie ? (data.ties[tie] ?? 0) : data.total
+  const show = (k: string) => () => {
+    setTie(k)
+    setN(30)
+  }
   return (
     <Card title={`${plural(data.total, 'friend')}`}>
       <p className="chips">
@@ -537,17 +554,15 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
         {Object.entries(TIE)
           .filter(([k]) => data.ties[k])
           .map(([k, l]) => (
-            <button
-              key={k}
-              aria-pressed={tie === k}
-              onClick={() => {
-                setTie(k)
-                setN(30)
-              }}
-            >
+            <button key={k} aria-pressed={tie === k} onClick={show(k)}>
               {l} {data.ties[k]}
             </button>
           ))}
+        {data.past > 0 && (
+          <button aria-pressed={tie === 'past'} onClick={show('past')}>
+            No longer friends {data.past}
+          </button>
+        )}
       </p>
       <div className="people-grid">
         {data.items.map((f) => (
@@ -557,9 +572,11 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
             size={56}
             note={
               <>
-                {cap(f.label)}
+                {capital(f.label)}
                 <br />
-                Friends since {monthText(f.since)}
+                {f.end
+                  ? `Friends ${spanText(f.since, f.until!)}. They ${ENDED[f.end]}.`
+                  : `Friends since ${monthText(f.since)}`}
               </>
             }
             right={
