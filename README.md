@@ -2,6 +2,8 @@
 
 A social network with two billion people in it, none of whom exist.
 
+**Visit it: [tpeek.github.io/elsewho](https://tpeek.github.io/elsewho/)**
+
 Pick any number from 1 to 2,000,000,000 and there is a person there, with a
 face, a family, a job, a few hundred friends and years of posts. Open one of
 their friends and you will find the first person listed as a friend, on the
@@ -73,11 +75,12 @@ Every pull request runs all of this on GitHub (`.github/workflows/checks.yml`).
 
 ## Publish it
 
-The site isn't published yet. Pushing doesn't publish it either: the workflow in
-`.github/workflows/pages.yml` runs only when started by hand. When the time comes,
-choose Settings → Pages → Source → GitHub Actions, then run **Publish** from the
-Actions tab. It tests, builds and puts the site on GitHub Pages. Check first that
-the world is final, because later changes to people or posts break links.
+The site is on GitHub Pages. Merging or pushing doesn't publish it: the workflow in
+`.github/workflows/pages.yml` runs only when started by hand. Run **Publish** from the
+Actions tab, on `main`. It tests, builds and puts the site online. People have links to
+this world, so follow [AGENTS.md](AGENTS.md) when changing what it contains.
+
+For a copy of this repository, first choose Settings → Pages → Source → GitHub Actions.
 
 Shared links show a title and a picture, which need the site's full address. The
 workflow passes it on; for another host, build with `SITE_URL=https://example.org/`.

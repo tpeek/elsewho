@@ -18,14 +18,14 @@ the time machine.
 calendars, calibrated engagement, exact totals, statistics with a benchmark, and
 the same results in different browser engines.
 
+**1.0.0, the first release.** The site is public on GitHub Pages. That fixes the world: new
+lines need a month to begin in, and other changes to people or posts need a new version.
+
 ## Next
 
-1. **Publish the site.** The code is public; the site isn’t yet. The build and workflow
-   are ready. Publishing fixes the world: after that, new lines need a month to begin in, and
-   other changes to people or posts need a new version.
-2. **More writing.** The library has more than doubled, and is still the main limit on
+1. **More writing.** The library has more than doubled, and is still the main limit on
    believability. See the backlog.
-3. **Conversations with a history.** Threads are conversations now, but each one stands
+2. **Conversations with a history.** Threads are conversations now, but each one stands
    alone. Friends could pick up last week's subject, and an argument could last.
 
 ## Later
