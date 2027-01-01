@@ -37,10 +37,12 @@ list. `tests/engine/exact.test.ts` will fail. There are two ways on:
   would alter. This works for posts, comments, replies, headlines, afterthoughts and
   memes. New words for a line can go in a list of their own in `LEX`.
 - **Replace the world**, for anything else: a new list, a hobby, a food, a changed name.
-  Run `npm run golden -- replace`. Once the site is public, also raise
-  `GENERATOR_VERSION` in `config.ts`, so collect such changes and release them together.
+  Raise `GENERATOR_VERSION` in `config.ts`, then run `npm run golden -- replace`. Every
+  link to a person or post will lead to another, so ask the owner first, and collect such
+  changes to release them together.
 
-Until the site is public, no month is needed and the world may be replaced freely.
+The site is public, so there is no third way: a world people have links to isn't replaced
+without a new version.
 
 Comments and their words load after the first posts. The rest of the engine must not
 import `later.ts`, `conversations.ts`, `content/talk.ts` or `content/replies.ts`; a test
