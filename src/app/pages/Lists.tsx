@@ -3,7 +3,18 @@ import type { PostView } from '../../engine/views'
 import { call } from '../client'
 import { now, useClock, useNow } from '../clock'
 import { useFacets, useQuery } from '../data'
-import { ago, compact, ENDED, full, localTime, monthText, plural, spanText, stamp } from '../format'
+import {
+  ago,
+  compact,
+  ENDED,
+  madeUp,
+  full,
+  localTime,
+  monthText,
+  plural,
+  spanText,
+  stamp,
+} from '../format'
 import { go, personHref, useRoute } from '../router'
 import { useSaved } from '../saved'
 import { Bars } from '../ui/charts'
@@ -297,6 +308,7 @@ function SavedRow({
         data.posts > 0 && plural(data.posts, 'new post'),
         data.friends > 0 && plural(data.friends, 'new friend'),
         data.lost > 0 && `${plural(data.lost, 'friend')} fewer`,
+        data.back > 0 && `made up with ${plural(data.back, 'friend')}`,
         ...data.events,
       ]
         .filter(Boolean)
@@ -364,11 +376,12 @@ export function Between() {
         </div>
         <p>
           {data.tie === 'family' && `${y.first} is ${x.first}’s ${data.label}. `}
-          {data.end
+          {data.end && !data.friends
             ? `Friends on Elsewho ${spanText(data.since, data.until!)}${how}. They ${ENDED[data.end]}.`
             : data.friends
               ? `Friends on Elsewho since ${monthText(data.since)}${how}.`
               : 'Not friends with each other.'}{' '}
+          {data.again && `They ${madeUp(data.until!, data.again)}. `}
           {plural(data.people.length, 'mutual friend')}.
         </p>
       </Card>

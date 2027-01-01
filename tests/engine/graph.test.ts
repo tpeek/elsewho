@@ -41,6 +41,7 @@ describe('friendships', () => {
         expect(back!.tie).toBe(f.tie)
         expect(back!.until).toBe(f.until)
         expect(back!.end).toBe(f.end)
+        expect(back!.again).toBe(f.again)
       }
     }
   }, 60_000)
@@ -106,7 +107,7 @@ describe('friendships', () => {
       const still = new Set(friendsOn(s, TODAY).map((f) => f.slot))
       for (const then of friendsOn(s, TODAY - 2000)) {
         const f = now.get(then.slot)!
-        expect(f.until > TODAY).toBe(still.has(f.slot))
+        expect(f.until > TODAY || f.again <= TODAY).toBe(still.has(f.slot))
         if (still.has(f.slot)) continue
         gone++
         expect(f.until).toBeGreaterThan(TODAY - 2000)
@@ -245,13 +246,13 @@ describe('the end of a friendship', () => {
       const { s, f } = over[i]
       const [a, b] = [idOf(s), idOf(f.slot)]
       const view = (x: number, y: number, time: number) => {
-        const { friends, since, until, end } = api.mutual(x, y, time)
-        return { friends, since, until, end }
+        const { friends, since, until, end, again } = api.mutual(x, y, time)
+        return { friends, since, until, end, again }
       }
       const before = (f.until - 0.01) * DAY
       const after = (f.until + 0.01) * DAY
-      const was = { friends: true, since: f.since, until: null, end: null }
-      const is = { friends: false, since: f.since, until: f.until, end: f.end }
+      const was = { friends: true, since: f.since, until: null, end: null, again: null }
+      const is = { friends: false, since: f.since, until: f.until, end: f.end, again: null }
       expect([view(a, b, before), view(b, a, before)]).toEqual([was, was])
       expect([view(a, b, after), view(b, a, after)]).toEqual([is, is])
       const [then, now] = [before, after].map((t) => ({
@@ -281,7 +282,7 @@ describe('the end of a friendship', () => {
           for (const act of [...e.reactions, ...e.commenters, ...e.shares, ...talk]) {
             if (act.slot !== f.slot) continue
             met++
-            expect(act.time).toBeLessThan(f.until * DAY)
+            if (act.time < f.again * DAY) expect(act.time).toBeLessThan(f.until * DAY)
           }
         }
     }
@@ -314,7 +315,7 @@ describe('the end of a friendship', () => {
     for (const { s, f } of all) {
       const { union } = getMember(s)
       const couple = f.end === 'split' && getMember(f.slot).union === union
-      const should = f.until <= day && (f.end === 'row' || couple)
+      const should = f.until <= day && f.again > day && (f.end === 'row' || couple)
       expect(atOdds(s, f.slot, day), `${s} and ${f.slot}`).toBe(should)
       if (!should) continue
       expect(atOdds(f.slot, s, day)).toBe(true)
@@ -331,6 +332,78 @@ describe('the end of a friendship', () => {
     }
     expect(known).toBeGreaterThan(20)
   }, 30_000)
+})
+
+describe('making up', () => {
+  const all = people(400, 41)
+    .filter((s) => getMember(s).joined < TODAY)
+    .flatMap((s) => friendsBy(s, TODAY).map((f) => ({ s, f })))
+  const rows = all.filter(({ f }) => f.end === 'row' && f.until <= TODAY)
+  const back = rows.filter(({ f }) => f.again <= TODAY)
+  const meek = (s: number) => personalityOf(s, seatOf(s), 30).agreeableness
+
+  it('happens to some of those who fell out, weeks to years later, and to nobody else', () => {
+    const old = rows.filter(({ f }) => f.until < TODAY - 5 * 365)
+    const share = old.filter(({ f }) => f.again <= TODAY).length / old.length
+    expect(share).toBeGreaterThan(0.25)
+    expect(share).toBeLessThan(0.5)
+    for (const { f } of all) {
+      if (f.end !== 'row') expect(f.again).toBe(Infinity)
+      else expect(f.again).toBeGreaterThan(f.until + 14)
+    }
+    const waits = back.map(({ f }) => f.again - f.until).sort((a, b) => a - b)
+    expect(waits[0]).toBeLessThan(90)
+    expect(waits.at(-1)).toBeGreaterThan(700)
+  })
+  it('comes easier to the agreeable', () => {
+    const made = (from: number, to: number) => {
+      const pairs = rows.filter(({ s, f }) => {
+        const a = (meek(s) + meek(f.slot)) / 2
+        return a >= from && a < to
+      })
+      return pairs.filter(({ f }) => f.again < Infinity).length / pairs.length
+    }
+    expect(made(0.5, 1)).toBeGreaterThan(made(0, 0.4))
+  })
+  it('is the same on both pages, and nothing tells of it beforehand', () => {
+    expect(back.length).toBeGreaterThan(100)
+    for (let i = 0; i < back.length; i += Math.ceil(back.length / 40)) {
+      const { s, f } = back[i]
+      const [a, b] = [idOf(s), idOf(f.slot)]
+      const [before, after] = [(f.again - 0.01) * DAY, (f.again + 0.01) * DAY]
+      for (const [x, y] of [
+        [a, b],
+        [b, a],
+      ]) {
+        const fact = { since: f.since, until: f.until, end: 'row' }
+        expect(api.mutual(x, y, before)).toMatchObject({ ...fact, friends: false, again: null })
+        expect(api.mutual(x, y, after)).toMatchObject({ ...fact, friends: true, again: f.again })
+        const ids = (time: number, tie: string | null) =>
+          api.friends(x, time, 0, 2000, tie).items.map((p) => p.card.id)
+        expect(ids(before, 'past')).toContain(y)
+        expect(ids(before, null)).not.toContain(y)
+        expect(ids(before, 'back')).not.toContain(y)
+        expect(ids(after, 'past')).not.toContain(y)
+        expect(ids(after, null)).toContain(y)
+        expect(ids(after, 'back')).toContain(y)
+        const list = api.friends(x, after, 0, 2000, 'back')
+        expect(list.back).toBe(list.items.length)
+        expect(api.since(x, before, after)).toMatchObject({ friends: 0, lost: 0, back: 1 })
+      }
+    }
+  }, 60_000)
+  it('puts them back on speaking terms, and under each other’s posts', () => {
+    let met = 0
+    for (const { s, f } of back) {
+      expect(atOdds(s, f.slot, f.again - 1)).toBe(true)
+      expect(atOdds(s, f.slot, f.again)).toBe(false)
+      for (let day = Math.ceil(f.again) + 1; day < Math.min(TODAY, f.again + 300); day += 2)
+        for (const ref of postsOnDay(s, seatOf(s), day - LAUNCH_DAY))
+          for (const act of engagementOf(ref).reactions) if (act.slot === f.slot) met++
+      if (met > 5) break
+    }
+    expect(met).toBeGreaterThan(5)
+  }, 60_000)
 })
 
 describe('public figures', () => {

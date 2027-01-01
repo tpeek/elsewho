@@ -15,7 +15,7 @@ import {
 import { Lru } from './cache'
 import { DAY_MS, LAUNCH_DAY } from './config'
 import { contentOf, type Mood } from './content/compose'
-import { friendsOn, type Friendship, type Tie } from './graph'
+import { friendsOn, holds, type Friendship, type Tie } from './graph'
 import { hash2, hash3, namespace, permute, unit1, unit2, unit3, unpermute } from './hash'
 import {
   countsOf,
@@ -207,7 +207,7 @@ function build(ref: PostRef): Engagement {
   for (const f of respondersOf(ref)) {
     // Someone who means to answer, and falls out with the author first, does not.
     const add = <T extends Act>(list: T[], act: T) => {
-      if (act.time < f.until * DAY_MS) list.push(act)
+      if (holds(f, act.time / DAY_MS)) list.push(act)
     }
     const habit = 0.25 + 1.5 * unit1(NS_HABIT, f.slot)
     const near = f.closeness >= 1 ? 9 : f.closeness > 0.55 ? 3.2 : 0.35 + 1.3 * f.closeness

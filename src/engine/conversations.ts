@@ -26,7 +26,7 @@ import {
   type Act,
   type Commenter,
 } from './engagement'
-import { atOdds, type Friendship, type Tie } from './graph'
+import { atOdds, holds, type Friendship, type Tie } from './graph'
 import { hash3, namespace, permute, Rng, unit1, unit3 } from './hash'
 import { arrival, countsOf, growth, type Counts, type Crowd } from './live'
 import { nextVisit } from './presence'
@@ -206,7 +206,11 @@ function turnAfter(
 /** Whether the friends in a conversation still are the author's, and not at odds with each other. */
 function onTerms({ commenter, other }: Cast, friends: readonly Friendship[], day: number): boolean {
   if (commenter.tie === 'crowd') return true
-  const close = (x: Cast['commenter']) => friends.find((f) => f.slot === x.slot)!.until > day
+  const close = (x: Cast['commenter']) =>
+    holds(
+      friends.find((f) => f.slot === x.slot)!,
+      day,
+    )
   return close(commenter) && (!other || (close(other) && !atOdds(commenter.slot, other.slot, day)))
 }
 

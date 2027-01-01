@@ -11,6 +11,7 @@ import {
   ENDED,
   full,
   localTime,
+  madeUp,
   monthText,
   plural,
   spanText,
@@ -171,6 +172,7 @@ function Since({ id, from, t }: { id: number; from: number; t: number }) {
     data.posts && plural(data.posts, 'new post'),
     data.friends > 0 && plural(data.friends, 'new friend'),
     data.lost > 0 && `${plural(data.lost, 'friend')} fewer`,
+    data.back > 0 && `made up with ${plural(data.back, 'friend')}`,
     ...data.events,
   ].filter(Boolean) as string[]
   return (
@@ -291,9 +293,10 @@ function MutualCard({ p, t }: { p: PersonView; t: number }) {
       {data.tie && (
         <Note>
           {p.card.first} and <a href={personHref(card.id)}>{card.name}</a>{' '}
-          {data.end
+          {data.end && !data.friends
             ? `were friends until ${monthText(data.until!)}. They ${ENDED[data.end]}.`
             : `have been friends since ${monthText(data.since)}.`}
+          {data.again && ` They ${madeUp(data.until!, data.again)}.`}
         </Note>
       )}
       {data.people.slice(0, 5).map((x) => (
@@ -540,7 +543,8 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
         <Skeleton rows={6} />
       </Card>
     )
-  const total = tie === 'past' ? data.past : tie ? (data.ties[tie] ?? 0) : data.total
+  const counts: Record<string, number> = { ...data.ties, past: data.past, back: data.back }
+  const total = tie ? (counts[tie] ?? 0) : data.total
   const show = (k: string) => () => {
     setTie(k)
     setN(30)
@@ -558,6 +562,11 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
               {l} {data.ties[k]}
             </button>
           ))}
+        {data.back > 0 && (
+          <button aria-pressed={tie === 'back'} onClick={show('back')}>
+            Made up {data.back}
+          </button>
+        )}
         {data.past > 0 && (
           <button aria-pressed={tie === 'past'} onClick={show('past')}>
             No longer friends {data.past}
@@ -574,9 +583,11 @@ function Friends({ p, t }: { p: PersonView; t: number }) {
               <>
                 {capital(f.label)}
                 <br />
-                {f.end
-                  ? `Friends ${spanText(f.since, f.until!)}. They ${ENDED[f.end]}.`
-                  : `Friends since ${monthText(f.since)}`}
+                {f.again
+                  ? `Friends since ${monthText(f.since)}. They ${madeUp(f.until!, f.again)}.`
+                  : f.end
+                    ? `Friends ${spanText(f.since, f.until!)}. They ${ENDED[f.end]}.`
+                    : `Friends since ${monthText(f.since)}`}
               </>
             }
             right={

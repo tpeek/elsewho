@@ -1,6 +1,6 @@
 import { joinedOn, seatOf } from './activity'
 import { Lru } from './cache'
-import { LAUNCH_DAY } from './config'
+import { HORIZON_DAYS, LAUNCH_DAY } from './config'
 import { log } from './exact'
 import {
   birthOf,
@@ -63,6 +63,8 @@ export interface Friendship {
   /** When it ended, or will, and how; Infinity and null if it never does. */
   until: number
   end: End | null
+  /** When two who fell out made up, or will; Infinity if they never do. */
+  again: number
   /** 0..1, used for how likely they are to react to each other. */
   closeness: number
 }
@@ -120,8 +122,14 @@ function rowAfter(a: number, b: number, limit: number): number {
   const days = 30 + wait(u, ROW * (temper(a) * temper(b)))
   return days > limit ? Infinity : days
 }
-/** Nobody will look further ahead than this. */
-const LIFETIME = 60 * YEAR
+/** How long it takes two people who fell out to make up, or Infinity: the agreeable manage it more often. */
+function madeUpAfter(a: number, b: number): number {
+  const u = pair(NS.end, a, b, 5)
+  // Tempers run from 0.25 to 1.75, so between 53% and 17% of them do.
+  return pair(NS.end, a, b, 4) < 0.59 - 0.12 * (temper(a) + temper(b))
+    ? 20 + u * u * 4 * YEAR
+    : Infinity
+}
 
 /**
  * How a friendship ends. Relatives by blood never fall out, because each goes
@@ -134,20 +142,25 @@ function endOf(
   tie: Tie,
   since: number,
   bond: Union | undefined,
-): { until: number; end: End | null } {
+): Pick<Friendship, 'until' | 'end' | 'again'> {
+  const never = { until: Infinity, end: null, again: Infinity }
   if (bond && bond.ended < Infinity) {
     const couple = bond.b >= 0 && sameTwo(bond, a, b)
     const stay = !couple ? 0.45 : bond.children.length + bond.offspring.length ? 0.5 : 0.3
     if (pair(NS.end, a, b, 0) >= stay) {
       const u = pair(NS.end, a, b, 2)
-      return { until: bond.ended + behind(a, b) + u * u * (couple ? 60 : 400), end: 'split' }
+      const until = bond.ended + behind(a, b) + u * u * (couple ? 60 : 400)
+      return { until, end: 'split', again: Infinity }
     }
   }
-  if (tie === 'family') return { until: Infinity, end: null }
+  if (tie === 'family') return never
+  // Whatever lies beyond the last day of the world is not worth working out.
+  const left = LAUNCH_DAY + HORIZON_DAYS - since
   const apart = 90 + wait(pair(NS.end, a, b, 3), DRIFT[tie])
-  const row = rowAfter(a, b, LIFETIME)
-  if (Math.min(apart, row) > LIFETIME) return { until: Infinity, end: null }
-  return row < apart ? { until: since + row, end: 'row' } : { until: since + apart, end: 'apart' }
+  const row = rowAfter(a, b, Math.min(apart, left))
+  if (Math.min(apart, row) > left) return never
+  if (apart <= row) return { until: since + apart, end: 'apart', again: Infinity }
+  return { until: since + row, end: 'row', again: since + row + madeUpAfter(a, b) }
 }
 const sameTwo = (u: Union, a: number, b: number): boolean => {
   const [x, y] = [a % BLOCK, b % BLOCK]
@@ -185,8 +198,10 @@ export function friendsBy(slot: number, day: number): Friendship[] {
   }
   return lo === all.length ? all : all.slice(0, lo)
 }
+/** Whether a friendship that has begun holds on a day: it has not ended, or they have made up. */
+export const holds = (f: Friendship, day: number): boolean => day < f.until || day >= f.again
 export const friendsOn = (slot: number, day: number): Friendship[] =>
-  friendsBy(slot, day).filter((f) => f.until > day)
+  friendsBy(slot, day).filter((f) => holds(f, day))
 
 /**
  * Whether two people are not on speaking terms: they fell out, or split up and
@@ -198,7 +213,7 @@ export function atOdds(a: number, b: number, day: number): boolean {
   if (couple ? day < union.ended : rowAfter(a, b, day - LAUNCH_DAY) === Infinity) return false
   const f = allFriends(a).find((x) => x.slot === b)
   if (!f) return couple
-  return f.until <= day && (couple || f.end === 'row')
+  return !holds(f, day) && (couple || f.end === 'row')
 }
 
 function buildFriends(slot: number): Friendship[] {
@@ -213,7 +228,16 @@ function buildFriends(slot: number): Friendship[] {
       behind(slot, other) +
       (tie === 'family' ? pair(NS.lag, slot, other, 0) * 30 : lag(slot, other))
     const prev = found.get(other)
-    if (!prev) found.set(other, { slot: other, tie, since, until: Infinity, end: null, closeness })
+    if (!prev)
+      found.set(other, {
+        slot: other,
+        tie,
+        since,
+        until: Infinity,
+        end: null,
+        again: Infinity,
+        closeness,
+      })
     else {
       // Several layers can connect the same pair: keep the earliest reason.
       if (since < prev.since) {

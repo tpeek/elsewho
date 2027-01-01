@@ -88,6 +88,11 @@ export const ENDED = {
   row: 'fell out',
   split: 'lost touch after the split',
 }
+/** When two friends fell out and made up, after “They”. */
+export const madeUp = (until: number, again: number): string => {
+  const [a, b] = [monthText(until), monthText(again)]
+  return a === b ? `fell out and made up in ${a}` : `fell out in ${a} and made up in ${b}`
+}
 /** Clock time where someone lives. */
 export const localTime = (time: number, offset: number): string =>
   new Date(time + offset * 3_600_000).toLocaleTimeString(EN, {

@@ -30,8 +30,8 @@ In priority order: consistency, then believability, then everything else.
 9. Move saved people between devices with a link or file. They are kept in one
    browser now.
 10. Wedding and birthday albums shared by the people who were there.
-11. Making up after falling out. A friendship ends once at most, and posts never
-    mention it.
+11. Posts that hint at a falling-out, or at making up. They never mention either. Nobody
+    falls out with the same friend twice.
 12. Text sizes that follow the browser's default text size. They are in pixels now.
 13. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
 
@@ -78,7 +78,8 @@ In priority order: consistency, then believability, then everything else.
 - Strangers never came back to whoever had answered them.
 - “Rang mum for the an omelette recipe.”
 - “Photos please!” under a photo.
-- Friend counts could only go up. Friends now drift apart or fall out, on one date for both.
+- Friend counts could only go up. Friends now drift apart or fall out, and
+  some make up, on the same dates for both.
 - Two in five couples were called husband and wife when they were not married, or no longer.
 - Friends in different time zones were listed by one for hours before the other.
 - An ex comforted people about being left by them.

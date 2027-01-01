@@ -158,20 +158,21 @@ Differences of around 10% are noise here. The download grew by about 0.5 kB.
 
 | Per post  | Target | Measured    |
 | --------- | ------ | ----------- |
-| Reactions | 2.5    | 2.53 ± 0.05 |
+| Reactions | 2.5    | 2.54 ± 0.05 |
 | Comments  | 0.25   | 0.25        |
 
 Posts average 40,000 a second over 2026, by exact count (a test checks it). The
 rate at any moment follows the clock: 54,600 a second at 15:00 UTC on 28
 December, 37,400 at 06:50 the next morning.
 
-Friends per member, from 1,469 people: mean 152, median 126, one in ten below 46
-and one in ten above 294. They have lost 14 each on average, 8% of all they ever had:
-12 drifted apart, 1.8 fell out, and a few ended with a couple's split. One in five has
-fewer friends than a year earlier.
+Friends per member, from 1,469 people: mean 152, median 127, one in ten below 46
+and one in ten above 296. They have lost 13 each on average, 8% of all they ever had.
+Twelve drifted apart; 1.8 fell out, of whom three in ten have made up; a few ended with a
+couple's split. Nearly one in five has fewer friends than a year earlier.
 
-Ending friendships added 0.7 kB to the engine. Friend lists, reactions and
-conversations take as long as before, within the noise of a few percent.
+Ending friendships added 1 kB to the engine. A friend list takes 2.25 ms of CPU instead
+of 2.17 (medians alternating in one process, four runs); reactions and conversations take
+as long as before.
 
 ## The same world everywhere
 
