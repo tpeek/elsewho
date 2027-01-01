@@ -12,7 +12,7 @@ In priority order: consistency, then believability, then everything else.
    posts), one in six is built on a line you have already met, though only one in
    sixty says the same words. `npm run repetition` measures it. Everyday, food and
    random posts repeat most, at just over one in five; events have barely changed. The
-   engine has room for about 6 KiB more, some 40 lines, before its budget must grow.
+   engine has room for about 4 KiB more, some 28 lines, before its budget must grow.
 3. **Topic pages find posts by sampling**, so a small national topic can show few
    posts, and they take a moment.
 4. **Name search is a sample.** It reads tens of thousands of people in the right
@@ -30,7 +30,8 @@ In priority order: consistency, then believability, then everything else.
 9. Move saved people between devices with a link or file. They are kept in one
    browser now.
 10. Wedding and birthday albums shared by the people who were there.
-11. Unfriending and falling out, with dates, so that friend counts can go down.
+11. Posts that hint at a falling-out, or at making up. They never mention either. Nobody
+    falls out with the same friend twice.
 12. Text sizes that follow the browser's default text size. They are in pixels now.
 13. A review with a screen reader. See ACCESSIBILITY-PLAN.md.
 
@@ -77,5 +78,11 @@ In priority order: consistency, then believability, then everything else.
 - Strangers never came back to whoever had answered them.
 - “Rang mum for the an omelette recipe.”
 - “Photos please!” under a photo.
+- Friend counts could only go up. Friends now drift apart or fall out, and
+  some make up, on the same dates for both.
+- Two in five couples were called husband and wife when they were not married, or no longer.
+- Friends in different time zones were listed by one for hours before the other.
+- An ex comforted people about being left by them.
+- White text on pale grey while the mouse was on a button just pressed.
 - Every project was described in the same words, from a quilt to driving lessons. Each
   kind now has lines of its own.

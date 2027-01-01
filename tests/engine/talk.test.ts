@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { postWindow, seatOf } from '../../src/engine/activity'
-import { LAUNCH_DAY } from '../../src/engine/config'
 import { contentOf, factsOf, plainText } from '../../src/engine/content/compose'
 import { AGE, CLOCK, type Node } from '../../src/engine/content/grammar'
 import { COMMENTS } from '../../src/engine/content/replies'
@@ -112,7 +111,7 @@ describe('conversations under a post', () => {
   })
   it('are between the author, the commenter and friends of the author, each when they are here', () => {
     for (const { ref, c } of talks) {
-      const friends = new Set(friendsOn(ref.slot, LAUNCH_DAY + ref.day).map((f) => f.slot))
+      const friends = new Set(friendsOn(ref.slot, ref.time / DAY).map((f) => f.slot))
       let last = c.time
       for (const x of c.replies) {
         const who = x.say.who === 'cx' ? 'c' : x.say.who

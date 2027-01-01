@@ -1,6 +1,6 @@
 import { postSeed, seatOf, type PostRef } from './activity'
 import { Lru } from './cache'
-import { LAUNCH_DAY } from './config'
+import { DAY_MS } from './config'
 import { contentOf } from './content/compose'
 import {
   crowdAnswer,
@@ -18,8 +18,15 @@ import {
   type Post,
   type Say,
 } from './content/talk'
-import { crowdMember, engagementOf, momentsOf, type Act, type Commenter } from './engagement'
-import { friendsOn, type Friendship, type Tie } from './graph'
+import {
+  respondersOf,
+  crowdMember,
+  engagementOf,
+  momentsOf,
+  type Act,
+  type Commenter,
+} from './engagement'
+import { atOdds, holds, type Friendship, type Tie } from './graph'
 import { hash3, namespace, permute, Rng, unit1, unit3 } from './hash'
 import { arrival, countsOf, growth, type Counts, type Crowd } from './live'
 import { nextVisit } from './presence'
@@ -70,7 +77,7 @@ export const conversationsOf = (ref: PostRef): CommentAct[] =>
     converse(
       postOf(ref, contentOf(ref)),
       engagementOf(ref).commenters,
-      friendsOn(ref.slot, LAUNCH_DAY + ref.day),
+      respondersOf(ref),
       warmth(ref.slot),
     ),
   )
@@ -180,7 +187,7 @@ function turnAfter(
     if (answers.some((t) => t.slot === slot)) continue
     const wait = (least + (most - least) * r.f()) * HOUR
     const time = nextVisit(slot, seatOf(slot), line.time + wait, r.f())
-    if (time > line.time + PATIENCE) continue
+    if (time > line.time + PATIENCE || !onTerms(cast, friends, time / DAY_MS)) continue
     const say = nextSay(
       post,
       line.say,
@@ -194,6 +201,17 @@ function turnAfter(
     if (say) return { slot, time, tie, say, cast, to: line }
   }
   return null
+}
+
+/** Whether the friends in a conversation still are the author's, and not at odds with each other. */
+function onTerms({ commenter, other }: Cast, friends: readonly Friendship[], day: number): boolean {
+  if (commenter.tie === 'crowd') return true
+  const close = (x: Cast['commenter']) =>
+    holds(
+      friends.find((f) => f.slot === x.slot)!,
+      day,
+    )
+  return close(commenter) && (!other || (close(other) && !atOdds(commenter.slot, other.slot, day)))
 }
 
 /** Another friend of the author who has something to add: usually one who knows the commenter from the same place. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { postWindow, seatOf } from '../../src/engine/activity'
 import { api, keyOf } from '../../src/engine/api'
-import { LAUNCH_DAY, TARGETS } from '../../src/engine/config'
+import { TARGETS } from '../../src/engine/config'
 import { commentsAt, commentTimes, conversationsOf, countsAt } from '../../src/engine/conversations'
 import {
   engagementOf,
@@ -22,7 +22,7 @@ const sample = Array.from({ length: 60 }, (_, i) => day.at((i * 48_271_973) % da
 describe('reactions and comments', () => {
   it('come from people who were friends of the author on the day', () => {
     for (const ref of sample) {
-      const friends = new Set(friendsOn(ref.slot, LAUNCH_DAY + ref.day).map((f) => f.slot))
+      const friends = new Set(friendsOn(ref.slot, ref.time / DAY).map((f) => f.slot))
       const e = engagementOf(ref)
       for (const x of [...e.reactions, ...conversationsOf(ref), ...e.shares]) {
         expect(friends.has(x.slot)).toBe(true)

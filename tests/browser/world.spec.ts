@@ -87,6 +87,46 @@ test('friendship reads the same from both sides', async ({ page }) => {
   expect(await since(a, b)).toEqual(await since(b, a))
 })
 
+test('a friendship that ended reads the same from both sides', async ({ page }) => {
+  await page.goto('/#/person/7654321/friends?at=2026-12-28T12:00:00Z')
+  const button = page.getByRole('button', { name: /No longer friends/ })
+  const count = number(await button.textContent())
+  await button.click()
+  const rows = page.locator('.people-grid .person-row')
+  await expect(rows).toHaveCount(Math.min(count, 30))
+  await expect(rows.first()).toContainText(/Friends .* They (drifted apart|fell out|lost touch)/)
+  const href = await page.locator('.quiet-link').first().getAttribute('href')
+  const [, a, b] = /between\/(\d+)\/(\d+)/.exec(href!)!
+  const told = async (x: string, y: string) => {
+    await page.goto(`/#/between/${x}/${y}`)
+    const line = page.locator('.between > p')
+    await expect(line).toContainText('They')
+    return /(from \w+ \d+ to|in) (\w+ \d+).*They ([^.]+)\./
+      .exec((await line.textContent())!)!
+      .slice(1)
+  }
+  expect(await told(a, b)).toEqual(await told(b, a))
+})
+
+test('two who fell out and made up are friends again on both pages', async ({ page }) => {
+  await page.goto('/#/person/30654390/friends?at=2026-12-28T12:00:00Z')
+  const button = page.getByRole('button', { name: /Made up/ })
+  const count = number(await button.textContent())
+  await button.click()
+  const rows = page.locator('.people-grid .person-row')
+  await expect(rows).toHaveCount(count)
+  await expect(rows.first()).toContainText(/Friends since .* They fell out (in|and) .*made up in/)
+  const href = await page.locator('.quiet-link').first().getAttribute('href')
+  const [, a, b] = /between\/(\d+)\/(\d+)/.exec(href!)!
+  const told = async (x: string, y: string) => {
+    await page.goto(`/#/between/${x}/${y}`)
+    const line = page.locator('.between > p')
+    await expect(line).toContainText('made up')
+    return /since \w+ \d+|They [^.]+\./g[Symbol.match]((await line.textContent())!)
+  }
+  expect(await told(a, b)).toEqual(await told(b, a))
+})
+
 test('a post is the same on the timeline and at its own address', async ({ page }) => {
   await page.goto('/#/person/7654321?at=2025-03-03T12:00:00Z')
   const card = page.locator('article.post').nth(1)

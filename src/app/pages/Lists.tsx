@@ -3,7 +3,18 @@ import type { PostView } from '../../engine/views'
 import { call } from '../client'
 import { now, useClock, useNow } from '../clock'
 import { useFacets, useQuery } from '../data'
-import { ago, compact, full, localTime, monthText, plural, stamp } from '../format'
+import {
+  ago,
+  compact,
+  ENDED,
+  madeUp,
+  full,
+  localTime,
+  monthText,
+  plural,
+  spanText,
+  stamp,
+} from '../format'
 import { go, personHref, useRoute } from '../router'
 import { useSaved } from '../saved'
 import { Bars } from '../ui/charts'
@@ -296,6 +307,8 @@ function SavedRow({
     ? [
         data.posts > 0 && plural(data.posts, 'new post'),
         data.friends > 0 && plural(data.friends, 'new friend'),
+        data.lost > 0 && `${plural(data.lost, 'friend')} fewer`,
+        data.back > 0 && `made up with ${plural(data.back, 'friend')}`,
         ...data.events,
       ]
         .filter(Boolean)
@@ -339,6 +352,12 @@ export function Between() {
       </Card>
     )
   const [x, y] = cards.data
+  const how =
+    data.tie === 'family' || data.tie === 'chance' || !data.tie
+      ? ''
+      : data.tie === 'neighbour'
+        ? `, ${data.label}`
+        : `, through ${data.label}`
   return (
     <div>
       <h1 className="page-title">
@@ -356,9 +375,13 @@ export function Between() {
           </a>
         </div>
         <p>
-          {data.friends
-            ? `${data.tie === 'family' ? `${y.first} is ${x.first}’s ${data.label}. ` : ''}Friends on Elsewho since ${monthText(data.since)}${data.tie === 'family' ? '' : data.tie === 'neighbour' ? `, ${data.label}` : data.tie === 'chance' ? '' : `, through ${data.label}`}.`
-            : 'Not friends with each other.'}{' '}
+          {data.tie === 'family' && `${y.first} is ${x.first}’s ${data.label}. `}
+          {data.end && !data.friends
+            ? `Friends on Elsewho ${spanText(data.since, data.until!)}${how}. They ${ENDED[data.end]}.`
+            : data.friends
+              ? `Friends on Elsewho since ${monthText(data.since)}${how}.`
+              : 'Not friends with each other.'}{' '}
+          {data.again && `They ${madeUp(data.until!, data.again)}. `}
           {plural(data.people.length, 'mutual friend')}.
         </p>
       </Card>

@@ -1340,7 +1340,8 @@ a.tag:hover {
   background: var(--line);
 }
 
-.chips [aria-pressed='true'] {
+.chips [aria-pressed='true'],
+.chips [aria-pressed='true']:hover {
   background: var(--brand);
   color: #fff;
 }

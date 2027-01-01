@@ -46,7 +46,17 @@ import {
 } from './explore'
 import { getMember, kinLabel, kinOf, lastNameOn, type Member } from './family'
 import { homeFeed, livePosts } from './feed'
-import { friendsOn, mutualFriends, suggestions, tieLabel, type Tie } from './graph'
+import {
+  friendsBy,
+  friendsOn,
+  holds,
+  kinWord,
+  mutualFriends,
+  suggestions,
+  tieLabel,
+  type Friendship,
+  type Tie,
+} from './graph'
 import { community, communityByKey, communityCount, communityMember } from './groups'
 import { hash2, namespace, within } from './hash'
 import {
@@ -317,7 +327,7 @@ export function personView(slot: number, time: number): PersonView {
   const rel = relationOn(m, day)
   const mate = partner(m)
   const card = cardOf(slot, time)
-  const friends = card.joined ? friendsOn(slot, day) : []
+  const friends = friendsOn(slot, time / DAY_MS)
   const tier = TIERS[streamTier(m.seat.stream)]
   const chrono = streamChrono(m.seat.stream)
   const family: PersonView['family'] = kinOf(slot)
@@ -432,9 +442,17 @@ export function personView(slot: number, time: number): PersonView {
   }
 }
 
-export const kinWord = (author: number, slot: number): string | null => {
-  const k = kinOf(author).find((x) => x.member.slot === slot)
-  return k ? kinLabel(k.kind, k.member.gender) : null
+/** What a relative of the author is to them at an instant. */
+export const kinWordAt = (author: number, slot: number, time: number): string | null =>
+  kinWord(author, slot, today(time, author))
+/** What has come between two friends so far: nothing tells of an ending, or of peace, to come. */
+const endingOf = (f: Friendship, time: number): Pick<FriendItem, 'until' | 'end' | 'again'> => {
+  const over = f.until <= time / DAY_MS
+  return {
+    until: over ? f.until : null,
+    end: over ? f.end : null,
+    again: f.again <= time / DAY_MS ? f.again : null,
+  }
 }
 
 const need = (id: number): number => {
@@ -604,23 +622,40 @@ export const api = {
     offset: number,
     limit: number,
     tie: string | null,
-  ): { total: number; ties: Record<string, number>; items: FriendItem[] } {
+  ): {
+    total: number
+    /** How many are no longer friends, and how many fell out but made up. */
+    past: number
+    back: number
+    ties: Record<string, number>
+    items: FriendItem[]
+  } {
     const slot = need(id)
-    const all =
-      getMember(slot).joined <= today(time, slot) ? friendsOn(slot, today(time, slot)) : []
+    const day = time / DAY_MS
+    const ever = friendsBy(slot, day)
+    const all = ever.filter((f) => holds(f, day))
+    const back = all.filter((f) => f.until <= day)
     const ties: Record<string, number> = {}
     for (const f of all) ties[f.tie] = (ties[f.tie] ?? 0) + 1
-    const list = all
-      .filter((f) => !tie || f.tie === (tie as Tie))
-      .sort((a, b) => b.closeness - a.closeness || a.since - b.since)
+    const list =
+      tie === 'past'
+        ? ever.filter((f) => !holds(f, day)).sort((a, b) => b.until - a.until)
+        : tie === 'back'
+          ? back.sort((a, b) => b.again - a.again)
+          : all
+              .filter((f) => !tie || f.tie === (tie as Tie))
+              .sort((a, b) => b.closeness - a.closeness || a.since - b.since)
     return {
       total: all.length,
+      past: ever.length - all.length,
+      back: back.length,
       ties,
       items: list.slice(offset, offset + limit).map((f) => ({
         card: cardOf(f.slot, time),
         since: f.since,
+        ...endingOf(f, time),
         tie: f.tie,
-        label: tieLabel(slot, f),
+        label: tieLabel(slot, f, today(time, slot)),
       })),
     }
   },
@@ -628,21 +663,32 @@ export const api = {
     a: number,
     b: number,
     time: number,
-  ): { friends: boolean; since: number; tie: Tie | null; label: string; people: PersonCard[] } {
+  ): {
+    friends: boolean
+    /** When they became friends, if they ever have, when and how it ended, and when they made up. */
+    since: number
+    until: number | null
+    end: FriendItem['end']
+    again: number | null
+    tie: Tie | null
+    label: string
+    people: PersonCard[]
+  } {
     const [x, y] = [need(a), need(b)]
-    const day = today(time, x)
-    const tie = friendsOn(x, day).find((f) => f.slot === y)
+    const day = time / DAY_MS
+    const tie = friendsBy(x, day).find((f) => f.slot === y)
     return {
-      friends: !!tie,
+      friends: !!tie && holds(tie, day),
       since: tie?.since ?? 0,
+      ...(tie ? endingOf(tie, time) : { until: null, end: null, again: null }),
       tie: tie?.tie ?? null,
-      label: tie ? tieLabel(x, tie) : '',
+      label: tie ? tieLabel(x, tie, today(time, x)) : '',
       people: mutualFriends(x, y, day).map((s) => cardOf(s, time)),
     }
   },
   suggested(id: number, time: number, limit: number): { card: PersonCard; mutual: number }[] {
     const slot = need(id)
-    return suggestions(slot, today(time, slot), limit).map((s) => ({
+    return suggestions(slot, time / DAY_MS, limit).map((s) => ({
       card: cardOf(s.slot, time),
       mutual: s.mutual,
     }))
@@ -705,7 +751,7 @@ export const api = {
           city: cityOn(l, day).name,
         },
         relationship: relationOn(m, day).status,
-        friends: day >= m.joined ? friendsOn(slot, day).length : 0,
+        friends: friendsOn(slot, day).length,
         events: events
           .filter((e) => e.kind !== 'trip' && civil(e.day).y === y && e.day <= end)
           .map((e) => e.text),
@@ -718,15 +764,21 @@ export const api = {
     id: number,
     from: number,
     time: number,
-  ): { posts: number; events: string[]; friends: number } {
+  ): { posts: number; events: string[]; friends: number; lost: number; back: number } {
     const slot = need(id)
     const [d0, d1] = [today(from, slot), today(time, slot)]
+    const then = friendsOn(slot, from / DAY_MS)
+    const now = friendsOn(slot, time / DAY_MS)
+    const lost = then.filter((f) => !holds(f, time / DAY_MS)).length
+    const back = now.filter((f) => f.since <= from / DAY_MS && !holds(f, from / DAY_MS)).length
     return {
       posts: countPosts(slot, time, from),
       events: milestonesOf(slot)
         .filter((e) => e.day > d0 && e.day <= d1)
         .map((e) => e.text),
-      friends: friendsOn(slot, d1).length - friendsOn(slot, d0).length,
+      friends: now.length - (then.length - lost) - back,
+      lost,
+      back,
     }
   },
 
